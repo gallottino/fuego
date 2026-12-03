@@ -84,6 +84,7 @@ button.can:hover{transform:translateY(-5px)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 14px}
 .fig{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:center}
 .fig .card.fgc{--cw:116px;background:var(--c);--face:var(--c);color:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 6px 14px rgba(0,0,0,.55)}
+.fig .card.fgc.f-n{--c:#101218;--face:#101218;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 6px 14px rgba(0,0,0,.6)}
 .fig.can{cursor:pointer}
 .fig.can .fgc{box-shadow:0 0 0 3px var(--glow),0 8px 18px rgba(0,0,0,.6)}
 .fig.can:hover .fgc{transform:translateY(-4px)}
@@ -133,7 +134,7 @@ details ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;g
   <g id="fl-r"><polygon points="8,94 20,38 46,94"/><polygon points="28,94 56,4 76,94"/><polygon points="54,94 82,34 94,94"/><polygon class="cut" points="44,94 54,60 62,94"/></g>
   <g id="fl-g"><polygon points="50,4 80,38 50,70 20,38"/><polygon points="50,36 74,64 50,96 26,64"/><polygon class="cut" points="50,20 62,38 50,54 38,38"/></g>
   <g id="fl-b"><path d="M50 4 L82 52 A32 32 0 1 1 18 52 Z"/><circle class="cut" cx="50" cy="66" r="13"/></g>
-  <g id="fl-n"><polygon points="50,2 86,46 68,96 32,96 14,46"/><polygon class="cut" points="50,2 50,96 32,96 14,46" opacity=".32"/></g>
+  <g id="fl-n"><polygon points="50,98 16,52 34,18 50,46 66,18 84,52"/><polygon class="cut" points="50,86 41,58 59,58"/></g>
 </defs></svg>
 <div id="app" class="wrap"></div>
 <script>
