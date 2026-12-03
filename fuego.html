@@ -2,100 +2,119 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: banco di gioco a colonna unica; figure al centro, giocatori sotto, mano in fondo.
-   Palette: neutri freddi + i quattro fuego come unico colore forte. */
+/* Direzione grafica: tavolo scuro e geometrico, carte vere (5:7, indici agli angoli, figure di fuoco a facce).
+   Ogni fuego e' una fiamma astratta con una silhouette propria: tre punte, due rombi, goccia, scheggia. */
 :root{
-  --bg:#edf0f4; --surface:#ffffff; --surface2:#f4f6f9; --ink:#15181e; --muted:#5a6272; --line:#d3d8e1;
-  --glow:#e8a400; --btn:#15181e; --btnon:#ffffff;
-  --fr:#d6382b; --fg:#1f8a4c; --fb:#2a6bd1; --fn:#23242c; --tn:#23242c; --on:#ffffff; --onn:#ffffff;
+  --bg:#0d1017; --table:#131925; --surface:#1a2130; --surface2:#222b3d; --ink:#edf0f7; --muted:#99a3b8; --line:#2e3850;
+  --glow:#ffc83d; --btn:#edf0f7; --btnon:#0d1017;
+  --face:#f1f2f6; --faceline:#cfd3df;
   --disp:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
   --body:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0f1218; --surface:#1a1e28; --surface2:#222736; --ink:#eceff5; --muted:#a0a8ba; --line:#303648;
-  --glow:#ffc83d; --btn:#eceff5; --btnon:#0f1218;
-  --fr:#ff7a6b; --fg:#4fcf85; --fb:#7aa9ff; --fn:#07080c; --tn:#dfe3f0; --on:#0d0f14; --onn:#e8ebf4;
-  color-scheme:dark; } }
-:root[data-theme="dark"]{
-  --bg:#0f1218; --surface:#1a1e28; --surface2:#222736; --ink:#eceff5; --muted:#a0a8ba; --line:#303648;
-  --glow:#ffc83d; --btn:#eceff5; --btnon:#0f1218;
-  --fr:#ff7a6b; --fg:#4fcf85; --fb:#7aa9ff; --fn:#07080c; --tn:#dfe3f0; --on:#0d0f14; --onn:#e8ebf4;
-  color-scheme:dark; }
-
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--body);
   padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15;text-wrap:balance}
-h2{font-size:18px}
-h3{font-size:15px}
+h2{font-size:18px} h3{font-size:15px}
 p{margin:0}
 .muted{color:var(--muted)}
 button{font:inherit;color:inherit}
 .btn{background:var(--btn);color:var(--btnon);border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.45;cursor:default}
-.btn:focus-visible,.card:focus-visible,.fig:focus-visible,input:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.btn:focus-visible,.card:focus-visible,.fig:focus-visible,input:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
 input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-width:0}
 .top{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.brand{font:800 26px/1 var(--disp);letter-spacing:.01em}
-.brand small{font:500 12px var(--body);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-left:8px}
-.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.brand{display:flex;align-items:center;gap:12px;font:800 26px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase}
+.brand small{font:500 11px var(--body);color:var(--muted);letter-spacing:.1em}
+.mark{display:flex;gap:3px;align-items:flex-end}
+.mark{--face:var(--bg)}
+.mark svg{width:15px;height:22px;fill:currentColor}
+.tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .code{font:800 40px/1 var(--disp);letter-spacing:.18em}
-.err{color:var(--fr);font-weight:500}
+.err{color:#ff8a7c;font-weight:500}
 
-/* carte */
-.f-r{--c:var(--fr);--t:var(--fr);--o:var(--on)}
-.f-g{--c:var(--fg);--t:var(--fg);--o:var(--on)}
-.f-b{--c:var(--fb);--t:var(--fb);--o:var(--on)}
-.f-n{--c:var(--fn);--t:var(--tn);--o:var(--onn)}
-.f-x{--c:var(--muted);--t:var(--muted);--o:var(--surface)}
-.card{display:flex;flex-direction:column;align-items:center;width:84px;min-height:120px;padding:0;border:1px solid var(--line);
-  border-radius:10px;background:var(--surface);overflow:hidden;text-align:center;cursor:default;flex:0 0 auto;position:relative}
-.card .band{width:100%;display:flex;justify-content:space-between;padding:3px 8px;background:var(--c);color:var(--o);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
-.card .cn{font:800 36px/1 var(--disp);color:var(--t);margin-top:9px}
-.card.eff .cn{border:2px dashed var(--t);border-radius:50%;width:46px;height:46px;display:grid;place-items:center;font-size:26px;margin-top:7px}
-.card .ct{font-size:10.5px;line-height:1.2;color:var(--muted);padding:5px 6px 8px}
-.card.sm{width:46px;min-height:62px}
-.card.sm .band{padding:1px 4px;font-size:9px}
-.card.sm .band .l{display:none}
-.card.sm .cn{font-size:21px;margin-top:5px}
-.card.sm.eff .cn{width:28px;height:28px;font-size:15px;margin-top:4px;border-width:1.5px}
-.card.sm .ct{display:none}
-.card .mult{position:absolute;right:2px;bottom:2px;background:var(--glow);color:#15181e;font:800 11px var(--body);border-radius:6px;padding:0 4px}
-.card.back{background:repeating-linear-gradient(45deg,var(--surface2),var(--surface2) 5px,var(--line) 5px,var(--line) 6px);min-height:62px;width:46px}
-button.card{cursor:pointer;font:inherit}
-.can{box-shadow:0 0 0 3px var(--glow);cursor:pointer}
-.can:hover{transform:translateY(-3px)}
-.sel{outline:3px solid var(--glow);outline-offset:2px;transform:translateY(-6px)}
-@media (prefers-reduced-motion: no-preference){ .card,.fig{transition:transform .12s} }
+/* colori dei fuego: --c sulla faccia chiara delle carte, --t come testo sul tavolo scuro */
+.f-r{--c:#d63a2b;--t:#ff7e6e}
+.f-g{--c:#12864a;--t:#4fd38b}
+.f-b{--c:#2562d4;--t:#80aaff}
+.f-n{--c:#1d1f29;--t:#cdd2e2}
+.f-x{--c:#7a8296;--t:#a6aec2}
 
-/* figure e offerte */
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.fig{background:var(--surface);border:1px solid var(--line);border-left:7px solid var(--c);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0;text-align:left;font:inherit}
-.fig .fh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.fig .fn2{font:700 15px var(--disp);color:var(--t)}
+/* carte: tutto si misura in cqw (larghezza della carta), quindi la stessa carta si ingrandisce e si rimpicciolisce */
+.card{--cw:var(--hw,92px);position:relative;display:block;flex:0 0 auto;width:var(--cw);aspect-ratio:5/7;container-type:inline-size;
+  padding:0;border:0;border-radius:calc(var(--cw)*.085);background:var(--face);color:var(--c);overflow:hidden;text-align:left;font:inherit;
+  box-shadow:0 0 0 1px var(--faceline) inset,0 3px 8px rgba(0,0,0,.5)}
+.card .art{position:absolute;inset:0;width:100%;height:100%;fill:currentColor;display:block}
+.card .idx{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2cqw;font:800 22cqw/1 var(--disp);color:var(--c)}
+.card .idx svg{width:15cqw;height:15cqw;fill:currentColor}
+.card .idx.two{font-size:15cqw}
+.card .idx.two svg{width:11cqw;height:11cqw}
+.card .idx.tl{left:6cqw;top:6cqw}
+.card .idx.br{right:6cqw;bottom:6cqw;transform:rotate(180deg)}
+.card .cap{position:absolute;left:22cqw;right:22cqw;bottom:7cqw;text-align:center;font:700 8.6cqw/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.card .mult{position:absolute;right:5cqw;top:5cqw;background:var(--glow);color:#15181e;font:800 18cqw/1 var(--disp);border-radius:4cqw;padding:2cqw 4cqw}
+.card.sm{--cw:44px}
+.card.sm .cap{display:none}
+.cut{fill:var(--face)}
+.glyph{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.glx{font:800 40px var(--disp);fill:currentColor;stroke:none}
+.frm{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.85}
+.card.back{background:
+  linear-gradient(135deg,#2a3556 25%,transparent 25%) -7px 0/14px 14px,
+  linear-gradient(225deg,#2a3556 25%,transparent 25%) -7px 0/14px 14px,
+  linear-gradient(315deg,#2a3556 25%,transparent 25%) 0 0/14px 14px,
+  linear-gradient(45deg,#2a3556 25%,transparent 25%) 0 0/14px 14px,#3b4a78;
+  box-shadow:0 0 0 2px var(--face) inset,0 2px 6px rgba(0,0,0,.5)}
+button.card{cursor:default}
+.can{box-shadow:0 0 0 3px var(--glow),0 6px 14px rgba(0,0,0,.55);cursor:pointer}
+button.can:hover{transform:translateY(-5px)}
+.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--glow),0 10px 18px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion: no-preference){ .card,.fig .card{transition:transform .14s,box-shadow .14s} }
+
+/* tavolo e figure */
+.felt{background:var(--table);border:1px solid var(--line);border-radius:18px;padding:18px 14px;
+  background-image:linear-gradient(45deg,rgba(255,255,255,.028) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.028) 75%),
+                   linear-gradient(45deg,rgba(255,255,255,.028) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.028) 75%);
+  background-size:36px 36px;background-position:0 0,18px 18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 14px}
+.fig{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:center}
+.fig .card.fgc{--cw:116px;background:var(--c);--face:var(--c);color:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 6px 14px rgba(0,0,0,.55)}
 .fig.can{cursor:pointer}
-.bids{display:flex;gap:6px;flex-wrap:wrap;min-height:64px;align-items:flex-start}
-.bid{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--muted)}
-.tot{font-size:12px;color:var(--muted)}
+.fig.can .fgc{box-shadow:0 0 0 3px var(--glow),0 8px 18px rgba(0,0,0,.6)}
+.fig.can:hover .fgc{transform:translateY(-4px)}
+.ftxt{font:700 6.6px var(--body);letter-spacing:.22em;fill:#fff;fill-opacity:.9}
+.ftxt.big{font:800 10.5px var(--disp);letter-spacing:.16em}
+.bids{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:30px;align-items:flex-start}
+.bids .card{--cw:56px}
+.bid{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted)}
+.tot{font-size:12px;color:var(--muted);min-height:18px}
 .tot b{color:var(--ink)}
 
 /* giocatori */
-.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-.pl{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pl{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .pl.on{border-color:var(--glow);box-shadow:0 0 0 2px var(--glow)}
 .pl .pn{display:flex;justify-content:space-between;gap:8px;font-weight:600}
-.pl .pts{font:800 18px var(--disp)}
+.pl .pts{font:800 20px var(--disp)}
+.backs{display:flex;align-items:center;gap:0;min-height:36px}
+.backs .card{--cw:26px;margin-right:-11px;box-shadow:0 0 0 1.5px var(--face) inset,0 1px 3px rgba(0,0,0,.5)}
+.backs .card:last-child{margin-right:8px}
 .area{display:flex;gap:5px;flex-wrap:wrap;min-height:20px}
-.dot{display:inline-flex;gap:2px;align-items:center;font-weight:600;font-size:12px;color:var(--t);margin-right:8px}
-.ident{display:inline-flex;gap:6px;align-items:center;padding:3px 9px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);font-weight:600;font-size:12px;color:var(--t)}
+.dot{display:inline-flex;gap:3px;align-items:center;font-weight:600;font-size:12px;color:var(--t);margin-right:8px}
+.dot{--face:var(--surface)}
+.dot svg{width:11px;height:11px;fill:currentColor}
+.ident{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);font-weight:600;font-size:12px;color:var(--t,var(--ink))}
+.ident{--face:var(--surface2)}
+.ident svg{width:11px;height:11px;fill:currentColor}
 
-.banner{border:1px solid var(--line);border-left:6px solid var(--glow);background:var(--surface);border-radius:10px;padding:12px 14px;display:flex;gap:10px 14px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+.banner{border:1px solid var(--line);border-left:6px solid var(--glow);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;gap:10px 14px;justify-content:space-between;flex-wrap:wrap;align-items:center}
 .banner b{font-family:var(--disp);font-size:16px}
-.hand{display:flex;gap:8px;flex-wrap:wrap}
+.hand{--hw:clamp(58px,17vw,92px);display:flex;gap:8px;flex-wrap:wrap;padding-top:12px}
 .feed{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
 .feed div:first-child{color:var(--ink)}
 table{border-collapse:collapse;font-size:13px}
@@ -110,6 +129,12 @@ details ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;g
 .plist li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--surface2);border-radius:8px}
 .win{color:var(--glow);font-weight:800}
 </style>
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <g id="fl-r"><polygon points="8,94 20,38 46,94"/><polygon points="28,94 56,4 76,94"/><polygon points="54,94 82,34 94,94"/><polygon class="cut" points="44,94 54,60 62,94"/></g>
+  <g id="fl-g"><polygon points="50,4 80,38 50,70 20,38"/><polygon points="50,36 74,64 50,96 26,64"/><polygon class="cut" points="50,20 62,38 50,54 38,38"/></g>
+  <g id="fl-b"><path d="M50 4 L82 52 A32 32 0 1 1 18 52 Z"/><circle class="cut" cx="50" cy="66" r="13"/></g>
+  <g id="fl-n"><polygon points="50,2 86,46 68,96 32,96 14,46"/><polygon class="cut" points="50,2 50,96 32,96 14,46" opacity=".32"/></g>
+</defs></svg>
 <div id="app" class="wrap"></div>
 <script>
 'use strict';
@@ -275,19 +300,45 @@ const errMsg=e=>(e&&e.message)?e.message:'Qualcosa non ha funzionato. Riprova.';
 function setHash(h){try{location.hash=h;}catch(_){}}
 
 /* ---- carte ---- */
+const flame=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fl-${k}"/></svg>`;
+const PIPS={1:[[28,48,44]],2:[[36,28,28],[36,84,28]],3:[[37,26,26],[37,57,26],[37,88,26]],
+  4:[[26,36,24],[52,36,24],[26,80,24],[52,80,24]],5:[[26,36,24],[52,36,24],[38,58,24],[26,80,24],[52,80,24]]};
+const GLYPH={
+  6:'<path class="glyph" d="M30 54 L70 94 M70 54 L30 94"/>',
+  7:'<path class="glyph" d="M24 62 H72 M60 50 L74 62 L60 74 M76 92 H28 M40 80 L26 92 L40 104"/>',
+  8:'<text class="glx" x="50" y="92" text-anchor="middle">×2</text>',
+  9:'<path class="glyph" d="M50 54 A22 22 0 1 1 28 76 M20 68 L28 78 L38 70"/>',
+  10:'<path class="glyph" d="M50 98 V58 M36 72 L50 56 L64 72 M32 44 H68"/>'
+};
+const CAP={6:'scarta',7:'sposta',8:'raddoppia',9:'rigioca',10:'riprendi'};
 function cardHTML(c,o={}){
   const k=col(c),n=num(c),car=n<=5,tag=o.can||o.act?'button':'div';
   const cls=['card',car?'car':'eff','f-'+k,o.sm?'sm':'',o.can?'can':'',o.sel?'sel':''].join(' ');
   const attrs=o.act?` data-act="${o.act}" data-c="${c}"`:'';
   const label=`${FU[k].name} ${n}, ${car?'carisma':EFF_TXT[n]}`;
+  const art=car
+    ?PIPS[n].map(([x,y,s])=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100"><use href="#fl-${k}"/></svg>`).join('')
+    :`<path class="frm" d="M30 24 H70 L76 30 V110 L70 116 H30 L24 110 V30 Z"/><path class="frm" d="M30 29 H70 L71 30 V110 L70 111 H30 L29 110 V30 Z" opacity=".45"/><g transform="translate(50 70) scale(.7) translate(-50 -76)">${GLYPH[n]}</g>`;
   return `<${tag} class="${cls}"${attrs} aria-label="${label}" title="${label}">
-    <span class="band"><span>${FU[k].sym}</span><span class="l">${car?'Carisma':'Effetto'}</span></span>
-    <span class="cn">${n}</span>
-    <span class="ct">${car?'Valore d\'asta':EFF_TXT[n]}</span>
+    <svg class="art" viewBox="0 0 100 140" aria-hidden="true">${art}</svg>
+    <span class="idx tl${n>9?' two':''}">${n}${flame(k)}</span><span class="idx br${n>9?' two':''}">${n}${flame(k)}</span>
+    ${car?'':`<span class="cap">${CAP[n]}</span>`}
     ${o.mult>1?`<span class="mult">×${o.mult}</span>`:''}
   </${tag}>`;
 }
-const backCard=()=>'<div class="card back" aria-hidden="true"></div>';
+function figCardHTML(k,fi){
+  return `<div class="card fgc f-${k}" role="img" aria-label="Figura ${fi+1}, ${FU[k].name}">
+    <svg class="art" viewBox="0 0 100 140" aria-hidden="true">
+      <polygon points="0,0 100,0 0,76" fill="#fff" opacity=".09"/><polygon points="100,140 100,56 26,140" fill="#000" opacity=".2"/>
+      <polygon points="100,0 100,40 60,0" fill="#fff" opacity=".07"/>
+      <rect x="6" y="6" width="88" height="128" rx="3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>
+      <rect x="11" y="11" width="78" height="118" rx="2" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>
+      <svg x="20" y="34" width="60" height="60" viewBox="0 0 100 100" style="fill:#fff;fill-opacity:.94"><use href="#fl-${k}"/></svg>
+      <text class="ftxt" x="50" y="25" text-anchor="middle">FIGURA ${fi+1}</text>
+      <text class="ftxt big" x="50" y="119" text-anchor="middle">${FU[k].name.toUpperCase()}</text>
+    </svg></div>`;
+}
+const backCard=()=>'<span class="card back" aria-hidden="true"></span>';
 
 /* ---- accesso al database ---- */
 /* Modo locale: senza claude.ai la pagina parla con server.js (stessa interfaccia del database) */
@@ -607,7 +658,7 @@ function homeView(){
   const hello=G.myName?`Ciao ${esc(G.myName)}.`:'Ciao.';
   let resume=null;try{resume=G.mode==='p2p'?localStorage.getItem('fuego-last-host'):null;}catch(_){}
   const nameBox=G.local?`<section class="panel"><h2>Il tuo nome</h2><div class="row"><input id="nameIn" value="${esc(G.myName)}" maxlength="24" placeholder="Come ti chiamano gli altri" autocomplete="off" aria-label="Il tuo nome" style="width:260px;max-width:100%"></div></section>`:'';
-  return `<div class="top"><div class="brand">Fuego<small>prototipo</small></div></div>${nameBox}
+  return `<div class="top"><div class="brand"><span class="mark">${['r','g','b','n'].map(k=>`<span class="f-${k}" style="color:var(--t)">${flame(k)}</span>`).join('')}</span>Fuego<small>prototipo</small></div></div>${nameBox}
   <section class="panel"><h2>Nuova partita</h2><p class="muted">${G.local?'':hello+' '}Crei una stanza e mandi il codice agli altri (da 2 a 6 giocatori).</p>
    ${G.mode==='p2p'?'<p class="muted">Chi crea la stanza fa da tavolo: deve tenere questa pagina aperta per tutta la partita.</p>':''}
    <div class="row"><button class="btn" data-act="create"${ui.fatal?' disabled':''}>Crea stanza</button>${resume?`<button class="btn ghost" data-act="resume">Riprendi la stanza ${esc(resume)}</button>`:''}</div></section>
@@ -635,16 +686,16 @@ function lobbyView(){
 function shownCards(s,pi){const out=[...s.area[pi]];s.offers.forEach(o=>o.forEach(b=>{if(b.o===pi)out.push(b.c);}));return out;}
 function hintHTML(s,pi){
   const cnt={r:0,g:0,b:0,n:0};shownCards(s,pi).forEach(c=>cnt[col(c)]++);
-  const parts=ORDER.filter(k=>cnt[k]).map(k=>`<span class="dot f-${k}" title="${FU[k].name}">${FU[k].sym}${cnt[k]}</span>`);
+  const parts=ORDER.filter(k=>cnt[k]).map(k=>`<span class="dot f-${k}" title="${FU[k].name}">${flame(k)}${cnt[k]}</span>`);
   return parts.length?parts.join(''):'<span class="muted">nessuna carta ancora giocata</span>';
 }
-function identChip(i){return `<span class="ident f-${i}">${FU[i].sym} ${FU[i].name}</span>`;}
+function identChip(i){return `<span class="ident f-${i}">${i==='x'?FU.x.sym:flame(i)} ${FU[i].name}</span>`;}
 
 function figuresHTML(s,me){
   const p=s.pending,sel=ui.sel,myTurnPending=p&&p.pi===me;
-  const bidClick=c=>{ // un'offerta e' cliccabile?
+  const bidClick=c=>{
     if(ui.busy||!myTurnPending)return false;
-    if(p.type==='e6'||p.type==='e8'||p.type==='e7')return !(sel&&sel.kind==='bid'&&sel.c!==c&&false);
+    if(p.type==='e6'||p.type==='e8'||p.type==='e7')return true;
     if(p.type==='e10a'){const l=findBid(s,c);return l&&l.b.o===me;}
     return false;
   };
@@ -653,18 +704,18 @@ function figuresHTML(s,me){
     if(sel.kind==='bid'){const l=findBid(s,sel.c);return l&&l.fi!==fi;}
     return true;
   };
-  return `<section class="figs" aria-label="Figure al centro">${s.figs.map((f,fi)=>{
+  return `<section class="felt" aria-label="Figure al centro"><div class="figs">${s.figs.map((f,fi)=>{
     const k=figCol(f),tgt=figTarget(fi);
     const tot={};s.offers[fi].forEach(b=>{tot[b.o]=(tot[b.o]||0)+num(b.c)*b.m;});
     const list=Object.keys(tot).map(Number).sort((a,b)=>tot[b]-tot[a]);
     const top=list.length&&(list.length===1||tot[list[0]]>tot[list[1]])?list[0]:-1;
-    const bids=s.offers[fi].map(b=>`<div class="bid">${cardHTML(b.c,{sm:true,mult:b.m,can:bidClick(b.c),act:bidClick(b.c)?'bid':'',sel:sel&&sel.kind==='bid'&&sel.c===b.c})}<span>${esc(nameOf(s,b.o).split(' ')[0])}</span></div>`).join('');
-    const inner=`<div class="fh"><span class="fn2">${FU[k].sym} ${FU[k].name}</span><span class="tag">${figLabel(fi)}</span></div>
-      <div class="bids">${bids||'<span class="muted">nessuna offerta</span>'}</div>
-      <div class="tot">${list.length?list.map(i=>i===top?`<b>${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}</b>`:`${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}`).join(' · '):'&nbsp;'}</div>`;
+    const bids=s.offers[fi].map(b=>`<div class="bid">${cardHTML(b.c,{mult:b.m,can:bidClick(b.c),act:bidClick(b.c)?'bid':'',sel:sel&&sel.kind==='bid'&&sel.c===b.c})}<span>${esc(nameOf(s,b.o).split(' ')[0])}</span></div>`).join('');
+    const inner=`${figCardHTML(k,fi)}
+      <div class="bids">${bids}</div>
+      <div class="tot">${list.length?list.map(i=>i===top?`<b>${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}</b>`:`${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}`).join(' · '):'nessuna offerta'}</div>`;
     return tgt?`<button class="fig f-${k} can" data-act="fig" data-fi="${fi}" aria-label="Scegli ${figLabel(fi)} ${FU[k].name}">${inner}</button>`
               :`<div class="fig f-${k}">${inner}</div>`;
-  }).join('')}</section>`;
+  }).join('')}</div></section>`;
 }
 function scoreStrip(s){
   return `<div class="row" aria-label="Punteggi">${s.order.map((id,pi)=>`<span class="ident">${esc(nameOf(s,pi).split(' ')[0])} · <b>${s.scores[pi]}</b> pt · ${s.won[pi]} fig.</span>`).join('')}</div>`;
@@ -711,7 +762,7 @@ function playersHTML(s,me){
       return cardHTML(c,{sm:true,can:ok,act:ok?'area':'',sel:isSel});}).join('');
     return `<div class="pl ${pi===ac&&s.phase==='play'?'on':''}">
       <div class="pn"><span>${esc(nameOf(s,pi))}</span><span class="pts">${s.scores[pi]}</span></div>
-      <div class="muted">${s.hands[pi].length} carte in mano · ${s.won[pi]} figure prese${pi===s.first?' · inizia il round':''}</div>
+      <div class="backs" title="${s.hands[pi].length} carte in mano">${s.hands[pi].map(()=>backCard()).join('')}<span class="muted">${s.won[pi]} figure prese${pi===s.first?' · inizia il round':''}</span></div>
       ${pi===me&&s.ident?`<div>Identità segreta: ${identChip(s.ident[pi])}</div>`:''}
       <div>${hintHTML(s,pi)}</div>
       <div class="area" aria-label="Carte davanti a ${esc(nameOf(s,pi))}">${area}</div></div>`;
@@ -741,7 +792,7 @@ function resultHTML(s,me){
   const rows=r.res.map((x,fi)=>{
     const k=figCol(x.f),tots=x.tot.map((v,i)=>v>0?`${esc(nameOf(s,i).split(' ')[0])} ${v}`:'').filter(Boolean).join(' · ')||'nessuna offerta';
     const w=x.winner>=0?`<b>${esc(nameOf(s,x.winner))}</b> (${identChip(r.ident[x.winner])}) · <b>${x.pts>0?'+':''}${x.pts}</b>`:(x.tie?'pareggio: nessuno la prende':'nessuno la prende');
-    return `<tr><td class="f-${k}" style="color:var(--t);font-weight:600">${FU[k].sym} ${FU[k].name}<br><span class="tag">${figLabel(fi)}</span></td><td>${tots}</td><td>${w}</td></tr>`;}).join('');
+    return `<tr><td class="f-${k}" style="color:var(--t);font-weight:600"><span class="dot" style="margin:0">${flame(k)}</span> ${FU[k].name}<br><span class="tag">${figLabel(fi)}</span></td><td>${tots}</td><td>${w}</td></tr>`;}).join('');
   return `<section class="panel"><h2>Risultato del round ${r.r+1}</h2>
    <div class="tw"><table><tr><th>Figura</th><th>Carisma</th><th>Presa da</th></tr>${rows}</table></div>
    <div class="row">${s.order.map((id,pi)=>`<span class="ident">${esc(nameOf(s,pi))}: ${identChip(r.ident[pi])} · <b>${r.gain[pi]>0?'+':''}${r.gain[pi]}</b></span>`).join('')}</div>
