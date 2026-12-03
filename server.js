@@ -5,6 +5,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const wrapPage = require('./lib/wrap');
 
 const PORT = +process.env.PORT || 3000;
 const PAGE = path.join(__dirname, 'fuego.html');
@@ -52,10 +53,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/' || u.pathname === '/index.html') {
       const page = fs.readFileSync(PAGE, 'utf8');
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-      return res.end('<!doctype html><html lang="it"><head><meta charset="utf-8">' +
-        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
-        '<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}[hidden]{display:none!important}</style></head><body>' +
-        page + '</body></html>');
+      return res.end(wrapPage(page));
     }
     if (u.pathname === '/api/doc') {
       const p = u.searchParams.get('path');

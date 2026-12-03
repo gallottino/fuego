@@ -323,14 +323,167 @@ function localDB(){
       onSnapshot:next=>watch('col',path,'',(_,v)=>csnap(v),next)})
   };
 }
+/* Modo P2P (senza server): chi crea la stanza fa da "tavolo" e tiene i dati nel suo browser.
+   Gli altri si collegano a lui direttamente (WebRTC, tramite PeerJS). Funziona su qualsiasi hosting statico. */
+const PEER_PREFIX='fuego-v1-';
+function loadPeerJS(){
+  if(window.Peer)return Promise.resolve();
+  const urls=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+  return urls.reduce((p,u)=>p.catch(()=>new Promise((ok,ko)=>{
+    const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ko(new Error('PeerJS non raggiungibile'));document.head.appendChild(s);
+  })),Promise.reject()).then(()=>{if(!window.Peer)throw new Error('Non riesco a caricare il collegamento tra i giocatori. Controlla la connessione.');});
+}
+function peerOpts(){ // ?peerhost=...&peerport=...&peerpath=...&peersecure=1 per un servizio di segnalazione proprio
+  const q=new URLSearchParams(location.search),o={};
+  if(q.get('peerhost')){o.host=q.get('peerhost');o.port=+q.get('peerport')||9000;o.path=q.get('peerpath')||'/';o.secure=q.get('peersecure')==='1';}
+  if(q.get('peerdebug'))o.debug=+q.get('peerdebug');
+  return o;
+}
+function makeDB(be){
+  const last=p=>p.split('/').pop();
+  const dsnap=(id,d)=>({id,exists:d!=null,data:()=>d==null?undefined:d});
+  const csnap=items=>({docs:items.map(i=>({id:i.id,exists:true,data:()=>i.data})),size:items.length,empty:!items.length});
+  return{
+    doc:path=>({path,id:last(path),get:async()=>dsnap(last(path),await be.getDoc(path)),
+      set:d=>be.put(path,d,false),update:d=>be.put(path,d,true),
+      onSnapshot:next=>be.watch('doc',path,v=>next(dsnap(last(path),v)))}),
+    collection:path=>({path,get:async()=>csnap(await be.getCol(path)),
+      onSnapshot:next=>be.watch('col',path,v=>next(csnap(v)))})
+  };
+}
+function createP2P(onStatus){
+  let peer=null,role=null,code='',store={},saveT=null,conn=null,rseq=0,wseq=0;
+  const subs=new Set(),pend=new Map(),cw=new Map();
+  const parentOf=p=>p.split('/').slice(0,-1).join('/'),idOf=p=>p.split('/').pop();
+  const validPath=p=>typeof p==='string'&&p.startsWith('games/'+code)&&/^[A-Za-z0-9_\-.~:@+]{1,200}(\/[A-Za-z0-9_\-.~:@+]{1,200}){0,15}$/.test(p);
+  const kids=col=>Object.keys(store).filter(p=>parentOf(p)===col).sort().map(p=>({id:idOf(p),data:store[p]}));
+  const snapOf=w=>w.kind==='doc'?(store[w.path]??null):kids(w.path);
+  const persist=()=>{try{localStorage.setItem('fuego-host-'+code,JSON.stringify(store));}catch(_){}};
+  function hostPut(path,data,merge){
+    if(data===null||typeof data!=='object'||Array.isArray(data))return;
+    store[path]=merge?{...(store[path]||{}),...data}:data;
+    if(!saveT)saveT=setTimeout(()=>{saveT=null;persist();},300);
+    subs.forEach(s=>s.watches.forEach((w,k)=>{
+      if((w.kind==='doc'&&w.path===path)||(w.kind==='col'&&w.path===parentOf(path)))s.push(k,snapOf(w));}));
+  }
+  function serve(c){ // un giocatore si e' collegato a chi ospita
+    const sub={watches:new Map(),push:(k,v)=>{try{c.send({t:'snap',k,v});}catch(_){}}};
+    subs.add(sub);
+    c.on('data',m=>{
+      if(!m||typeof m!=='object')return;
+      try{
+        if(m.t==='put'){if(validPath(m.path))hostPut(m.path,m.data,!!m.merge);c.send({t:'res',rid:m.rid});}
+        else if(m.t==='get')c.send({t:'res',rid:m.rid,v:validPath(m.path)?(store[m.path]??null):null});
+        else if(m.t==='col')c.send({t:'res',rid:m.rid,v:validPath(m.path)?kids(m.path):[]});
+        else if(m.t==='watch'&&validPath(m.path)){const w={kind:m.kind==='col'?'col':'doc',path:m.path};sub.watches.set(m.k,w);sub.push(m.k,snapOf(w));}
+        else if(m.t==='unwatch')sub.watches.delete(m.k);
+        else if(m.t==='ping')c.send({t:'res',rid:m.rid});
+      }catch(_){}
+    });
+    c.on('close',()=>subs.delete(sub));c.on('error',()=>subs.delete(sub));
+  }
+  function openPeer(id){
+    return new Promise((ok,ko)=>{const o=peerOpts(),p=id?new Peer(id,o):new Peer(o);
+      p.on('open',()=>ok(p));p.on('error',e=>{if(!p.open)ko(e);});});
+  }
+  const keepAlive=p=>p.on('disconnected',()=>{try{p.reconnect();}catch(_){}});
+  async function host(c,fresh){
+    close();await loadPeerJS();code=c;
+    try{peer=await openPeer(PEER_PREFIX+c);}
+    catch(e){peer=null;if(e&&e.type==='unavailable-id')throw Object.assign(new Error('Codice già in uso'),{taken:true});
+      throw new Error('Non riesco a collegarmi al servizio che mette in contatto i giocatori. Controlla la connessione.');}
+    role='host';
+    if(fresh){try{localStorage.removeItem('fuego-host-'+c);}catch(_){}store={};}
+    else{try{store=JSON.parse(localStorage.getItem('fuego-host-'+c)||'{}');}catch(_){store={};}}
+    peer.on('connection',serve);keepAlive(peer);onStatus('host');
+  }
+  function connectHost(){
+    return new Promise((ok,ko)=>{
+      const c=peer.connect(PEER_PREFIX+code,{reliable:true});
+      const to=setTimeout(()=>{try{c.close();}catch(_){}ko(new Error('Non trovo la stanza '+code+'. Controlla il codice: chi l\'ha creata deve tenere la pagina aperta.'));},12000);
+      c.on('open',()=>{
+        clearTimeout(to);conn=c;
+        c.on('data',m=>{
+          if(!m)return;
+          if(m.t==='res'){const p=pend.get(m.rid);if(p){pend.delete(m.rid);p.ok(m);}}
+          else if(m.t==='snap'){const w=cw.get(m.k);if(w)w.cb(m.v);}
+        });
+        c.on('close',()=>{if(conn===c)conn=null;if(role==='client'){onStatus('lost');setTimeout(retry,2500);}});
+        const hb=setInterval(()=>{ // chi ospita e' ancora li'? Se non risponde, ricollego.
+          if(conn!==c)return clearInterval(hb);
+          call({t:'ping'},5000).catch(()=>{if(conn===c){try{c.close();}catch(_){}conn=null;clearInterval(hb);if(role==='client'){onStatus('lost');setTimeout(retry,1000);}}});
+        },5000);
+        cw.forEach((w,k)=>c.send({t:'watch',k,kind:w.kind,path:w.path}));
+        onStatus('client');ok();
+      });
+      c.on('error',()=>{clearTimeout(to);ko(new Error('Collegamento non riuscito.'));});
+    });
+  }
+  let retrying=false;
+  function retry(){
+    if(role!=='client'||conn||retrying)return;
+    retrying=true;
+    (async()=>{ // nuovo collegamento da zero: un Peer fresco evita messaggi vecchi rimasti in coda sul servizio
+      try{peer&&peer.destroy();}catch(_){}
+      peer=await openPeer();keepAlive(peer);
+      await connectHost();
+    })().then(()=>{retrying=false;},()=>{retrying=false;setTimeout(retry,3000);});
+  }
+  async function join(c){
+    close();await loadPeerJS();code=c;
+    try{peer=await openPeer();}catch(_){peer=null;throw new Error('Non riesco a collegarmi al servizio che mette in contatto i giocatori. Controlla la connessione.');}
+    keepAlive(peer);role='client';
+    try{await connectHost();}catch(e){close();throw e;}
+  }
+  function close(){
+    if(role==='host'){clearTimeout(saveT);saveT=null;persist();}
+    role=null;try{conn&&conn.close();}catch(_){}conn=null;
+    try{peer&&peer.destroy();}catch(_){}peer=null;
+    subs.clear();cw.clear();pend.clear();store={};
+  }
+  function call(msg,ms=8000){
+    return new Promise((ok,ko)=>{
+      if(!conn)return ko(new Error('Collegamento perso con chi ospita la stanza.'));
+      const rid=++rseq;pend.set(rid,{ok});conn.send({...msg,rid});
+      setTimeout(()=>{if(pend.has(rid)){pend.delete(rid);ko(new Error('Nessuna risposta da chi ospita la stanza.'));}},ms);
+    });
+  }
+  const be={
+    getDoc:async p=>role==='host'?(store[p]??null):(await call({t:'get',path:p})).v,
+    getCol:async p=>role==='host'?kids(p):(await call({t:'col',path:p})).v,
+    put:async(p,d,merge)=>{if(role==='host')hostPut(p,d,merge);else await call({t:'put',path:p,data:d,merge});},
+    watch(kind,path,cb){
+      const k='w'+(++wseq),w={kind,path};
+      if(role==='host'){const sub={watches:new Map([[k,w]]),push:(_,v)=>cb(v)};subs.add(sub);setTimeout(()=>cb(snapOf(w)),0);return()=>subs.delete(sub);}
+      cw.set(k,{kind,path,cb});if(conn)conn.send({t:'watch',k,kind,path});
+      return()=>{cw.delete(k);try{conn&&conn.send({t:'unwatch',k});}catch(_){}};
+    }
+  };
+  addEventListener('pagehide',()=>{if(role==='host')persist();});
+  return{host,join,close,db:makeDB(be)};
+}
+async function probeServer(){ // c'e' server.js dietro questa pagina?
+  if(location.protocol==='file:'||/\.github\.io$/.test(location.hostname))return false;
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),1500);
+    const r=await fetch('api/doc?path=ping/ok',{signal:c.signal});clearTimeout(t);
+    if(!r.ok)return false;const j=await r.json();return !!j&&'data' in j;}catch(_){return false;}
+}
+const onP2PStatus=s=>{ui.net=s;if(ui.screen==='room')render();};
+
 async function init(){
   if(!window.claude||!window.claude.use){
-    G.local=true;G.db=localDB();
+    G.local=true;
     try{G.uid=localStorage.getItem('fuego-uid');if(!G.uid){G.uid='u'+Math.random().toString(36).slice(2,12);localStorage.setItem('fuego-uid',G.uid);}
         G.myName=localStorage.getItem('fuego-name')||'';}catch(_){G.uid=G.uid||('u'+Math.random().toString(36).slice(2,12));}
-    G.canWrite=true;ui.ready=true;render();
+    G.canWrite=true;
+    if(await probeServer())G.db=localDB();
+    else{G.mode='p2p';G.p2p=createP2P(onP2PStatus);G.db=G.p2p.db;}
+    ui.ready=true;render();
     let h='';try{h=(location.hash||'').replace('#','').toUpperCase();}catch(_){}
-    if(/^[A-Z]{4}$/.test(h)&&G.myName)enter(h);
+    if(/^[A-Z]{4}$/.test(h)&&G.myName){
+      let lh='';try{lh=localStorage.getItem('fuego-last-host')||'';}catch(_){}
+      if(G.mode==='p2p'&&lh===h)A.resume();else joinGame(h); // chi ricarica la pagina della sua stanza la riprende
+    }
     return;
   }
   try{
@@ -400,10 +553,12 @@ async function createGame(){
   try{
     for(let k=0;k<8;k++){
       const code=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join('');
+      if(G.mode==='p2p'){try{await G.p2p.host(code,true);}catch(e){if(e.taken)continue;throw e;}}
       const ref=G.db.doc('games/'+code);
       if((await ref.get()).exists)continue;
       await ref.set({host:G.uid,status:'lobby',created:Date.now()});
       await G.db.doc('games/'+code+'/players/'+G.uid).set(meDoc());
+      if(G.mode==='p2p'){try{localStorage.setItem('fuego-last-host',code);}catch(_){}}
       return enter(code);
     }
     ui.err='Non riesco a creare una stanza. Riprova.';
@@ -414,6 +569,7 @@ async function joinGame(code){
   if(needName())return;
   if(!/^[A-Z]{4}$/.test(code)){ui.err='Il codice ha 4 lettere.';return render();}
   try{
+    if(G.mode==='p2p')await G.p2p.join(code);
     const m=await G.db.doc('games/'+code).get();
     if(!m.exists){ui.err='Partita '+code+' non trovata.';return render();}
     const d=m.data(),ps=await G.db.collection('games/'+code+'/players').get();
@@ -449,10 +605,12 @@ function rulesHTML(me){
 }
 function homeView(){
   const hello=G.myName?`Ciao ${esc(G.myName)}.`:'Ciao.';
+  let resume=null;try{resume=G.mode==='p2p'?localStorage.getItem('fuego-last-host'):null;}catch(_){}
   const nameBox=G.local?`<section class="panel"><h2>Il tuo nome</h2><div class="row"><input id="nameIn" value="${esc(G.myName)}" maxlength="24" placeholder="Come ti chiamano gli altri" autocomplete="off" aria-label="Il tuo nome" style="width:260px;max-width:100%"></div></section>`:'';
   return `<div class="top"><div class="brand">Fuego<small>prototipo</small></div></div>${nameBox}
   <section class="panel"><h2>Nuova partita</h2><p class="muted">${G.local?'':hello+' '}Crei una stanza e mandi il codice agli altri (da 2 a 6 giocatori).</p>
-   <div class="row"><button class="btn" data-act="create"${ui.fatal?' disabled':''}>Crea stanza</button></div></section>
+   ${G.mode==='p2p'?'<p class="muted">Chi crea la stanza fa da tavolo: deve tenere questa pagina aperta per tutta la partita.</p>':''}
+   <div class="row"><button class="btn" data-act="create"${ui.fatal?' disabled':''}>Crea stanza</button>${resume?`<button class="btn ghost" data-act="resume">Riprendi la stanza ${esc(resume)}</button>`:''}</div></section>
   <section class="panel"><h2>Entra in una stanza</h2>
    <div class="row"><input id="codeIn" value="${esc(ui.codeInput)}" maxlength="4" placeholder="CODICE" autocomplete="off" aria-label="Codice stanza" style="width:130px;text-transform:uppercase;letter-spacing:.2em;font-weight:600">
    <button class="btn" data-act="join"${ui.fatal?' disabled':''}>Entra</button></div></section>
@@ -617,8 +775,8 @@ function gameView(){
   return h+rulesHTML(s.ident&&me>=0?s.ident[me]:null);
 }
 function roomView(){
-  if(G.meta&&G.meta.status==='playing'&&G.state)return gameView();
-  return lobbyView();
+  const v=(G.meta&&G.meta.status==='playing'&&G.state)?gameView():lobbyView();
+  return (ui.net==='lost'?'<p class="err" role="alert">Collegamento perso con chi ospita la stanza. Riprovo da solo…</p>':'')+v;
 }
 function render(){
   const v=ui.screen==='room'?roomView():homeView();
@@ -629,7 +787,13 @@ function render(){
 const A={
   create:()=>createGame(),
   join:()=>joinGame(ui.codeInput),
-  leave:()=>{leave();setHash('');render();},
+  leave:()=>{leave();if(G.p2p)G.p2p.close();ui.net='';setHash('');render();},
+  resume:async()=>{
+    let code='';try{code=localStorage.getItem('fuego-last-host')||'';}catch(_){}
+    if(!code||needName())return;
+    try{await G.p2p.host(code,false);enter(code);}
+    catch(e){ui.err=e.taken?'Quella stanza è già aperta in un\'altra scheda.':errMsg(e);render();}
+  },
   copy:async()=>{try{await navigator.clipboard.writeText(ui.code);toast('Codice copiato');}catch(_){toast('Copia il codice a mano: '+ui.code);}},
   start:()=>startGame(),
   next:()=>sendNext(),

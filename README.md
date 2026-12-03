@@ -1,39 +1,66 @@
-# Fuego, prototipo in locale
+# Fuego
 
-Serve solo **Node.js 18 o più recente** (https://nodejs.org). Non si installa nient'altro.
+Prototipo giocabile online del gioco di carte Fuego (da 2 a 6 giocatori). Il regolamento v0.3 è in
+[`docs/regolamento-fuego.pdf`](docs/regolamento-fuego.pdf).
 
-## Avvio
-1. Apri un terminale nella cartella e scrivi:
+La pagina di gioco è un solo file, `fuego.html`, e funziona in tre modi senza cambiare nulla:
 
-   ```
-   node server.js
-   ```
-   (su Windows puoi anche fare doppio clic su `avvia.bat`)
-2. Il programma stampa gli indirizzi. Sul tuo computer apri `http://localhost:3000`.
-3. Gli altri giocatori, collegati alla **stessa rete** (stesso Wi-Fi o stessa LAN), aprono l'indirizzo "Per gli altri" che trovi nel terminale, per esempio `http://192.168.1.20:3000`.
-4. Ognuno scrive il suo nome. Uno crea la stanza e passa il codice di 4 lettere, gli altri entrano.
+| Modo | Dove gira | Come si usa |
+|---|---|---|
+| **Senza server (P2P)** | Qualsiasi hosting statico, per esempio GitHub Pages | Chi crea la stanza fa da "tavolo" e deve tenere la pagina aperta. Gli altri si collegano a lui con il codice. |
+| **Server locale** | Il tuo computer, con `server.js` | Un solo programma tiene le partite. Va bene per giocare in casa o in ufficio sulla stessa rete. |
+| **Dentro claude.ai** | Come artifact con database condiviso | Usato per le prime prove. |
 
-Per cambiare porta: `PORT=4000 node server.js`. Per spegnere: Ctrl+C.
+## Giocare senza server (GitHub Pages)
 
-## Su Mac
-1. Installa Node: scarica la versione "LTS" da https://nodejs.org e apri il pacchetto, oppure `brew install node` se usi Homebrew.
-2. Decomprimi lo zip. Apri **Terminale** (Cmd+Spazio, scrivi "Terminale"), scrivi `cd ` (con lo spazio), trascina dentro la cartella `fuego-local` e premi Invio.
-3. Scrivi `node server.js` e premi Invio.
-4. In alternativa, doppio clic su `avvia.command`. Se macOS lo blocca, fai clic destro, "Apri", poi conferma.
-5. Alla prima accensione macOS può chiedere "Vuoi consentire a node di accettare connessioni di rete in entrata?": rispondi **Consenti**, altrimenti gli altri non riescono a collegarsi.
-6. Il tuo indirizzo sulla rete lo stampa il server. Se non lo vedi, nel Terminale: `ipconfig getifaddr en0`.
+1. Su GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Ogni push su `main` esegue i test e pubblica il sito (workflow `.github/workflows/pages.yml`). L'indirizzo compare
+   nella scheda **Actions** e in Settings → Pages.
+3. Tutti aprono l'indirizzo e scrivono il proprio nome. Uno preme **Crea stanza** e manda il codice di 4 lettere, gli altri
+   scrivono il codice in **Entra in una stanza**.
 
-## Cose utili
-- Le partite si salvano in `data.json`, accanto al programma. Se lo cancelli (a server spento) riparti da zero.
-- Per provare da soli: apri due finestre del browser, una normale e una in incognito (ognuna è un giocatore diverso).
-- Per giocare con persone fuori dalla tua rete senza aprire il router, puoi usare un tunnel (per esempio `cloudflared tunnel --url http://localhost:3000`) e dare loro l'indirizzo che stampa.
-- Se il firewall chiede il permesso a Node di accettare connessioni, consentilo solo per le reti private.
+Come funziona: i browser si collegano direttamente tra loro (WebRTC). Per mettersi in contatto usano il servizio gratuito
+pubblico di [PeerJS](https://peerjs.com), poi i dati di gioco passano solo tra i giocatori. I dati della stanza stanno nel
+browser di chi l'ha creata e vengono salvati lì: se ricarica la pagina, la stanza riparte da dove era e gli altri si
+ricollegano da soli.
+
+Limiti da conoscere:
+- Se chi ospita chiude la pagina, la partita è ferma finché non la riapre.
+- Alcune reti aziendali o telefoniche molto restrittive bloccano le connessioni dirette; senza un servizio di relay
+  (TURN) quei giocatori non riescono a entrare.
+- I repository **privati** pubblicano su Pages solo con un piano GitHub a pagamento. Con un account gratuito la
+  repository deve essere pubblica. Il sito pubblicato è comunque raggiungibile da chiunque conosca l'indirizzo.
+- Per usare un servizio di segnalazione proprio: `?peerhost=...&peerport=...&peerpath=/&peersecure=1` nell'indirizzo.
+
+## Server locale
+
+Serve Node.js 18 o più recente. Non ci sono dipendenze da installare.
+
+```
+node server.js          # oppure: npm start
+```
+
+Poi apri `http://localhost:3000`. Gli altri sulla stessa rete aprono l'indirizzo "Per gli altri" che il programma stampa.
+Su Windows: doppio clic su `avvia.bat`. Su Mac: doppio clic su `avvia.command` (se macOS lo blocca: clic destro,
+Apri) oppure da Terminale con `node server.js`; alla prima accensione rispondi **Consenti** alla richiesta di
+connessioni in entrata. Per cambiare porta: `PORT=4000 node server.js`.
+
+Le partite si salvano in `data.json` (non finisce su git). Per ripartire da zero cancellalo a server spento.
+
+## Sviluppo
+
+```
+npm test        # gioca 2000 partite casuali con il motore e verifica che finiscano
+npm run build   # crea dist/index.html, la cartella che va su GitHub Pages
+```
+
+- `fuego.html`: pagina di gioco. Il motore (regole, draft, aste, effetti, punteggio) sta tra i marcatori
+  `ENGINE-START` e `ENGINE-END`: è deterministico, e dallo stesso seme e dalle stesse mosse ogni giocatore ottiene lo stesso stato.
+- `server.js`, `lib/wrap.js`: server locale e avvolgimento della pagina in un documento HTML completo.
+- `scripts/build-pages.js`: prepara la cartella da pubblicare.
+- `test/engine.test.js`: test del motore.
 
 ## Limiti del prototipo
-- Non c'è nessuna password: chiunque raggiunga l'indirizzo può entrare in una stanza se conosce il codice.
-- Le mani non sono segrete per chi sa leggere i dati della pagina.
-- I font si scaricano da Google Fonts: senza internet si usano quelli del sistema.
-
-## Contenuto
-- `server.js`: il server (archivio delle partite + aggiornamenti in tempo reale)
-- `fuego.html`: la pagina di gioco con le regole del regolamento v0.3
+- Non ci sono password o account: chi conosce il codice di una stanza può entrare.
+- Le mani non sono davvero segrete: la pagina nasconde le carte degli altri, ma sono ricostruibili dai dati.
+- I font arrivano da Google Fonts; senza internet si usano quelli del sistema.
