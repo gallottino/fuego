@@ -1,0 +1,8 @@
+{
+  "name": "fuego",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Prototipo giocabile online del gioco di carte Fuego",
+  "scripts": { "start": "node server.js", "test": "node test/engine.test.js" },
+  "engines": { "node": ">=18" }
+}
