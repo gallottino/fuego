@@ -13,15 +13,15 @@ Gioco di carte da 2 a 6 giocatori · draft, aste e identità segrete
 
 ## 2. Mazzi
 
-- **Figure**: 12 carte, 3 per ogni fuoco <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> (rosso, verde, blu, nero).
-- **Carte di gioco**: 36 carte, 9 per fuoco. Di queste, per ogni fuoco:
+- **Figure**: 12 carte, 3 per ogni fuego <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> (rosso, verde, blu, nero).
+- **Carte di gioco**: 36 carte, 9 per fuego. Di queste, per ogni fuego:
   - **5 carisma**, con valori da 1 a 5;
-  - **4 effetti**, tutti diversi tra loro e specifici di quel fuoco.
+  - **4 effetti**, tutti diversi tra loro e specifici di quel fuego.
 - A ogni round i mazzi si rimescolano e si riparte da zero.
 
 ### Carte carisma
 
-Ogni fuoco ha 5 carisma, con il valore sulla carta. Il nome è solo di colore.
+Ogni fuego ha 5 carisma, con il valore sulla carta. Il nome è solo di colore.
 
 **<svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso**
 
@@ -82,8 +82,8 @@ Ogni fuoco ha 5 carisma, con il valore sulla carta. Il nome è solo di colore.
 
 ## 6. Identità segreta
 
-- L'identità è il fuoco con più carte tra le 5 in mano.
-- Se due fuochi sono pari al primo posto (per esempio 2-2-1), si è «senza fuoco».
+- L'identità è il fuego con più carte tra le 5 in mano.
+- Se due fuegos sono pari al primo posto (per esempio 2-2-1), si è «senza fuego».
 - L'identità cambia a ogni round, in base al draft, ed è segreta: ogni carta giocata ne rivela un indizio.
 
 ## 7. Gioco delle carte
@@ -98,7 +98,7 @@ Ogni fuoco ha 5 carisma, con il valore sulla carta. Il nome è solo di colore.
 
 ## 8. Effetti
 
-Ogni fuoco ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'ordine dei turni.
+Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'ordine dei turni.
 
 ### <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso
 
@@ -169,7 +169,7 @@ Ogni fuoco ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 
 ## 10. Punteggio {#punteggio .pagebreak}
 
-A fine round contano le figure vinte. Ogni figura vale punti secondo la propria identità e il fuoco della figura:
+A fine round contano le figure vinte. Ogni figura vale punti secondo la propria identità e il fuego della figura:
 
 | Identità \ Figura | <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso | <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde | <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu | <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero |
 |---|---|---|---|---|
@@ -177,7 +177,7 @@ A fine round contano le figure vinte. Ogni figura vale punti secondo la propria 
 | <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu | 2 | 3 | 1 | -2 |
 | <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde | 3 | 1 | 2 | -2 |
 | <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero | 2 | 2 | 2 | -1 |
-| <svg class="fl" viewBox="0 0 24 24"><path fill="#9a9a9a" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Senza fuoco | 1 | 1 | 1 | 0 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#9a9a9a" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Senza fuego | 1 | 1 | 1 | 0 |
 
 Il punteggio si somma di round in round. Gli effetti che danno punti (Strada spianata) si aggiungono a fine round.
 
