@@ -58,6 +58,8 @@ input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid v
 .card .idx.br{right:6cqw;bottom:6cqw;transform:rotate(180deg)}
 .card .cap{position:absolute;left:25cqw;right:25cqw;bottom:6cqw;text-align:center;font:700 6.6cqw/1.08 var(--body);letter-spacing:0;color:var(--c)}
 .card .badge{position:absolute;left:50%;top:4cqw;transform:translateX(-50%);display:flex;gap:2cqw;font:800 13cqw/1 var(--disp);color:var(--glow);background:#15181e;border-radius:4cqw;padding:1cqw 3cqw}
+.handrow{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.handrow>:first-child{flex:1 1 440px;min-width:0}.handrow>.scoretab{flex:0 0 auto}
+@media(max-width:760px){.handrow>.scoretab{flex:1 1 100%}}
 .scoretab h3{margin:0 0 6px}.scoretab table{font-size:12px}.lockedby{font-size:11px;color:var(--glow)}
 .pl.can{outline:2px solid var(--glow);cursor:pointer}
 .card .mult{position:absolute;right:5cqw;top:5cqw;background:var(--glow);color:#15181e;font:800 18cqw/1 var(--disp);border-radius:4cqw;padding:2cqw 4cqw}
@@ -411,7 +413,7 @@ function cardHTML(c,o={}){
   const label=`${FU[k].name}: ${cardName(c)}${car?', valore '+n:', '+EFF[eff(c)].t}`;
   const art=car
     ?PIPS[n].map(([x,y,s])=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100"><use href="#fl-${k}"/></svg>`).join('')
-    :`<path class="frm" d="M30 24 H70 L76 30 V110 L70 116 H30 L24 110 V30 Z"/><path class="frm" d="M30 29 H70 L71 30 V110 L70 111 H30 L29 110 V30 Z" opacity=".45"/><text class="glx" x="50" y="78" text-anchor="middle">${EFF[eff(c)].g}</text>`;
+    :`<path class="frm" d="M30 24 H70 L76 30 V110 L70 116 H30 L24 110 V30 Z"/><path class="frm" d="M30 29 H70 L71 30 V110 L70 111 H30 L29 110 V30 Z" opacity=".45"/><text class="glx" x="50" y="78" text-anchor="middle"${EFF[eff(c)].g.length>2?' style="font-size:24px"':''}>${EFF[eff(c)].g}</text>`;
   const badge=(o.prot?'<span title="Protetto">!</span>':'')+(o.bon>0?`<span>+${o.bon}</span>`:'');
   return `<${tag} class="${cls}"${attrs} aria-label="${esc(label)}" title="${esc(label)}">
     <svg class="art" viewBox="0 0 100 140" aria-hidden="true">${art}</svg>
@@ -944,19 +946,20 @@ function endHTML(s){
 function gameView(){
   const s=G.state,me=myIdx();
   let h=`<div class="top"><div class="brand">Fuego<small>stanza ${esc(ui.code)}</small></div>
-   <div class="row"><span class="ident">Round ${s.r+1} di ${s.R}</span><button class="btn ghost" data-act="leave">Esci</button></div></div>${scoreStrip(s)}${scoreTableHTML(me)}`;
+   <div class="row"><span class="ident">Round ${s.r+1} di ${s.R}</span><button class="btn ghost" data-act="leave">Esci</button></div></div>${scoreStrip(s)}`;
+  const side=inner=>`<div class="handrow">${inner}${scoreTableHTML(me)}</div>`;
   if(me<0)h+=`<p class="muted">Stai guardando la partita senza giocare.</p>`;
   h+=figuresHTML(s,me);
-  if(s.phase==='draft')h+=draftHTML(s,me);
+  if(s.phase==='draft')h+=side(draftHTML(s,me));
   else if(s.phase==='play'){
     const pr=promptFor(s,me);
     h+=`<div class="banner" role="status"><div><b>${pr.t}</b><div class="muted">${pr.s}</div></div>${pr.cancel?'<button class="btn ghost" data-act="cancel">Annulla scelta</button>':''}</div>`;
     if(ui.peek)h+=`<section class="panel"><h3>Hai guardato la mano di ${esc(nameOf(s,ui.peek.o).replace(' (tu)',''))}</h3><div class="hand">${ui.peek.cards.map(c=>cardHTML(c,{sm:true})).join('')}</div><div class="row"><button class="btn ghost" data-act="closepeek">Chiudi</button></div></section>`;
-    h+=playersHTML(s,me)+handHTML(s,me);
+    h+=playersHTML(s,me)+side(handHTML(s,me));
     const evs=s.events.slice(-6).reverse();
     if(evs.length)h+=`<section class="panel"><h3>Cronaca</h3><div class="feed">${evs.map(e=>`<div>${esc(eventText(s,e))}</div>`).join('')}</div></section>`;
   }else{
-    h+=resultHTML(s,me);
+    h+=resultHTML(s,me)+scoreTableHTML(me);
     if(s.phase==='end')h+=endHTML(s);
   }
   return h+rulesHTML(null,true);
