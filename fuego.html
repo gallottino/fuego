@@ -63,6 +63,10 @@ input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid v
 .card.full .cap{font-size:max(7.4cqw,9px)}
 .card.eff.full .cap{top:54%;bottom:auto;left:13cqw;right:13cqw;font-size:max(8.6cqw,10px);line-height:1.1}
 .card.eff.full .etxt{position:absolute;left:13cqw;right:13cqw;top:66%;text-align:center;font:500 max(6.6cqw,8.6px)/1.12 var(--body);color:#3a4052}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(5,7,12,.95);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer}
+.zbox{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:720px}
+.zbox .card{--cw:min(60vw,250px);cursor:default}
+.ztxt{max-width:320px;color:var(--ink)}.ztxt h3{margin:0 0 4px;font-size:20px}.ztxt p{margin:6px 0;line-height:1.45}.ztxt .muted{font-size:12px}
 .handrow{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.handrow>:first-child{flex:1 1 440px;min-width:0}.handrow>.scoretab{flex:0 0 auto}
 @media(max-width:760px){.handrow>.scoretab{flex:1 1 100%}}
 .scoretab h3{margin:0 0 6px}.scoretab table{font-size:12px}.lockedby{font-size:11px;color:var(--glow)}
@@ -394,7 +398,7 @@ function replay(meta,entries){
 
 /* ============================ INTERFACCIA E COLLEGAMENTO ONLINE ============================ */
 const $app=document.getElementById('app');
-const ui={screen:'home',code:'',codeInput:'',err:'',sel:null,busy:false,slow:false,toast:'',ready:false,fatal:''};
+const ui={zoom:'',noclick:false,screen:'home',code:'',codeInput:'',err:'',sel:null,busy:false,slow:false,toast:'',ready:false,fatal:''};
 const G={db:null,user:null,uid:null,myName:'',canWrite:null,meta:undefined,players:[],log:[],state:null,names:{},nameKey:'',unsubs:[],timer:null,stateKey:''};
 
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -414,7 +418,7 @@ const PIPS={1:[[28,48,44]],2:[[36,28,28],[36,84,28]],3:[[37,26,26],[37,57,26],[3
 function cardHTML(c,o={}){
   const k=col(c),car=isCar(c),n=val(c),tag=o.can||o.act?'button':'div';
   const cls=['card',car?'car':'eff','f-'+k,o.sm?'sm':'',o.md?'md':'',o.full?'full':'',o.can?'can':'',o.sel?'sel':''].join(' ');
-  const attrs=o.act?` data-act="${o.act}" data-c="${c}"`:'';
+  const attrs=` data-card="${c}"`+(o.act?` data-act="${o.act}" data-c="${c}"`:'');
   const label=`${FU[k].name}: ${cardName(c)}${car?', valore '+n:', '+EFF[eff(c)].t}`;
   const art=car
     ?PIPS[n].map(([x,y,s])=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100"><use href="#fl-${k}"/></svg>`).join('')
@@ -430,6 +434,32 @@ function cardHTML(c,o={}){
     ${badge?`<span class="badge">${badge}</span>`:''}
     ${o.mult>1?`<span class="mult">×${o.mult}</span>`:''}
   </${tag}>`;
+}
+const EFFL={
+  spinta:"Sposta un carisma altrui su un'altra figura.",
+  brace:'Raddoppia un carisma giocato: usa un segnalino x2.',
+  ritorno:'Giochi questa carta e, al suo posto, giochi una carta dai tuoi scarti. Non può rigiocare un altro Ritorno di fiamma. Se non hai carte utili negli scarti non fa nulla.',
+  brucia:"Scarta un tuo carisma e un carisma di un avversario, entrambi sulla stessa figura. Se non c'è un tuo carisma o un avversario sulla stessa figura, non fa nulla.",
+  premuroso:"Sposta un tuo carisma su un'altra figura.",
+  pezza:'Riprendi in mano un tuo carisma, poi gioca una carta. Il turno è quello di questa carta: giochi una carta in più degli altri.',
+  re:'Dai +1 a tutti i tuoi carisma giocati.',
+  centro:'Proteggi un tuo carisma: non può essere scartato o spostato fino a fine round. Una copia alla volta.',
+  leggi:'Guardi la mano di un giocatore a tua scelta. Solo tu la vedi.',
+  rubare:'Scambi un tuo carisma giocato con un carisma altrui sulla stessa figura.',
+  lontano:"Scegli una figura. Fino a fine round gli altri giocatori non possono aggiungere carisma su quella figura, ma possono spostarne uno via da lì. Non si può bloccare l'ultima figura libera.",
+  strada:'Se a fine round non hai preso nessuna figura, fai 1 punto.',
+  sgambetto:'Scarta una carta carisma da una figura, di qualsiasi giocatore, anche tua.',
+  bullismo:'Se sei la persona con più carte carisma su una figura, aggiungi +1 carisma al calcolo finale. In caso di pareggio, nessuno lo ottiene.',
+  confondi:'Sostituisci una figura con una delle figure non in gioco. I carisma restano nello slot.',
+  imitazione:'Sostituisci una carta che hai in mano con una carta negli scarti di un giocatore. La tua carta va negli scarti di quel giocatore e quella presa resta in mano.'
+};
+function zoomHTML(){
+  const c=ui.zoom;if(!c||!/^[rgbn]/.test(c)||(!isCar(c)&&!EFF[eff(c)]))return '';
+  const k=col(c),txt=isCar(c)
+    ?`<p>Carisma di valore <b>${val(c)}</b>. Va vicino a una figura e vale come offerta d'asta: più carisma sulla stessa figura si sommano.</p>`
+    :`<p>${esc(EFFL[eff(c)])}</p>`;
+  return `<div class="zoom" data-act="closezoom" role="dialog" aria-label="${esc(cardName(c))}"><div class="zbox">${cardHTML(c,{full:true})}
+    <div class="ztxt"><h3>${esc(cardName(c))}</h3><div class="muted">${FU[k].name} · ${isCar(c)?'carisma':'effetto'}</div>${txt}<p class="muted">Tocca per chiudere.</p></div></div></div>`;
 }
 function figCardHTML(k,fi){
   return `<div class="card fgc f-${k}" role="img" aria-label="Figura ${fi+1}, ${FU[k].name}">
@@ -978,7 +1008,7 @@ function roomView(){
 }
 function render(){
   const v=ui.screen==='room'?roomView():homeView();
-  $app.innerHTML=v+(ui.toast?`<div class="toast" role="alert">${esc(ui.toast)}</div>`:'');
+  $app.innerHTML=v+(ui.toast?`<div class="toast" role="alert">${esc(ui.toast)}</div>`:'')+zoomHTML();
 }
 
 /* ---- eventi ---- */
@@ -1028,6 +1058,7 @@ const A={
     sendPlay({k:'t',pi:me,pl:o});
   },
   closepeek:()=>{ui.peek=null;render();},
+  closezoom:()=>{ui.zoom='';render();},
   fig:d=>{
     const sel=ui.sel,me=myIdx(),s=G.state,p=s&&s.pending;if(ui.busy)return;const fi=+d.fi;
     if(!sel){if(p&&p.pi===me&&(p.type==='lontano'||p.type==='confondi'))sendPlay({k:'t',pi:me,fi});return;}
@@ -1037,9 +1068,27 @@ const A={
   }
 };
 $app.addEventListener('click',e=>{
-  const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
+  if(ui.noclick){ui.noclick=false;return;}
+  const t=e.target.closest('[data-act]');
+  if(!t){const cd=e.target.closest('[data-card]');if(cd){ui.zoom=cd.dataset.card;render();}return;}
+  if(t.disabled)return;
   const f=A[t.dataset.act];if(f)f(t.dataset);
 });
+/* tocco lungo o tasto destro su una carta giocabile: la ingrandisce senza giocarla */
+let lpTimer=null;
+$app.addEventListener('pointerdown',e=>{
+  const cd=e.target.closest('[data-card]');if(!cd||e.target.closest('.zoom'))return;
+  clearTimeout(lpTimer);lpTimer=setTimeout(()=>{lpTimer=null;ui.noclick=true;ui.zoom=cd.dataset.card;render();},450);
+});
+['pointerup','pointercancel','pointermove'].forEach(n=>$app.addEventListener(n,()=>{
+  if(lpTimer){clearTimeout(lpTimer);lpTimer=null;}
+  if(ui.noclick&&n!=='pointermove')setTimeout(()=>{ui.noclick=false;},350);
+}));
+$app.addEventListener('contextmenu',e=>{
+  const cd=e.target.closest('[data-card]');if(!cd||e.target.closest('.zoom'))return;
+  e.preventDefault();ui.zoom=cd.dataset.card;render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.zoom){ui.zoom='';render();}});
 $app.addEventListener('input',e=>{
   if(e.target.id==='nameIn'){G.myName=e.target.value;try{localStorage.setItem('fuego-name',G.myName);}catch(_){}}
   if(e.target.id==='codeIn'){ui.codeInput=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);e.target.value=ui.codeInput;}
