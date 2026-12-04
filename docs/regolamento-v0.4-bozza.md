@@ -55,7 +55,13 @@ Ogni giocatore fa **lo stesso numero di turni** (5). Un effetto che fa giocare u
 
 ### Carisma (valore 1-5)
 
-*Da definire, vedi discussione.*
+| Valore | Nome |
+|---|---|
+| 1 | Accenna un sorriso |
+| 2 | Attacca bottone |
+| 3 | Offri un caffè |
+| 4 | Cantastorie |
+| 5 | Organizzatore di feste |
 
 ### Effetti
 
