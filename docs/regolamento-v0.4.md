@@ -149,16 +149,19 @@ Il punteggio si somma di round in round. Gli effetti che danno punti (Strada spi
 3 giocatori: A, B e C, nell'ordine di turno A → B → C. Le figure al centro sono Rosso, Blu e Nero.
 
 **Turno 1**
+
 - A gioca un carisma 5 su Rosso. Rosso: A 5.
 - B gioca un carisma 3 su Rosso. Rosso: A 5, B 3.
 - C gioca un carisma 4 su Blu.
 
 **Turno 2**
+
 - A gioca Flirt spinto sul suo 5 di Rosso: diventa 10, con un segnalino x2. La carta va negli scarti di A. Rosso: A 10, B 3.
 - B gioca Prendimi due birre: sposta il carisma 5 di A (con il segnalino) da Rosso a Nero. La carta va negli scarti di B. Rosso: B 3. Nero: A 10.
 - C gioca Sta sera calcetto. C non ha carisma su Rosso, quindi la carta non fa nulla e va negli scarti di C. Rosso: B 3.
 
 **Turno 3**
+
 - A gioca Ritorno di fiamma: al posto della carta, rigioca dagli scarti Flirt spinto sul carisma 3 di B su Rosso. Il segnalino x2 va sul carisma di B: B passa a 6. Flirt spinto torna negli scarti di A subito dopo l'uso.
 
 Gli effetti si applicano uno alla volta, nell'ordine dei turni. L'ordine dei turni decide tutto.
