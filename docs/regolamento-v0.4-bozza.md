@@ -84,7 +84,13 @@ Ogni giocatore fa **lo stesso numero di turni** (5). Un effetto che fa giocare u
 
 ### Carisma (valore 1-5)
 
-*Da definire.*
+| Valore | Nome |
+|---|---|
+| 1 | Guarda fuori dalla finestra |
+| 2 | Ascolta la canzone di nascosto |
+| 3 | Risponde con due parole |
+| 4 | Tutti si girano senza sapere perché |
+| 5 | Il centro della stanza, senza volerlo |
 
 ### Effetti
 
@@ -106,7 +112,13 @@ Ogni giocatore fa **lo stesso numero di turni** (5). Un effetto che fa giocare u
 
 ### Carisma (valore 1-5)
 
-*Da definire.*
+| Valore | Nome |
+|---|---|
+| 1 | Battuta cattiva |
+| 2 | Gossip al bancone |
+| 3 | Scherzo di cattivo gusto |
+| 4 | Fa il finto tonto |
+| 5 | Cat calling |
 
 ### Effetti
 
