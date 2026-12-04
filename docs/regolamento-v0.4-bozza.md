@@ -38,7 +38,7 @@ Ogni giocatore fa **lo stesso numero di turni** (5). Un effetto che fa giocare u
 > Sposta un carisma altrui su un'altra figura.
 
 **Flirt spinto** (Brace)
-> Raddoppia un carisma giocato, con segnalino.
+> Raddoppia un carisma giocato: usa un segnalino x2.
 
 **Ritorno di fiamma** (Ritorno)
 > Giochi questa carta dalla mano e, al suo posto, giochi una carta dai tuoi scarti. Il turno è quello di Ritorno: la carta Ritorno di fiamma va negli scarti e la carta rigiocata risolve il suo effetto. Non può rigiocare un altro Ritorno di fiamma.
