@@ -11,6 +11,13 @@ La pagina di gioco è un solo file, `fuego.html`, e funziona in tre modi senza c
 | **Server locale** | Il tuo computer, con `server.js` | Un solo programma tiene le partite. Va bene per giocare in casa o in ufficio sulla stessa rete. |
 | **Dentro claude.ai** | Come artifact con database condiviso | Usato per le prime prove. |
 
+## Bot
+
+Chi ha creato la stanza può aggiungere fino a 5 bot dalla lobby ("Aggiungi un bot"), per arrivare a 6 giocatori in tutto
+o per giocare anche da soli contro un bot. I bot giocano con le stesse mosse delle persone: le fa il browser di chi ha
+creato la stanza, quindi la pagina deve restare aperta. Sono di un solo livello ("normale"): usano solo ciò che vedrebbe un
+giocatore vero (la propria mano, le carte giocate e gli scarti) e deducono l'identità degli altri dalle carte che mostrano.
+
 ## Giocare senza server (GitHub Pages)
 
 1. Su GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
@@ -50,7 +57,7 @@ Le partite si salvano in `data.json` (non finisce su git). Per ripartire da zero
 ## Sviluppo
 
 ```
-npm test        # gioca 2000 partite casuali con il motore e verifica che finiscano
+npm test        # gioca partite casuali e di soli bot con il motore e verifica regole, bot e fine partita
 npm run build   # crea dist/index.html, la cartella che va su GitHub Pages
 ```
 

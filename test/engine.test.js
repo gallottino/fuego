@@ -6,8 +6,8 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'fuego.html'), 'utf8');
 const m = html.match(/\/\*ENGINE-START\*\/([\s\S]*?)\/\*ENGINE-END\*\//);
 if (!m) { console.error('Motore non trovato in fuego.html'); process.exit(1); }
-const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,hasOpp};')();
-const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, hasOpp } = E;
+const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,hasOpp,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
+const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, hasOpp, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
 const rnd = n => Math.floor(Math.random() * n);
 
 /* --- il mazzo: 36 carte, 9 per fuego, 5 carisma e 4 effetti diversi per fuego --- */
@@ -126,6 +126,65 @@ for (let g = 0; g < GAMES; g++) {
     } else if (s.phase === 'summary') apply(s, { k: 'next' });
   }
   if (s.phase !== 'end' || s.hands.some(h => h.length) || s.history.length !== s.R) { bad++; console.log('partita anomala', g, N, s.phase); }
+}
+
+/* --- bot: finiscono le partite, non guardano le mani degli altri, giocano meglio del caso --- */
+const brng = (s, pi) => mulberry32(hashStr(s.seed + ':b:' + s.r + ':' + s.step + ':' + s.t + ':' + pi + ':' + (s.pending ? s.pending.type + (s.pending.pick || '') : '')));
+function botStep(s, kinds) { // kinds[pi] = 'bot' | 'rnd'
+  if (s.phase === 'draft') {
+    for (let pi = 0; pi < s.N; pi++) {
+      if (s.picks[pi] !== undefined) continue;
+      const pk = s.packs[packIdx(s, pi)];
+      apply(s, { k: 'pick', pi, c: kinds[pi] === 'bot' ? botPick(s, pi, brng(s, pi)) : pk[rnd(pk.length)] });
+    }
+  } else if (s.phase === 'play') {
+    const pi = s.pending ? s.pending.pi : actor(s);
+    const mv = legalMoves(s);
+    const a = kinds[pi] === 'bot' ? botChoose(s, pi, brng(s, pi)) : mv[rnd(mv.length)];
+    if (!a) return false;
+    apply(s, a);
+  } else if (s.phase === 'summary') apply(s, { k: 'next' });
+  return true;
+}
+function playOut(N, kinds, seed, onState) {
+  const s = newState({ order: Array.from({ length: N }, (_, i) => 'u' + i), seed });
+  let guard = 0;
+  while (s.phase !== 'end' && guard++ < 20000) { if (onState) onState(s); if (!botStep(s, kinds)) return { s, stuck: true }; }
+  return { s, stuck: s.phase !== 'end' };
+}
+{
+  const BG = +process.env.BOTGAMES || 300;
+  for (let g = 0; g < BG; g++) {
+    const N = 2 + rnd(5), { s, stuck } = playOut(N, Array(N).fill('bot'), 'bot' + g);
+    if (stuck || s.hands.some(h => h.length) || s.history.length !== s.R) { bad++; console.log('partita di soli bot anomala', g, N, s.phase); }
+  }
+  // i bot non devono dipendere da informazioni nascoste (mani e identita' degli altri, mazzetti altrui)
+  let diff = 0, checked = 0;
+  for (let g = 0; g < 60; g++) {
+    const N = 3 + rnd(4);
+    playOut(N, Array(N).fill('bot'), 'honest' + g, s => {
+      if ((s.phase !== 'play' && s.phase !== 'draft') || rnd(6)) return;
+      const pi = s.phase === 'play' ? (s.pending ? s.pending.pi : actor(s)) : rnd(N);
+      const t = structuredClone(s), others = [...Array(N).keys()].filter(i => i !== pi);
+      const hs = others.map(i => t.hands[i]); hs.push(hs.shift()); others.forEach((i, k) => { t.hands[i] = hs[k]; });
+      if (t.ident) others.forEach(i => { t.ident[i] = ['r', 'g', 'b', 'n', 'x'][rnd(5)]; });
+      const ps = others.map(i => t.packs[packIdx(t, i)]); ps.push(ps.shift()); others.forEach((i, k) => { t.packs[packIdx(t, i)] = ps[k]; });
+      const f = s.phase === 'play' ? botChoose : botPick;
+      if (s.phase === 'play' && s.pending && s.pending.type === 'leggi') return;
+      const a = f(s, pi, brng(s, pi)), b = f(t, pi, brng(t, pi));
+      checked++; if (JSON.stringify(a) !== JSON.stringify(b)) diff++;
+    });
+  }
+  expect('i bot non guardano le informazioni nascoste (' + checked + ' decisioni controllate, ' + diff + ' diverse)', diff === 0);
+  // un bot contro due giocatori a caso deve fare in media piu punti
+  let sb = 0, sr = 0, wins = 0, G3 = 250;
+  for (let g = 0; g < G3; g++) {
+    const { s } = playOut(3, ['bot', 'rnd', 'rnd'], 'skill' + g);
+    sb += s.scores[0]; sr += (s.scores[1] + s.scores[2]) / 2;
+    if (s.scores[0] >= Math.max(s.scores[1], s.scores[2])) wins++;
+  }
+  console.log(`Bot contro 2 giocatori a caso (${G3} partite): bot ${(sb / G3).toFixed(1)} pt in media, caso ${(sr / G3).toFixed(1)}; il bot e' primo o pari in ${Math.round(100 * wins / G3)}% delle partite`);
+  expect('il bot gioca meglio del caso', sb > sr + G3 * 0.5);
 }
 const expected = ['car', 'move', 'brace', 'brucia', 'rubare', 'rcar', 'reff', 'pezza', 'centro', 'leggi', 'lontano', 'sgambetto', 'confondi', 'imit', 're', 'strada', 'bullismo'];
 const missing = expected.filter(e => !seen.has(e));

@@ -394,6 +394,119 @@ function replay(meta,entries){
   for(const e of entries){try{apply(s,e.a);}catch(_){}}
   return s;
 }
+
+/* ======================= BOT (livello "normale") =======================
+   Il bot usa solo cio' che vedrebbe un giocatore vero: la propria mano e identita', le carte giocate
+   (offerte e scarti di tutti), i blocchi. Le mani e le identita' degli altri sono solo stimate dalle carte che
+   hanno mostrato. Le mosse passano dallo stesso apply() dei giocatori umani. */
+function legalMoves(s){
+  const p=s.pending,pi=p?p.pi:actor(s),hand=s.hands[pi],opts=[];
+  const bids=allBids(s).map(x=>({c:x.b.c,fi:x.fi,o:x.b.o,b:x.b}));
+  const t=x=>opts.push({k:'t',pi,...x});
+  if(!p||p.type==='pezza2'){
+    hand.forEach(c=>{if(isCar(c)){for(let fi=0;fi<s.N;fi++)if(canAdd(s,pi,fi))opts.push({k:'play',pi,c,fi});}else opts.push({k:'play',pi,c});});
+    return opts;
+  }
+  switch(p.type){
+    case 'move':
+      bids.filter(x=>!x.b.prot&&(p.own?x.o===pi:x.o!==pi)).forEach(x=>{for(let fi=0;fi<s.N;fi++)if(fi!==x.fi&&canAdd(s,pi,fi))t({c:x.c,fi});});
+      break;
+    case 'brace':bids.filter(x=>x.b.m===1).forEach(x=>t({c:x.c}));break;
+    case 'brucia':case 'rubare':
+      if(!p.pick)bids.filter(x=>x.o===pi&&!x.b.prot&&hasOpp(s,pi,x.fi)).forEach(x=>t({c:x.c}));
+      else bids.filter(x=>x.fi===p.fi&&x.o!==pi&&!x.b.prot).forEach(x=>t({c:x.c}));
+      break;
+    case 'ritorno':
+      s.area[pi].filter(c=>eff(c)!=='ritorno').forEach(c=>{if(isCar(c)){for(let fi=0;fi<s.N;fi++)if(canAdd(s,pi,fi))t({c,fi});}else t({c});});
+      break;
+    case 'pezza1':case 'centro':bids.filter(x=>x.o===pi&&!x.b.prot).forEach(x=>t({c:x.c}));break;
+    case 'leggi':for(let o=0;o<s.N;o++)if(o!==pi)t({pl:o});break;
+    case 'lontano':for(let fi=0;fi<s.N;fi++)if(!s.lock[fi])t({fi});break;
+    case 'sgambetto':bids.filter(x=>!x.b.prot).forEach(x=>t({c:x.c}));break;
+    case 'confondi':for(let fi=0;fi<s.N;fi++)t({fi});break;
+    case 'imit':
+      if(!p.pick)hand.forEach(c=>t({c}));
+      else s.area.forEach((ar,o)=>{if(o!==pi)ar.forEach(c=>t({c}));});
+      break;
+  }
+  return opts;
+}
+/* che identita' pensa di avere un avversario, dalle carte che ha mostrato (scarti + carisma in gioco) */
+function payGuess(s,j,fcol){
+  const cnt={r:0,g:0,b:0,n:0};
+  s.area[j].forEach(c=>cnt[col(c)]++);
+  s.offers.forEach(o=>o.forEach(b=>{if(b.o===j)cnt[col(b.c)]++;}));
+  const w={r:1+2.2*cnt.r,g:1+2.2*cnt.g,b:1+2.2*cnt.b,n:1+2.2*cnt.n,x:1.2};
+  const Z=Object.values(w).reduce((a,b)=>a+b,0);
+  return Object.keys(w).reduce((a,k)=>a+w[k]/Z*SCORE[k][fcol],0);
+}
+/* valore stimato della situazione sul tavolo per `me`: punti attesi suoi meno quelli attesi degli altri.
+   La probabilita' di prendere una figura cresce con il vantaggio di carisma (softmax con "nessuno" a 0). */
+function evalBoard(s,me){
+  const N=s.N,mine=s.ident[me];
+  let eMe=0,eOpp=0,p0=1,prot=0;
+  s.figs.forEach((f,fi)=>{
+    const fc=figCol(f),tot=Array(N).fill(0),cnt=Array(N).fill(0);
+    s.offers[fi].forEach(b=>{tot[b.o]+=val(b.c)*b.m+b.bon;cnt[b.o]++;if(b.o===me&&b.prot&&SCORE[mine][fc]>0)prot++;});
+    const mx=Math.max(...cnt),lead=cnt.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
+    if(mx>0&&lead.length===1&&s.bully[lead[0]])tot[lead[0]]+=1;
+    const T=s.lock[fi]?1.6:3.2;
+    const ex=tot.map(v=>Math.exp(v/T)),Z=1+ex.reduce((a,b)=>a+b,0);
+    const pm=ex[me]/Z;
+    eMe+=pm*SCORE[mine][fc];
+    for(let j=0;j<N;j++)if(j!==me)eOpp+=ex[j]/Z*payGuess(s,j,fc)/(N-1);
+    p0*=1-pm;
+  });
+  let v=eMe-0.55*eOpp+0.15*prot;
+  if(s.strada[me])v+=p0;
+  return v;
+}
+const cardUtil=c=>isCar(c)?0.5+0.5*val(c):2.2;
+function simulate(s,a,pi,depth){
+  const p=s.pending;
+  if(a.k==='t'&&p&&p.type==='confondi'){ // il risultato e' casuale: media sulle figure non in gioco
+    const spare=FIGS.filter(f=>!s.figs.includes(f));let sum=0;
+    spare.forEach(f=>{const t=structuredClone(s);t.figs[a.fi]=f;t.pending=null;sum+=evalBoard(t,pi);});
+    return spare.length?sum/spare.length:evalBoard(s,pi);
+  }
+  const t=structuredClone(s);apply(t,a);
+  let v;
+  if(t.phase==='play'&&t.pending&&t.pending.pi===pi&&depth>0){
+    v=-1e9;legalMoves(t).forEach(b=>{v=Math.max(v,simulate(t,b,pi,depth-1));});
+    if(v<-1e8)v=evalBoard(t,pi);
+  }else v=evalBoard(t,pi);
+  return v-0.05*(a.k==='play'?cardUtil(a.c):0);
+}
+function botChoose(s,pi,rng){
+  const moves=legalMoves(s);if(!moves.length)return null;
+  if(moves.length===1)return moves[0];
+  const early=s.t<2*s.N,idn=s.ident[pi];
+  let best=null,bv=-1e9;
+  moves.forEach(a=>{
+    let v=simulate(s,a,pi,3);
+    if(a.k==='play'&&early&&col(a.c)===idn)v-=0.12; // all'inizio meglio non rivelare la propria identita'
+    v+=rng()*0.08;
+    if(v>bv){bv=v;best=a;}
+  });
+  return best;
+}
+/* draft: sceglie in base alla propria mano e al proprio mazzetto (le altre mani non le conosce) */
+function botPick(s,pi,rng){
+  const pack=s.packs[packIdx(s,pi)],hand=s.hands[pi];
+  const cnt={r:0,g:0,b:0,n:0};hand.forEach(c=>cnt[col(c)]++);
+  const mx=Math.max(...Object.values(cnt));
+  let best=null,bv=-1e9;
+  pack.forEach(c=>{
+    const k=col(c);
+    let v=isCar(c)?val(c)*0.7:2.4;
+    v+=cnt[k]*1.6;
+    if(cnt[k]===mx&&mx>0)v+=0.4;
+    if(k==='n')v+=0.35;
+    v+=rng()*0.9;
+    if(v>bv){bv=v;best=c;}
+  });
+  return best;
+}
 /*ENGINE-END*/
 
 /* ============================ INTERFACCIA E COLLEGAMENTO ONLINE ============================ */
@@ -404,7 +517,9 @@ const G={db:null,user:null,uid:null,myName:'',canWrite:null,meta:undefined,playe
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const cname=c=>isCar(c)?`${cardName(c)} (${val(c)})`:cardName(c);
 const figLabel=fi=>'Figura '+(fi+1);
-function nameOfId(id,idx){return G.names[id]||('Giocatore '+((idx??0)+1));}
+const BOT_NAMES=['Gigi','Marta','Rocco','Dolores','Tino','Ginevra'];
+const isBot=id=>/^bot[1-6]$/.test(id);
+function nameOfId(id,idx){if(isBot(id))return BOT_NAMES[+id.slice(3)-1]+' (bot)';return G.names[id]||('Giocatore '+((idx??0)+1));}
 function nameOf(s,pi){return nameOfId(s.order[pi],pi)+(s.order[pi]===G.uid?' (tu)':'');}
 function myIdx(){return G.state?G.state.order.indexOf(G.uid):-1;}
 function toast(m){ui.toast=m;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{ui.toast='';render();},4500);}
@@ -684,7 +799,7 @@ async function init(){
   if(!ui.fatal&&/^[A-Z]{4}$/.test(h))enter(h);
 }
 function leave(){
-  G.unsubs.forEach(u=>{try{u();}catch(_){}});G.unsubs=[];clearTimeout(G.timer);
+  G.unsubs.forEach(u=>{try{u();}catch(_){}});G.unsubs=[];clearTimeout(G.timer);clearTimeout(G.botTimer);G.botKey='';
   G.meta=undefined;G.players=[];G.log=[];G.state=null;ui.sel=null;ui.screen='home';ui.code='';ui.slow=false;
 }
 function enter(code){
@@ -706,7 +821,7 @@ function onData(){
     const s=G.state,key=[s.r,s.phase,s.step,s.t,s.pending?s.pending.type:''].join('|');
     if(key!==G.stateKey){G.stateKey=key;ui.sel=null;if(s.phase!=='play')ui.peek=null;}
   }else G.state=null;
-  resolveNames();render();
+  resolveNames();render();botTick();
 }
 async function resolveNames(){
   if(G.local){G.players.forEach(p=>{if(p.name)G.names[p.id]=p.name;});return;}
@@ -762,18 +877,52 @@ async function joinGame(code){
     const already=ps.docs.some(x=>x.id===G.uid);
     if(!already){
       if(d.status!=='lobby'){ui.err='La partita è già iniziata: puoi solo guardarla.';return enter(code);}
-      if(ps.size>=6){ui.err='La stanza è piena (massimo 6).';return render();}
+      if(ps.size+(d.bots||0)>=6){ui.err='La stanza è piena (massimo 6, bot compresi).';return render();}
       if(G.canWrite===false){ui.err='Il tuo accesso è in sola lettura: puoi solo guardare.';return enter(code);}
       await G.db.doc('games/'+code+'/players/'+G.uid).set(meDoc());
     }
     enter(code);
   }catch(e){ui.err=errMsg(e);render();}
 }
+async function setBots(d){
+  const m=G.meta;if(!m||m.host!==G.uid||m.status!=='lobby')return;
+  const nb=Math.max(0,Math.min(6-G.players.length,(m.bots||0)+d));
+  try{await G.db.doc('games/'+ui.code).update({bots:nb});}catch(e){toast(errMsg(e));}
+}
 async function startGame(){
-  const ids=G.players.map(p=>p.id);if(ids.length<2||ids.length>6)return;
+  const nb=(G.meta&&G.meta.bots)||0,ids=[...G.players.map(p=>p.id),...Array.from({length:nb},(_,i)=>'bot'+(i+1))];if(ids.length<2||ids.length>6)return;
   const seed=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
   const order=shuffled(ids,mulberry32(hashStr(seed)));
   try{await G.db.doc('games/'+ui.code).update({status:'playing',order,seed});}catch(e){toast(errMsg(e));}
+}
+
+/* ---- bot: li fa giocare il browser di chi ha creato la stanza, con le stesse mosse di un giocatore ---- */
+function botTick(){
+  const s=G.state,m=G.meta;
+  if(!s||!m||m.host!==G.uid||(s.phase!=='draft'&&s.phase!=='play'))return;
+  const bots=s.order.map((id,i)=>isBot(id)?i:-1).filter(i=>i>=0);if(!bots.length)return;
+  let job=null;
+  if(s.phase==='draft'){const bi=bots.find(i=>s.picks[i]===undefined);if(bi!==undefined)job={k:'pick',pi:bi};}
+  else{const pi=s.pending?s.pending.pi:actor(s);if(bots.includes(pi))job={k:'play',pi};}
+  if(!job){G.botKey='';return;}
+  const key=[s.r,s.phase,s.step,s.t,s.pending?s.pending.type+':'+s.pending.pick+':'+s.pending.fi:'',job.pi,G.log.length].join('|');
+  if(G.botKey===key)return;
+  G.botKey=key;clearTimeout(G.botTimer);
+  G.botTimer=setTimeout(()=>botAct(job,key),((job.k==='pick'?500:900)+Math.random()*900)*(G.botSpeed??1));
+}
+async function botAct(job,key){
+  const s=G.state;if(!s||G.botKey!==key||(s.phase!=='draft'&&s.phase!=='play'))return;
+  const rng=mulberry32(hashStr(s.seed+':b:'+s.r+':'+s.step+':'+s.t+':'+job.pi+':'+(s.pending?s.pending.type+(s.pending.pick||''):'')));
+  let id,data;
+  if(job.k==='pick'){
+    if(s.phase!=='draft'||s.picks[job.pi]!==undefined)return;
+    id=`r${rr(s.r)}-d${s.step}-p${job.pi}`;data={k:'pick',pi:job.pi,c:botPick(s,job.pi,rng)};
+  }else{
+    if(s.phase!=='play'||(s.pending?s.pending.pi:actor(s))!==job.pi)return;
+    const a=botChoose(s,job.pi,rng);if(!a)return;
+    id=`r${rr(s.r)}-p${String(nextSeq(s.r)).padStart(4,'0')}`;data=a;
+  }
+  try{await G.db.doc('games/'+ui.code+'/log/'+id).set(data);}catch(e){G.botKey='';toast(errMsg(e));}
 }
 
 /* ---- viste ---- */
@@ -814,14 +963,15 @@ function lobbyView(){
   const m=G.meta;
   if(m===undefined)return `<div class="top"><div class="brand">Fuego</div><button class="btn ghost" data-act="leave">Esci</button></div><p class="muted">${ui.slow?'Non riesco ancora a raggiungere la stanza. Aspetta qualche secondo.':'Carico la stanza…'}</p>`;
   if(m===null)return `<div class="top"><div class="brand">Fuego</div><button class="btn ghost" data-act="leave">Esci</button></div><p class="err">La stanza ${esc(ui.code)} non esiste.</p>`;
-  const host=m.host===G.uid,n=G.players.length;
+  const host=m.host===G.uid,nb=m.bots||0,n=G.players.length+nb;
   return `<div class="top"><div class="brand">Fuego</div><button class="btn ghost" data-act="leave">Esci</button></div>
   <section class="panel"><span class="tag">Codice stanza</span><div class="code">${esc(ui.code)}</div>
    <p class="muted">Manda il codice agli altri giocatori. Poi: <b>Entra in una stanza</b>.</p>
    <div class="row"><button class="btn ghost" data-act="copy">Copia codice</button></div></section>
   <section class="panel"><h2>Giocatori (${n} su 6)</h2>
-   <ul class="plist">${G.players.map((p,i)=>`<li><span>${esc(nameOfId(p.id,i))}${p.id===G.uid?' (tu)':''}</span><span class="muted">${p.id===m.host?'organizza':''}</span></li>`).join('')}</ul>
-   ${host?`<div class="row"><button class="btn" data-act="start"${n<2?' disabled':''}>Inizia la partita</button>${n<2?'<span class="muted">Servono almeno 2 giocatori.</span>':''}</div>`
+   <ul class="plist">${G.players.map((p,i)=>`<li><span>${esc(nameOfId(p.id,i))}${p.id===G.uid?' (tu)':''}</span><span class="muted">${p.id===m.host?'organizza':''}</span></li>`).join('')}${Array.from({length:nb},(_,i)=>`<li><span>${esc(nameOfId('bot'+(i+1)))}</span><span class="muted">gioca da solo</span></li>`).join('')}</ul>
+   ${host?`<div class="row"><button class="btn ghost" data-act="addbot"${n>=6?' disabled':''}>Aggiungi un bot</button>${nb?'<button class="btn ghost" data-act="rmbot">Togli un bot</button>':''}</div>
+     <div class="row"><button class="btn" data-act="start"${n<2?' disabled':''}>Inizia la partita</button>${n<2?'<span class="muted">Servono almeno 2 giocatori: aggiungi un bot per giocare da solo.</span>':''}</div>`
      :'<p class="muted">Aspetta che chi ha creato la stanza inizi la partita.</p>'}
    ${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}</section>${rulesHTML()}`;
 }
@@ -1024,6 +1174,8 @@ const A={
   },
   copy:async()=>{try{await navigator.clipboard.writeText(ui.code);toast('Codice copiato');}catch(_){toast('Copia il codice a mano: '+ui.code);}},
   start:()=>startGame(),
+  addbot:()=>setBots(1),
+  rmbot:()=>setBots(-1),
   next:()=>sendNext(),
   cancel:()=>{ui.sel=null;render();},
   pick:d=>{const s=G.state;if(!s||s.phase!=='draft'||myIdx()<0||s.picks[myIdx()]!==undefined)return;sendPick(d.c);},
