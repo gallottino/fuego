@@ -53,7 +53,24 @@ Ogni giocatore fa **lo stesso numero di turni** (5). Un effetto che fa giocare u
 
 ## Verde ●
 
-*Da completare. Aperto: l'effetto Radice non rispetta la regola dei turni uguali (riprendere un carisma in mano lascia una carta in più a fine round). Da decidere tra: sostituzione, duplicato di Passo, o nuova meccanica.*
+### Carisma (valore 1-5)
+
+*Da definire, vedi discussione.*
+
+### Effetti
+
+**Premuroso**
+> Sposta un tuo carisma su un'altra figura.
+
+**Metterci una pezza**
+> Riprendi in mano un tuo carisma, poi gioca una carta.
+> Il turno è quello di questa carta: a fine round la mano è vuota per tutti. Un giocatore con questa carta gioca una carta in più degli altri.
+
+**Re della serata**
+> Dai +1 a tutti i tuoi carisma giocati.
+
+**Al centro dell'attenzione**
+> Proteggi un tuo carisma: non può essere scartato o spostato fino a fine round. Una copia alla volta.
 
 ---
 
