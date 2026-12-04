@@ -111,13 +111,13 @@ Ogni giocatore fa **lo stesso numero di turni** (5). Un effetto che fa giocare u
 ### Effetti
 
 **Sgambetto**
-> Scarta una carta carisma da una figura.
+> Scarta una carta carisma da una figura, di qualsiasi giocatore, anche tua.
 
 **Bullismo**
-> Se sei la persona con più carte carisma su una figura, aggiungi +1 carisma al calcolo finale.
+> Se sei la persona con più carte carisma su una figura, aggiungi +1 carisma al calcolo finale. In caso di pareggio, nessuno lo ottiene.
 
 **Confondi le acque**
-> Sostituisci una figura con una dal mazzo.
+> Sostituisci una figura con una delle figure non in gioco. I carisma restano nello slot, ma si riferiscono alla nuova figura.
 
 **Imitazione scadente**
-> Sostituisci una carta che hai in mano con una negli scarti di un giocatore.
+> Sostituisci una carta che hai in mano con una carta negli scarti di un giocatore. La carta che hai scambiato va negli scarti di quel giocatore. La carta presa resta in mano e può essere giocata in un altro turno.
