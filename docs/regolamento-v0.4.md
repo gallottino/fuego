@@ -137,7 +137,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 > Scambi un tuo carisma giocato con un carisma altrui sulla stessa figura.
 
 **Lontano da tutti**
-> Scegli una figura. Fino a fine round gli altri giocatori non possono aggiungere carisma su quella figura, ma possono spostarne uno.
+> Scegli una figura. Fino a fine round gli altri giocatori non possono aggiungere carisma su quella figura, ma possono spostarne uno via da lì. Non si può spostare un carisma su una figura bloccata. Non si può bloccare l'ultima figura rimasta libera: in quel caso la carta non fa nulla.
 
 **Strada spianata**
 > Se a fine round non hai preso nessuna figura, fai 1 punto.
