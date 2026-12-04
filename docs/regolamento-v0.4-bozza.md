@@ -82,7 +82,23 @@ Ogni giocatore fa **lo stesso numero di turni** (5). Un effetto che fa giocare u
 
 ## Blu ■
 
-*Da completare.*
+### Carisma (valore 1-5)
+
+*Da definire.*
+
+### Effetti
+
+**Leggi la stanza**
+> Guardi la mano di un giocatore a tua scelta. Solo tu la vedi.
+
+**Rubare la scena**
+> Scambi un tuo carisma giocato con un carisma altrui sulla stessa figura.
+
+**Lontano da tutti**
+> Scegli una figura. Fino a fine round gli altri giocatori non possono aggiungere carisma su quella figura, ma possono spostarne uno.
+
+**Strada spianata**
+> Se a fine round non hai preso nessuna figura, fai 1 punto.
 
 ---
 
