@@ -86,11 +86,11 @@ Ogni giocatore fa **lo stesso numero di turni** (5). Un effetto che fa giocare u
 
 | Valore | Nome |
 |---|---|
-| 1 | Guarda fuori dalla finestra |
-| 2 | Ascolta la canzone di nascosto |
-| 3 | Risponde con due parole |
-| 4 | Tutti si girano senza sapere perché |
-| 5 | Il centro della stanza, senza volerlo |
+| 1 | Sigaretta alla finestra |
+| 2 | Si toglie la giacca senza fretta |
+| 3 | Un libro aperto sulle ginocchia |
+| 4 | Tutti vogliono sapere chi è |
+| 5 | Il fascino di chi non lo cerca |
 
 ### Effetti
 
