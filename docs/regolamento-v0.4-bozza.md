@@ -104,4 +104,20 @@ Ogni giocatore fa **lo stesso numero di turni** (5). Un effetto che fa giocare u
 
 ## Nero ◆
 
-*Da completare.*
+### Carisma (valore 1-5)
+
+*Da definire.*
+
+### Effetti
+
+**Sgambetto**
+> Scarta una carta carisma da una figura.
+
+**Bullismo**
+> Se sei la persona con più carte carisma su una figura, aggiungi +1 carisma al calcolo finale.
+
+**Confondi le acque**
+> Sostituisci una figura con una dal mazzo.
+
+**Imitazione scadente**
+> Sostituisci una carta che hai in mano con una negli scarti di un giocatore.
