@@ -127,13 +127,13 @@ Ogni fuoco ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 
 A fine round contano le figure vinte. Ogni figura vale punti secondo la propria identità e il fuoco della figura:
 
-| Identità \ Figura | ▲ Rosso | ● Verde | ■ Blu | ◆ Nero |
+| Identità \ Figura | <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso | <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde | <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu | <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero |
 |---|---|---|---|---|
-| ▲ Rosso | 1 | 2 | 3 | -2 |
-| ■ Blu | 2 | 3 | 1 | -2 |
-| ● Verde | 3 | 1 | 2 | -2 |
-| ◆ Nero | 2 | 2 | 2 | -1 |
-| ○ Senza fuoco | 1 | 1 | 1 | 0 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso | 1 | 2 | 3 | -2 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu | 2 | 3 | 1 | -2 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde | 3 | 1 | 2 | -2 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero | 2 | 2 | 2 | -1 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#9a9a9a" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Senza fuoco | 1 | 1 | 1 | 0 |
 
 Il punteggio si somma di round in round. Gli effetti che danno punti (Strada spianata) si aggiungono a fine round.
 
