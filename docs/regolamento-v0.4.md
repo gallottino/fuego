@@ -13,7 +13,7 @@ Gioco di carte da 2 a 6 giocatori · draft, aste e identità segrete
 
 ## 2. Mazzi
 
-- **Figure**: 12 carte, 3 per ogni fuoco ▲ ● ■ ◆ (rosso, verde, blu, nero).
+- **Figure**: 12 carte, 3 per ogni fuoco <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> (rosso, verde, blu, nero).
 - **Carte di gioco**: 36 carte, 9 per fuoco. Di queste, per ogni fuoco:
   - **5 carisma**, con valori da 1 a 5;
   - **4 effetti**, tutti diversi tra loro e specifici di quel fuoco.
@@ -56,7 +56,7 @@ Gioco di carte da 2 a 6 giocatori · draft, aste e identità segrete
 
 Ogni fuoco ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'ordine dei turni.
 
-### ▲ Rosso
+### <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso
 
 **Prendimi due birre**
 > Sposta un carisma altrui su un'altra figura.
@@ -70,7 +70,7 @@ Ogni fuoco ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 **Sta sera calcetto**
 > Scarta un tuo carisma e un carisma di un avversario, entrambi sulla stessa figura. Vanno negli scarti dei rispettivi proprietari. Se non c'è un tuo carisma o un avversario sulla stessa figura, la carta non fa nulla. Se ci sono più carisma avversari sulla figura, chi gioca sceglie quale scartare.
 
-### ● Verde
+### <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde
 
 **Premuroso**
 > Sposta un tuo carisma su un'altra figura.
@@ -84,7 +84,7 @@ Ogni fuoco ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 **Al centro dell'attenzione**
 > Proteggi un tuo carisma: non può essere scartato o spostato fino a fine round. Una copia alla volta.
 
-### ■ Blu
+### <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu
 
 **Leggi la stanza**
 > Guardi la mano di un giocatore a tua scelta. Solo tu la vedi.
@@ -98,7 +98,7 @@ Ogni fuoco ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 **Strada spianata**
 > Se a fine round non hai preso nessuna figura, fai 1 punto.
 
-### ◆ Nero
+### <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero
 
 **Sgambetto**
 > Scarta una carta carisma da una figura, di qualsiasi giocatore, anche tua.
@@ -123,7 +123,7 @@ Ogni fuoco ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 - Per ogni figura vince chi ha la somma di carisma più alta, bonus compresi (segnalini, +1 di Re della serata, +1 di Bullismo).
 - In caso di pareggio, o se nessuno ha giocato su quella figura, nessuno la prende.
 
-## 10. Punteggio
+## 10. Punteggio {#punteggio .pagebreak}
 
 A fine round contano le figure vinte. Ogni figura vale punti secondo la propria identità e il fuoco della figura:
 
