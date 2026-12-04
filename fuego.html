@@ -56,7 +56,10 @@ input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid v
 .card .idx.two svg{width:11cqw;height:11cqw}
 .card .idx.tl{left:6cqw;top:6cqw}
 .card .idx.br{right:6cqw;bottom:6cqw;transform:rotate(180deg)}
-.card .cap{position:absolute;left:22cqw;right:22cqw;bottom:7cqw;text-align:center;font:700 8.6cqw/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.card .cap{position:absolute;left:25cqw;right:25cqw;bottom:6cqw;text-align:center;font:700 6.6cqw/1.08 var(--body);letter-spacing:0;color:var(--c)}
+.card .badge{position:absolute;left:50%;top:4cqw;transform:translateX(-50%);display:flex;gap:2cqw;font:800 13cqw/1 var(--disp);color:var(--glow);background:#15181e;border-radius:4cqw;padding:1cqw 3cqw}
+.scoretab h3{margin:0 0 6px}.scoretab table{font-size:12px}.lockedby{font-size:11px;color:var(--glow)}
+.pl.can{outline:2px solid var(--glow);cursor:pointer}
 .card .mult{position:absolute;right:5cqw;top:5cqw;background:var(--glow);color:#15181e;font:800 18cqw/1 var(--disp);border-radius:4cqw;padding:2cqw 4cqw}
 .card.sm{--cw:44px}
 .card.sm .cap{display:none}
@@ -143,13 +146,39 @@ details ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;g
 /*ENGINE-START*/
 const ORDER=['r','g','b','n'];
 const FU={r:{name:'Rosso',sym:'▲'},g:{name:'Verde',sym:'●'},b:{name:'Blu',sym:'■'},n:{name:'Nero',sym:'◆'},x:{name:'Senza fuego',sym:'○'}};
-const EFF_TXT={6:'Scarta un carisma',7:'Sposta un carisma',8:'Raddoppia un carisma',9:'Rigioca dagli scarti',10:'Riprendi un carisma e gioca'};
+/* carte: ogni fuego ha 5 carisma (valore 1-5, id r1..r5) e 4 effetti propri (id = fuego + chiave, es. rspinta) */
+const CAR={
+  r:['Sguarda fugace','Occhiolino','Fai un complimento','Offri da bere','Chitarra al falò'],
+  g:['Accenna un sorriso','Attacca bottone','Offri un caffè','Cantastorie','Organizzatore di feste'],
+  b:['Sigaretta alla finestra','Si toglie la giacca senza fretta','Un libro aperto sulle ginocchia','Tutti vogliono sapere chi è','Il fascino di chi non lo cerca'],
+  n:['Battuta cattiva','Gossip al bancone','Scherzo di cattivo gusto','Fa il finto tonto','Cat calling']
+};
+const EFFKEYS={r:['spinta','brace','ritorno','brucia'],g:['premuroso','pezza','re','centro'],b:['leggi','rubare','lontano','strada'],n:['sgambetto','bullismo','confondi','imitazione']};
+const EFF={
+  spinta:{n:'Prendimi due birre',t:'Sposta un carisma altrui',g:'→'},
+  brace:{n:'Flirt spinto',t:'Raddoppia un carisma',g:'×2'},
+  ritorno:{n:'Ritorno di fiamma',t:'Rigioca dai tuoi scarti',g:'↺'},
+  brucia:{n:'Sta sera calcetto',t:'Scarta un tuo carisma e uno altrui sulla stessa figura',g:'✕'},
+  premuroso:{n:'Premuroso',t:'Sposta un tuo carisma',g:'↗'},
+  pezza:{n:'Metterci una pezza',t:'Riprendi un tuo carisma, poi gioca una carta',g:'↑'},
+  re:{n:'Re della serata',t:'+1 a tutti i tuoi carisma giocati',g:'+1'},
+  centro:{n:"Al centro dell'attenzione",t:'Proteggi un tuo carisma fino a fine round',g:'!'},
+  leggi:{n:'Leggi la stanza',t:'Guarda la mano di un giocatore',g:'?'},
+  rubare:{n:'Rubare la scena',t:'Scambia un tuo carisma con uno altrui sulla stessa figura',g:'⇄'},
+  lontano:{n:'Lontano da tutti',t:'Gli altri non possono aggiungere carisma su una figura',g:'⊘'},
+  strada:{n:'Strada spianata',t:'1 punto se non prendi figure',g:'1pt'},
+  sgambetto:{n:'Sgambetto',t:'Scarta un carisma da una figura',g:'↓'},
+  bullismo:{n:'Bullismo',t:'+1 se hai più carte carisma su una figura',g:'+1'},
+  confondi:{n:'Confondi le acque',t:'Sostituisci una figura con una non in gioco',g:'↔'},
+  imitazione:{n:'Imitazione scadente',t:'Scambia una carta in mano con una dagli scarti di un altro',g:'⇆'}
+};
 const SCORE={
   r:{r:1,g:2,b:3,n:-2}, b:{r:2,g:3,b:1,n:-2}, g:{r:3,g:1,b:2,n:-2},
   n:{r:2,g:2,b:2,n:-1}, x:{r:1,g:1,b:1,n:0}
 };
-const num=id=>+id.slice(1), col=id=>id[0], isCar=id=>num(id)<=5, figCol=f=>f[1];
-const DECK=ORDER.flatMap(c=>Array.from({length:10},(_,i)=>c+(i+1)));
+const col=id=>id[0], isCar=id=>/[1-5]$/.test(id), val=id=>isCar(id)?+id.slice(1):0, eff=id=>isCar(id)?'':id.slice(1), figCol=f=>f[1];
+const cardName=id=>isCar(id)?CAR[col(id)][val(id)-1]:EFF[eff(id)].n;
+const DECK=ORDER.flatMap(c=>[...[1,2,3,4,5].map(n=>c+n),...EFFKEYS[c].map(k=>c+k)]);
 const FIGS=ORDER.flatMap(c=>[1,2,3].map(k=>'F'+c+k));
 function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=(h<<13)|(h>>>19);}return h>>>0;}
 function mulberry32(a){return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
@@ -169,6 +198,7 @@ function startRound(s,r){
   s.hands=Array.from({length:N},()=>[]);
   s.step=0;s.picks={};s.phase='draft';
   s.offers=s.figs.map(()=>[]);s.area=Array.from({length:N},()=>[]);
+  s.lock={};s.strada=Array(N).fill(false);s.bully=Array(N).fill(false);
   s.t=0;s.pending=null;s.ident=null;s.result=null;s.events=[];
 }
 const packIdx=(s,pi)=>((pi-s.step)%s.N+s.N)%s.N;
@@ -194,81 +224,151 @@ function applyPick(s,a){
     s.phase='play';s.t=0;s.pending=null;
   }
 }
+const newBid=(c,o)=>({c,o,m:1,bon:0,prot:false});
 function findBid(s,c){
   for(let fi=0;fi<s.offers.length;fi++){const i=s.offers[fi].findIndex(b=>b.c===c);if(i>=0)return{fi,i,b:s.offers[fi][i]};}
   return null;
 }
 const okFi=(s,fi)=>Number.isInteger(fi)&&fi>=0&&fi<s.N;
+/* su una figura bloccata da "Lontano da tutti" solo chi l'ha bloccata puo' aggiungere carisma */
+const canAdd=(s,pi,fi)=>okFi(s,fi)&&!(s.lock[fi]&&s.lock[fi].by!==pi);
+const hasOpp=(s,pi,fi)=>s.offers[fi].some(x=>x.o!==pi&&!x.prot);
+const pairExists=(s,pi)=>s.offers.some((o,fi)=>o.some(b=>b.o===pi&&!b.prot)&&hasOpp(s,pi,fi));
+const canMove=(s,pi,x)=>s.offers.some((_,f)=>f!==x.fi&&canAdd(s,pi,f));
+const allBids=s=>s.offers.flatMap((o,fi)=>o.map(b=>({fi,b})));
 function settle(s){s.t++;if(s.t>=5*s.N)finalize(s);}
-function startEffect(s,pi,n){
-  const any=s.offers.some(o=>o.length);
-  if((n===6||n===7||n===8)&&any)s.pending={type:'e'+n,pi};
-  else if(n===9&&s.area[pi].some(c=>num(c)!==9))s.pending={type:'e9',pi};
-  else if(n===10&&s.offers.some(o=>o.some(b=>b.o===pi)))s.pending={type:'e10a',pi};
-  else ev(s,{e:'noeff',pi,n});
+function startEffect(s,pi,c){
+  const k=eff(c),all=allBids(s),mine=all.filter(x=>x.b.o===pi),free=mine.filter(x=>!x.b.prot);
+  let t=null;
+  switch(k){
+    case 'spinta':if(all.some(x=>x.b.o!==pi&&!x.b.prot&&canMove(s,pi,x)))t='move';break;
+    case 'premuroso':if(free.some(x=>canMove(s,pi,x)))t='move';break;
+    case 'brace':if(all.some(x=>x.b.m===1))t='brace';break;
+    case 'brucia':case 'rubare':if(pairExists(s,pi))t=k;break;
+    case 'ritorno':if(s.area[pi].some(x=>eff(x)!=='ritorno'))t='ritorno';break;
+    case 'pezza':if(free.length)t='pezza1';break;
+    case 'centro':if(free.length)t='centro';break;
+    case 'leggi':t='leggi';break;
+    case 'lontano':if(Object.keys(s.lock).length<s.N-1)t='lontano';break;
+    case 'sgambetto':if(all.some(x=>!x.b.prot))t='sgambetto';break;
+    case 'confondi':t='confondi';break;
+    case 'imitazione':if(s.hands[pi].length&&s.area.some((a,o)=>o!==pi&&a.length))t='imit';break;
+    case 're':mine.forEach(x=>{x.b.bon++;});ev(s,{e:'re',pi});return;
+    case 'strada':s.strada[pi]=true;ev(s,{e:'strada',pi});return;
+    case 'bullismo':s.bully[pi]=true;ev(s,{e:'bullismo',pi});return;
+  }
+  if(t)s.pending={type:t,pi,own:k==='premuroso',pick:null,fi:-1};
+  else ev(s,{e:'noeff',pi,c});
 }
 function doPlay(s,pi,a){
   const c=a.c,hand=s.hands[pi],i=hand.indexOf(c);
   if(i<0)return;
-  if(isCar(c)&&!okFi(s,a.fi))return;
+  if(isCar(c)&&!canAdd(s,pi,a.fi))return;
   hand.splice(i,1);s.pending=null;
-  if(isCar(c)){s.offers[a.fi].push({c,o:pi,m:1});ev(s,{e:'car',pi,c,fi:a.fi});settle(s);return;}
+  if(isCar(c)){s.offers[a.fi].push(newBid(c,pi));ev(s,{e:'car',pi,c,fi:a.fi});settle(s);return;}
   s.area[pi].push(c);ev(s,{e:'eff',pi,c});
-  startEffect(s,pi,num(c));
+  startEffect(s,pi,c);
   if(!s.pending)settle(s);
 }
 function doTarget(s,pi,p,a){
   const loc=a.c?findBid(s,a.c):null;
+  const fin=()=>{s.pending=null;settle(s);};
   switch(p.type){
-    case 'e6':
-      if(!loc)return;
-      s.offers[loc.fi].splice(loc.i,1);s.area[loc.b.o].push(a.c);
-      ev(s,{e:'e6',pi,c:a.c,o:loc.b.o});s.pending=null;settle(s);return;
-    case 'e7':
-      if(!loc||!okFi(s,a.fi)||a.fi===loc.fi)return;
+    case 'move':
+      if(!loc||loc.b.prot||a.fi===loc.fi||!canAdd(s,pi,a.fi))return;
+      if(p.own?loc.b.o!==pi:loc.b.o===pi)return;
       s.offers[loc.fi].splice(loc.i,1);s.offers[a.fi].push(loc.b);
-      ev(s,{e:'e7',pi,c:a.c,fi:a.fi});s.pending=null;settle(s);return;
-    case 'e8':
-      if(!loc)return;
-      loc.b.m*=2;ev(s,{e:'e8',pi,c:a.c});s.pending=null;settle(s);return;
-    case 'e9':{
-      if(!s.area[pi].includes(a.c)||num(a.c)===9)return;
-      if(isCar(a.c)){
-        if(!okFi(s,a.fi))return;
-        s.area[pi].splice(s.area[pi].indexOf(a.c),1);s.offers[a.fi].push({c:a.c,o:pi,m:1});
-        ev(s,{e:'e9car',pi,c:a.c,fi:a.fi});s.pending=null;settle(s);return;
+      ev(s,{e:'move',pi,c:a.c,fi:a.fi,o:loc.b.o});fin();return;
+    case 'brace':
+      if(!loc||loc.b.m!==1)return;
+      loc.b.m=2;ev(s,{e:'brace',pi,c:a.c});fin();return;
+    case 'brucia':case 'rubare':{
+      if(!loc||loc.b.prot)return;
+      if(!p.pick){
+        if(loc.b.o!==pi||!hasOpp(s,pi,loc.fi))return;
+        s.pending={...p,pick:a.c,fi:loc.fi};return;
       }
-      ev(s,{e:'e9eff',pi,c:a.c});s.pending=null;
-      startEffect(s,pi,num(a.c));
+      if(loc.fi!==p.fi||loc.b.o===pi)return;
+      const mine=findBid(s,p.pick);if(!mine)return;
+      if(p.type==='brucia'){
+        s.offers[p.fi]=s.offers[p.fi].filter(b=>b!==mine.b&&b!==loc.b);
+        s.area[pi].push(mine.b.c);s.area[loc.b.o].push(loc.b.c);
+        ev(s,{e:'brucia',pi,c:mine.b.c,c2:loc.b.c,o:loc.b.o});
+      }else{
+        const o=loc.b.o;loc.b.o=pi;mine.b.o=o;
+        ev(s,{e:'rubare',pi,c:mine.b.c,c2:loc.b.c,o});
+      }
+      fin();return;}
+    case 'ritorno':
+      if(!s.area[pi].includes(a.c)||eff(a.c)==='ritorno')return;
+      if(isCar(a.c)){
+        if(!canAdd(s,pi,a.fi))return;
+        s.area[pi].splice(s.area[pi].indexOf(a.c),1);s.offers[a.fi].push(newBid(a.c,pi));
+        ev(s,{e:'rcar',pi,c:a.c,fi:a.fi});fin();return;
+      }
+      ev(s,{e:'reff',pi,c:a.c});s.pending=null;
+      startEffect(s,pi,a.c);
       if(!s.pending)settle(s);
-      return;}
-    case 'e10a':
-      if(!loc||loc.b.o!==pi)return;
+      return;
+    case 'pezza1':
+      if(!loc||loc.b.o!==pi||loc.b.prot)return;
       s.offers[loc.fi].splice(loc.i,1);s.hands[pi].push(a.c);
-      ev(s,{e:'e10',pi,c:a.c});s.pending={type:'e10b',pi};return;
+      ev(s,{e:'pezza',pi,c:a.c});s.pending={type:'pezza2',pi};return;
+    case 'centro':
+      if(!loc||loc.b.o!==pi||loc.b.prot)return;
+      loc.b.prot=true;ev(s,{e:'centro',pi,c:a.c});fin();return;
+    case 'leggi':
+      if(!Number.isInteger(a.pl)||a.pl<0||a.pl>=s.N||a.pl===pi)return;
+      ev(s,{e:'leggi',pi,o:a.pl});fin();return;
+    case 'lontano':
+      if(!okFi(s,a.fi)||s.lock[a.fi])return;
+      s.lock[a.fi]={by:pi};ev(s,{e:'lontano',pi,fi:a.fi});fin();return;
+    case 'sgambetto':
+      if(!loc||loc.b.prot)return;
+      s.offers[loc.fi].splice(loc.i,1);s.area[loc.b.o].push(a.c);
+      ev(s,{e:'sgambetto',pi,c:a.c,o:loc.b.o});fin();return;
+    case 'confondi':{
+      if(!okFi(s,a.fi))return;
+      const spare=FIGS.filter(f=>!s.figs.includes(f));if(!spare.length)return;
+      const rng=mulberry32(hashStr(s.seed+':conf:'+s.r+':'+s.t));
+      const nf=spare[Math.floor(rng()*spare.length)],old=s.figs[a.fi];
+      s.figs[a.fi]=nf;ev(s,{e:'confondi',pi,fi:a.fi,from:old,to:nf});fin();return;}
+    case 'imit':{
+      if(!p.pick){if(!s.hands[pi].includes(a.c))return;s.pending={...p,pick:a.c};return;}
+      const o=s.area.findIndex((ar,i)=>i!==pi&&ar.includes(a.c));if(o<0)return;
+      const hi=s.hands[pi].indexOf(p.pick),ai=s.area[o].indexOf(a.c);
+      s.hands[pi][hi]=a.c;s.area[o][ai]=p.pick;
+      ev(s,{e:'imit',pi,c:p.pick,c2:a.c,o});fin();return;}
   }
 }
 function applyPlay(s,a){
   if(s.phase!=='play')return;
   const p=s.pending,pi=p?p.pi:actor(s);
   if(a.pi!==pi)return;
-  if(!p||p.type==='e10b'){if(a.k==='play')doPlay(s,pi,a);return;}
+  if(!p||p.type==='pezza2'){if(a.k==='play')doPlay(s,pi,a);return;}
   if(a.k==='t')doTarget(s,pi,p,a);
 }
 function finalize(s){
-  const N=s.N,gain=Array(N).fill(0);
+  const N=s.N,gain=Array(N).fill(0),wonNow=Array(N).fill(0);
   const res=s.figs.map((f,fi)=>{
-    const tot=Array(N).fill(0);
-    s.offers[fi].forEach(b=>{tot[b.o]+=num(b.c)*b.m;});
+    const tot=Array(N).fill(0),cnt=Array(N).fill(0);
+    s.offers[fi].forEach(b=>{tot[b.o]+=val(b.c)*b.m+b.bon;cnt[b.o]++;});
+    /* Bullismo: chi ha giocato Bullismo e ha da solo piu carte carisma su questa figura prende +1 */
+    const mx=Math.max(...cnt),lead=cnt.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
+    const bully=mx>0&&lead.length===1&&s.bully[lead[0]]?lead[0]:-1;
+    if(bully>=0)tot[bully]+=1;
     const max=Math.max(...tot);
     const w=max>0?tot.map((v,i)=>v===max?i:-1).filter(i=>i>=0):[];
     const winner=w.length===1?w[0]:-1;
     let pts=0;
-    if(winner>=0){pts=SCORE[s.ident[winner]][figCol(f)];gain[winner]+=pts;s.won[winner]++;}
-    return{f,tot,winner,pts,tie:w.length>1,bids:s.offers[fi].map(b=>({c:b.c,o:b.o,m:b.m}))};
+    if(winner>=0){pts=SCORE[s.ident[winner]][figCol(f)];gain[winner]+=pts;s.won[winner]++;wonNow[winner]++;}
+    return{f,tot,winner,pts,bully,tie:w.length>1,bids:s.offers[fi].map(b=>({c:b.c,o:b.o,m:b.m,bon:b.bon}))};
   });
+  /* Strada spianata: 1 punto a chi l'ha giocata e non ha preso nessuna figura */
+  const strada=s.strada.map((on,i)=>on&&wonNow[i]===0);
+  strada.forEach((on,i)=>{if(on)gain[i]+=1;});
   gain.forEach((g,i)=>{s.scores[i]+=g;});
-  s.result={res,gain,ident:s.ident.slice(),r:s.r};
+  s.result={res,gain,strada,ident:s.ident.slice(),r:s.r};
   s.history.push(s.result);
   s.phase=s.r===s.R-1?'end':'summary';
 }
@@ -291,7 +391,7 @@ const ui={screen:'home',code:'',codeInput:'',err:'',sel:null,busy:false,slow:fal
 const G={db:null,user:null,uid:null,myName:'',canWrite:null,meta:undefined,players:[],log:[],state:null,names:{},nameKey:'',unsubs:[],timer:null,stateKey:''};
 
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const cname=c=>FU[col(c)].name+' '+num(c);
+const cname=c=>isCar(c)?`${cardName(c)} (${val(c)})`:cardName(c);
 const figLabel=fi=>'Figura '+(fi+1);
 function nameOfId(id,idx){return G.names[id]||('Giocatore '+((idx??0)+1));}
 function nameOf(s,pi){return nameOfId(s.order[pi],pi)+(s.order[pi]===G.uid?' (tu)':'');}
@@ -304,26 +404,20 @@ function setHash(h){try{location.hash=h;}catch(_){}}
 const flame=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fl-${k}"/></svg>`;
 const PIPS={1:[[28,48,44]],2:[[36,28,28],[36,84,28]],3:[[37,26,26],[37,57,26],[37,88,26]],
   4:[[26,36,24],[52,36,24],[26,80,24],[52,80,24]],5:[[26,36,24],[52,36,24],[38,58,24],[26,80,24],[52,80,24]]};
-const GLYPH={
-  6:'<path class="glyph" d="M30 54 L70 94 M70 54 L30 94"/>',
-  7:'<path class="glyph" d="M24 62 H72 M60 50 L74 62 L60 74 M76 92 H28 M40 80 L26 92 L40 104"/>',
-  8:'<text class="glx" x="50" y="92" text-anchor="middle">×2</text>',
-  9:'<path class="glyph" d="M26.4 71.8 A24 24 0 0 1 69.7 62.2 M71.6 51.4 L69.7 62.2 L58.9 60.3 M73.6 80.2 A24 24 0 0 1 30.3 89.8 M28.4 100.6 L30.3 89.8 L41.1 91.7"/>',
-  10:'<path class="glyph" d="M50 98 V58 M36 72 L50 56 L64 72 M32 44 H68"/>'
-};
-const CAP={6:'scarta',7:'sposta',8:'raddoppia',9:'rigioca',10:'riprendi'};
 function cardHTML(c,o={}){
-  const k=col(c),n=num(c),car=n<=5,tag=o.can||o.act?'button':'div';
+  const k=col(c),car=isCar(c),n=val(c),tag=o.can||o.act?'button':'div';
   const cls=['card',car?'car':'eff','f-'+k,o.sm?'sm':'',o.can?'can':'',o.sel?'sel':''].join(' ');
   const attrs=o.act?` data-act="${o.act}" data-c="${c}"`:'';
-  const label=`${FU[k].name} ${n}, ${car?'carisma':EFF_TXT[n]}`;
+  const label=`${FU[k].name}: ${cardName(c)}${car?', valore '+n:', '+EFF[eff(c)].t}`;
   const art=car
     ?PIPS[n].map(([x,y,s])=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100"><use href="#fl-${k}"/></svg>`).join('')
-    :`<path class="frm" d="M30 24 H70 L76 30 V110 L70 116 H30 L24 110 V30 Z"/><path class="frm" d="M30 29 H70 L71 30 V110 L70 111 H30 L29 110 V30 Z" opacity=".45"/><g transform="translate(50 70) scale(.7) translate(-50 -76)">${GLYPH[n]}</g>`;
-  return `<${tag} class="${cls}"${attrs} aria-label="${label}" title="${label}">
+    :`<path class="frm" d="M30 24 H70 L76 30 V110 L70 116 H30 L24 110 V30 Z"/><path class="frm" d="M30 29 H70 L71 30 V110 L70 111 H30 L29 110 V30 Z" opacity=".45"/><text class="glx" x="50" y="78" text-anchor="middle">${EFF[eff(c)].g}</text>`;
+  const badge=(o.prot?'<span title="Protetto">!</span>':'')+(o.bon>0?`<span>+${o.bon}</span>`:'');
+  return `<${tag} class="${cls}"${attrs} aria-label="${esc(label)}" title="${esc(label)}">
     <svg class="art" viewBox="0 0 100 140" aria-hidden="true">${art}</svg>
-    <span class="idx tl${n>9?' two':''}">${n}${flame(k)}</span><span class="idx br${n>9?' two':''}">${n}${flame(k)}</span>
-    ${car?'':`<span class="cap">${CAP[n]}</span>`}
+    <span class="idx tl">${car?n:''}${flame(k)}</span><span class="idx br">${car?n:''}${flame(k)}</span>
+    <span class="cap">${esc(cardName(c))}</span>
+    ${badge?`<span class="badge">${badge}</span>`:''}
     ${o.mult>1?`<span class="mult">×${o.mult}</span>`:''}
   </${tag}>`;
 }
@@ -570,7 +664,7 @@ function onData(){
   if(m&&m.status==='playing'&&Array.isArray(m.order)&&m.seed){
     G.state=replay(m,G.log);
     const s=G.state,key=[s.r,s.phase,s.step,s.t,s.pending?s.pending.type:''].join('|');
-    if(key!==G.stateKey){G.stateKey=key;ui.sel=null;}
+    if(key!==G.stateKey){G.stateKey=key;ui.sel=null;if(s.phase!=='play')ui.peek=null;}
   }else G.state=null;
   resolveNames();render();
 }
@@ -643,17 +737,24 @@ async function startGame(){
 }
 
 /* ---- viste ---- */
-function rulesHTML(me){
-  const rows=['r','g','b','n','x'].map(i=>`<tr class="${i===me?'me':''}"><th>${FU[i].sym} ${FU[i].name}</th>${ORDER.map(k=>`<td>${SCORE[i][k]}</td>`).join('')}</tr>`).join('');
+function scoreRows(me){
+  return ['r','b','g','n','x'].map(i=>`<tr class="${i===me?'me':''}"><th>${identChip(i)}</th>${ORDER.map(k=>`<td>${SCORE[i][k]}</td>`).join('')}</tr>`).join('');
+}
+function scoreHead(){return `<tr><th>Identità \\ figura</th>${ORDER.map(k=>`<th><span class="dot f-${k}" title="${FU[k].name}">${flame(k)}</span></th>`).join('')}</tr>`;}
+function scoreTableHTML(me){
+  const s=G.state,mine=s&&s.ident&&me>=0?s.ident[me]:null;
+  return `<section class="panel scoretab" aria-label="Tabella dei punti"><h3>Tabella dei punti</h3><div class="tw"><table>${scoreHead()}${scoreRows(mine)}</table></div></section>`;
+}
+function rulesHTML(me,noTable){
   return `<details class="panel"><summary>Regole in breve</summary><ul>
    <li>Ogni round: si scoprono tante figure quanti sono i giocatori, poi si fa il draft (5 carte in mano).</li>
    <li>Draft: scegli una carta e passa il mazzetto a sinistra (in senso orario). Delle 6 carte, l'ultima rimasta si scarta.</li>
    <li>La tua identità segreta è il fuego con più carte in mano. Se due fuego sono pari al primo posto sei "senza fuego".</li>
-   <li>Si gioca una carta per turno, scoperta. Il <b>carisma</b> (1-5) va su una figura e si somma all'asta. Gli <b>effetti</b> (6-10) si applicano subito.</li>
-   <li>6 scarta un carisma · 7 lo sposta · 8 lo raddoppia · 9 rigioca dagli scarti (non un altro 9) · 10 riprende un tuo carisma e gioca una carta.</li>
+   <li>Si gioca una carta per turno, scoperta, per 5 turni. Il <b>carisma</b> (valore 1-5) va su una figura e si somma all'asta. Ogni fuego ha 4 <b>effetti</b> propri, che si applicano subito.</li>
+   <li>Un effetto che fa giocare un'altra carta fa parte del turno: ogni giocatore fa sempre 5 turni.</li>
    <li>Chi ha più carisma su una figura la prende. Pareggio o nessuna offerta: nessuno la prende.</li>
    <li>Punti a fine round: solo dalle figure prese, secondo la tua identità. Vince chi ha più punti dopo tutti i round (in 2 giocatori i round sono 4).</li></ul>
-   <div class="tw"><table><tr><th>Identità \\ figura</th>${ORDER.map(k=>`<th>${FU[k].sym}</th>`).join('')}</tr>${rows}</table></div></details>`;
+   ${noTable?'':`<div class="tw"><table>${scoreHead()}${scoreRows(me)}</table></div>`}</details>`;
 }
 function homeView(){
   const hello=G.myName?`Ciao ${esc(G.myName)}.`:'Ciao.';
@@ -693,27 +794,40 @@ function hintHTML(s,pi){
 function identChip(i){return `<span class="ident f-${i}">${i==='x'?FU.x.sym:flame(i)} ${FU[i].name}</span>`;}
 
 function figuresHTML(s,me){
-  const p=s.pending,sel=ui.sel,myTurnPending=p&&p.pi===me;
-  const bidClick=c=>{
-    if(ui.busy||!myTurnPending)return false;
-    if(p.type==='e6'||p.type==='e8'||p.type==='e7')return true;
-    if(p.type==='e10a'){const l=findBid(s,c);return l&&l.b.o===me;}
+  const p=s.pending,sel=ui.sel,mine=!!p&&p.pi===me&&!ui.busy;
+  const bidOk=(b,fi)=>{
+    if(!mine)return false;
+    switch(p.type){
+      case 'move':return !b.prot&&(p.own?b.o===me:b.o!==me);
+      case 'brace':return b.m===1;
+      case 'brucia':case 'rubare':
+        if(b.prot)return false;
+        return p.pick?(fi===p.fi&&b.o!==me):(b.o===me&&hasOpp(s,me,fi));
+      case 'pezza1':case 'centro':return b.o===me&&!b.prot;
+      case 'sgambetto':return !b.prot;
+    }
     return false;
   };
   const figTarget=fi=>{
-    if(ui.busy||!sel)return false;
-    if(sel.kind==='bid'){const l=findBid(s,sel.c);return l&&l.fi!==fi;}
-    return true;
+    if(ui.busy)return false;
+    if(sel){
+      if(sel.kind==='bid'){const l=findBid(s,sel.c);return !!l&&l.fi!==fi&&canAdd(s,me,fi);}
+      return canAdd(s,me,fi);
+    }
+    if(mine&&p.type==='lontano')return !s.lock[fi];
+    if(mine&&p.type==='confondi')return true;
+    return false;
   };
   return `<section class="felt" aria-label="Figure al centro"><div class="figs">${s.figs.map((f,fi)=>{
     const k=figCol(f),tgt=figTarget(fi);
-    const tot={};s.offers[fi].forEach(b=>{tot[b.o]=(tot[b.o]||0)+num(b.c)*b.m;});
+    const tot={};s.offers[fi].forEach(b=>{tot[b.o]=(tot[b.o]||0)+val(b.c)*b.m+b.bon;});
     const list=Object.keys(tot).map(Number).sort((a,b)=>tot[b]-tot[a]);
     const top=list.length&&(list.length===1||tot[list[0]]>tot[list[1]])?list[0]:-1;
-    const bids=s.offers[fi].map(b=>`<div class="bid">${cardHTML(b.c,{mult:b.m,can:bidClick(b.c),act:bidClick(b.c)?'bid':'',sel:sel&&sel.kind==='bid'&&sel.c===b.c})}<span>${esc(nameOf(s,b.o).split(' ')[0])}</span></div>`).join('');
+    const bids=s.offers[fi].map(b=>{const ok=bidOk(b,fi);return `<div class="bid">${cardHTML(b.c,{mult:b.m,bon:b.bon,prot:b.prot,can:ok,act:ok?'bid':'',sel:sel&&sel.kind==='bid'&&sel.c===b.c})}<span>${esc(nameOf(s,b.o).split(' ')[0])}</span></div>`;}).join('');
+    const lock=s.lock[fi]?`<div class="lockedby">Bloccata da ${esc(nameOf(s,s.lock[fi].by).split(' ')[0])}: solo lui può aggiungere carisma</div>`:'';
     const inner=`${figCardHTML(k,fi)}
       <div class="bids">${bids}</div>
-      <div class="tot">${list.length?list.map(i=>i===top?`<b>${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}</b>`:`${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}`).join(' · '):'nessuna offerta'}</div>`;
+      <div class="tot">${list.length?list.map(i=>i===top?`<b>${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}</b>`:`${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}`).join(' · '):'nessuna offerta'}</div>${lock}`;
     return tgt?`<button class="fig f-${k} can" data-act="fig" data-fi="${fi}" aria-label="Scegli ${figLabel(fi)} ${FU[k].name}">${inner}</button>`
               :`<div class="fig f-${k}">${inner}</div>`;
   }).join('')}</div></section>`;
@@ -725,14 +839,24 @@ function eventText(s,e){
   const N=n=>nameOf(s,n).replace(' (tu)','');
   switch(e.e){
     case 'car':return `${N(e.pi)} gioca ${cname(e.c)} su ${figLabel(e.fi)}`;
-    case 'eff':return `${N(e.pi)} gioca l'effetto ${cname(e.c)} (${EFF_TXT[num(e.c)].toLowerCase()})`;
-    case 'noeff':return `${N(e.pi)}: nessun bersaglio, l'effetto non fa nulla`;
-    case 'e6':return `${N(e.pi)} scarta ${cname(e.c)} di ${N(e.o)}`;
-    case 'e7':return `${N(e.pi)} sposta ${cname(e.c)} su ${figLabel(e.fi)}`;
-    case 'e8':return `${N(e.pi)} raddoppia ${cname(e.c)}`;
-    case 'e9car':return `${N(e.pi)} rigioca ${cname(e.c)} dagli scarti su ${figLabel(e.fi)}`;
-    case 'e9eff':return `${N(e.pi)} rigioca l'effetto ${cname(e.c)} dagli scarti`;
-    case 'e10':return `${N(e.pi)} riprende ${cname(e.c)} in mano`;
+    case 'eff':return `${N(e.pi)} gioca ${cname(e.c)}: ${EFF[eff(e.c)].t.toLowerCase()}`;
+    case 'noeff':return `${N(e.pi)}: ${cname(e.c)} non ha bersagli e non fa nulla`;
+    case 'move':return `${N(e.pi)} sposta ${cname(e.c)} su ${figLabel(e.fi)}`;
+    case 'brace':return `${N(e.pi)} raddoppia ${cname(e.c)}`;
+    case 'brucia':return `${N(e.pi)} scarta ${cname(e.c)} e ${cname(e.c2)} di ${N(e.o)}`;
+    case 'rubare':return `${N(e.pi)} scambia ${cname(e.c)} con ${cname(e.c2)} di ${N(e.o)}`;
+    case 'rcar':return `${N(e.pi)} rigioca ${cname(e.c)} dagli scarti su ${figLabel(e.fi)}`;
+    case 'reff':return `${N(e.pi)} rigioca ${cname(e.c)} dagli scarti`;
+    case 'pezza':return `${N(e.pi)} riprende ${cname(e.c)} in mano e gioca ancora`;
+    case 'centro':return `${N(e.pi)} protegge ${cname(e.c)} fino a fine round`;
+    case 'leggi':return `${N(e.pi)} guarda la mano di ${N(e.o)}`;
+    case 'lontano':return `${N(e.pi)} blocca ${figLabel(e.fi)}: gli altri non possono aggiungere carisma`;
+    case 'sgambetto':return `${N(e.pi)} scarta ${cname(e.c)} di ${N(e.o)}`;
+    case 'confondi':return `${N(e.pi)} sostituisce ${figLabel(e.fi)} (${FU[figCol(e.from)].name}) con una figura ${FU[figCol(e.to)].name}`;
+    case 'imit':return `${N(e.pi)} scambia ${cname(e.c)} con ${cname(e.c2)} dagli scarti di ${N(e.o)}`;
+    case 're':return `${N(e.pi)} dà +1 a tutti i suoi carisma`;
+    case 'strada':return `${N(e.pi)} gioca Strada spianata`;
+    case 'bullismo':return `${N(e.pi)} gioca Bullismo`;
   }return '';
 }
 function promptFor(s,me){
@@ -744,24 +868,34 @@ function promptFor(s,me){
     if(sel&&sel.kind==='hand')return{t:'Scegli la figura per il tuo carisma',s:cname(sel.c),mine:true,cancel:true};
     return{t:'Tocca a te: gioca una carta',s:turn+'. Un carisma va su una figura, un effetto si applica subito.',mine:true};
   }
+  const pickFig=(sel&&sel.kind!=='hand')?{t:'Scegli la figura di destinazione',s:cname(sel.c),mine:true,cancel:true}:null;
   switch(p.type){
-    case 'e6':return{t:'Scegli un carisma da scartare',s:'Tocca un carisma sulle figure (tuo o di un altro).',mine:true};
-    case 'e7':return sel&&sel.kind==='bid'?{t:'Scegli la figura di destinazione',s:cname(sel.c),mine:true,cancel:true}:{t:'Scegli il carisma da spostare',s:'Tocca un carisma sulle figure.',mine:true};
-    case 'e8':return{t:'Scegli il carisma da raddoppiare',s:'Tocca un carisma sulle figure (di chiunque).',mine:true};
-    case 'e9':return sel&&sel.kind==='area'?{t:'Scegli la figura per il carisma',s:cname(sel.c),mine:true,cancel:true}:{t:'Rigioca una carta dai tuoi scarti',s:'Tocca una carta davanti a te (non un altro 9).',mine:true};
-    case 'e10a':return{t:'Riprendi un tuo carisma',s:'Tocca uno dei tuoi carisma sulle figure.',mine:true};
-    case 'e10b':return sel&&sel.kind==='hand'?{t:'Scegli la figura per il carisma',s:cname(sel.c),mine:true,cancel:true}:{t:'Ora gioca una carta dalla mano',s:'Anche quella appena ripresa.',mine:true};
+    case 'move':return sel&&sel.kind==='bid'?pickFig:{t:'Scegli il carisma da spostare',s:p.own?'Tocca un tuo carisma sulle figure.':'Tocca un carisma di un altro giocatore.',mine:true};
+    case 'brace':return{t:'Scegli il carisma da raddoppiare',s:'Tocca un carisma sulle figure (di chiunque).',mine:true};
+    case 'brucia':return p.pick?{t:'Scegli il carisma avversario da scartare',s:'Sulla stessa figura.',mine:true}:{t:'Scegli un tuo carisma da scartare',s:'Su una figura dove c\'è anche un carisma avversario.',mine:true};
+    case 'rubare':return p.pick?{t:'Scegli il carisma avversario da prendere',s:'Sulla stessa figura.',mine:true}:{t:'Scegli un tuo carisma da scambiare',s:'Su una figura dove c\'è anche un carisma avversario.',mine:true};
+    case 'ritorno':return sel&&sel.kind==='area'?pickFig:{t:'Rigioca una carta dai tuoi scarti',s:'Tocca una carta davanti a te (non un altro Ritorno di fiamma).',mine:true};
+    case 'pezza1':return{t:'Riprendi un tuo carisma',s:'Tocca uno dei tuoi carisma sulle figure.',mine:true};
+    case 'pezza2':return sel&&sel.kind==='hand'?{t:'Scegli la figura per il carisma',s:cname(sel.c),mine:true,cancel:true}:{t:'Ora gioca una carta dalla mano',s:'Anche quella appena ripresa.',mine:true};
+    case 'centro':return{t:'Scegli il carisma da proteggere',s:'Tocca uno dei tuoi carisma: non potrà essere scartato né spostato fino a fine round.',mine:true};
+    case 'leggi':return{t:'Scegli di chi guardare la mano',s:'Tocca un giocatore.',mine:true};
+    case 'lontano':return{t:'Scegli la figura da bloccare',s:'Gli altri non potranno aggiungere carisma, solo spostarne.',mine:true};
+    case 'sgambetto':return{t:'Scegli un carisma da scartare',s:'Tocca un carisma sulle figure (anche tuo).',mine:true};
+    case 'confondi':return{t:'Scegli la figura da sostituire',s:'Sarà sostituita da una figura non in gioco.',mine:true};
+    case 'imit':return p.pick?{t:'Scegli una carta dagli scarti di un altro giocatore',s:'La tua carta andrà nei suoi scarti.',mine:true}:{t:'Scegli la carta della tua mano da scambiare',s:'Tocca una carta in mano.',mine:true};
   }
   return{t:'',s:'',mine:false};
 }
 function playersHTML(s,me){
   const p=s.pending,ac=p?p.pi:actor(s);
+  const myPick=!ui.busy&&p&&p.pi===me;
   return `<section class="players" aria-label="Giocatori">${s.order.map((id,pi)=>{
-    const clickArea=!ui.busy&&p&&p.type==='e9'&&p.pi===me&&pi===me;
+    const areaOk=c=>myPick&&((p.type==='ritorno'&&pi===me&&eff(c)!=='ritorno')||(p.type==='imit'&&!!p.pick&&pi!==me));
     const area=s.area[pi].map(c=>{
-      const ok=clickArea&&num(c)!==9,isSel=ui.sel&&ui.sel.kind==='area'&&ui.sel.c===c;
+      const ok=areaOk(c),isSel=ui.sel&&ui.sel.kind==='area'&&ui.sel.c===c;
       return cardHTML(c,{sm:true,can:ok,act:ok?'area':'',sel:isSel});}).join('');
-    return `<div class="pl ${pi===ac&&s.phase==='play'?'on':''}">
+    const pickPl=myPick&&p.type==='leggi'&&pi!==me;
+    return `<div class="pl ${pi===ac&&s.phase==='play'?'on':''}${pickPl?' can':''}"${pickPl?` data-act="pl" data-pl="${pi}" role="button" tabindex="0"`:''}>
       <div class="pn"><span>${esc(nameOf(s,pi))}</span><span class="pts">${s.scores[pi]}</span></div>
       <div class="backs" title="${s.hands[pi].length} carte in mano">${s.hands[pi].map(()=>backCard()).join('')}<span class="muted">${s.won[pi]} figure prese${pi===s.first?' · inizia il round':''}</span></div>
       ${pi===me&&s.ident?`<div>Identità segreta: ${identChip(s.ident[pi])}</div>`:''}
@@ -771,7 +905,7 @@ function playersHTML(s,me){
 }
 function handHTML(s,me){
   if(me<0)return '';
-  const p=s.pending,can=!ui.busy&&s.phase==='play'&&(p?(p.pi===me&&p.type==='e10b'):actor(s)===me);
+  const p=s.pending,can=!ui.busy&&s.phase==='play'&&(p?(p.pi===me&&(p.type==='pezza2'||(p.type==='imit'&&!p.pick))):actor(s)===me);
   return `<section class="panel"><h3>La tua mano</h3><div class="hand">${
     s.hands[me].length?s.hands[me].map(c=>cardHTML(c,{can,act:can?'hand':'',sel:ui.sel&&ui.sel.kind==='hand'&&ui.sel.c===c})).join(''):'<span class="muted">Nessuna carta in mano.</span>'}</div></section>`;
 }
@@ -796,7 +930,7 @@ function resultHTML(s,me){
     return `<tr><td class="f-${k}" style="color:var(--t);font-weight:600"><span class="dot" style="margin:0">${flame(k)}</span> ${FU[k].name}<br><span class="tag">${figLabel(fi)}</span></td><td>${tots}</td><td>${w}</td></tr>`;}).join('');
   return `<section class="panel"><h2>Risultato del round ${r.r+1}</h2>
    <div class="tw"><table><tr><th>Figura</th><th>Carisma</th><th>Presa da</th></tr>${rows}</table></div>
-   <div class="row">${s.order.map((id,pi)=>`<span class="ident">${esc(nameOf(s,pi))}: ${identChip(r.ident[pi])} · <b>${r.gain[pi]>0?'+':''}${r.gain[pi]}</b></span>`).join('')}</div>
+   <div class="row">${s.order.map((id,pi)=>`<span class="ident">${esc(nameOf(s,pi))}: ${identChip(r.ident[pi])} · <b>${r.gain[pi]>0?'+':''}${r.gain[pi]}</b>${r.strada&&r.strada[pi]?' (di cui 1 da Strada spianata)':''}</span>`).join('')}</div>
    ${last?'':`<div class="row"><button class="btn" data-act="next"${me<0||ui.busy?' disabled':''}>Round successivo</button></div>`}</section>`;
 }
 function endHTML(s){
@@ -810,13 +944,14 @@ function endHTML(s){
 function gameView(){
   const s=G.state,me=myIdx();
   let h=`<div class="top"><div class="brand">Fuego<small>stanza ${esc(ui.code)}</small></div>
-   <div class="row"><span class="ident">Round ${s.r+1} di ${s.R}</span><button class="btn ghost" data-act="leave">Esci</button></div></div>${scoreStrip(s)}`;
+   <div class="row"><span class="ident">Round ${s.r+1} di ${s.R}</span><button class="btn ghost" data-act="leave">Esci</button></div></div>${scoreStrip(s)}${scoreTableHTML(me)}`;
   if(me<0)h+=`<p class="muted">Stai guardando la partita senza giocare.</p>`;
   h+=figuresHTML(s,me);
   if(s.phase==='draft')h+=draftHTML(s,me);
   else if(s.phase==='play'){
     const pr=promptFor(s,me);
     h+=`<div class="banner" role="status"><div><b>${pr.t}</b><div class="muted">${pr.s}</div></div>${pr.cancel?'<button class="btn ghost" data-act="cancel">Annulla scelta</button>':''}</div>`;
+    if(ui.peek)h+=`<section class="panel"><h3>Hai guardato la mano di ${esc(nameOf(s,ui.peek.o).replace(' (tu)',''))}</h3><div class="hand">${ui.peek.cards.map(c=>cardHTML(c,{sm:true})).join('')}</div><div class="row"><button class="btn ghost" data-act="closepeek">Chiudi</button></div></section>`;
     h+=playersHTML(s,me)+handHTML(s,me);
     const evs=s.events.slice(-6).reverse();
     if(evs.length)h+=`<section class="panel"><h3>Cronaca</h3><div class="feed">${evs.map(e=>`<div>${esc(eventText(s,e))}</div>`).join('')}</div></section>`;
@@ -824,7 +959,7 @@ function gameView(){
     h+=resultHTML(s,me);
     if(s.phase==='end')h+=endHTML(s);
   }
-  return h+rulesHTML(s.ident&&me>=0?s.ident[me]:null);
+  return h+rulesHTML(null,true);
 }
 function roomView(){
   const v=(G.meta&&G.meta.status==='playing'&&G.state)?gameView():lobbyView();
@@ -853,22 +988,39 @@ const A={
   pick:d=>{const s=G.state;if(!s||s.phase!=='draft'||myIdx()<0||s.picks[myIdx()]!==undefined)return;sendPick(d.c);},
   hand:d=>{
     const s=G.state,me=myIdx();if(!s||s.phase!=='play'||me<0||ui.busy)return;
-    const p=s.pending;if(p?!(p.pi===me&&p.type==='e10b'):actor(s)!==me)return;
+    const p=s.pending;
+    if(p){
+      if(p.pi!==me)return;
+      if(p.type==='imit'&&!p.pick){sendPlay({k:'t',pi:me,c:d.c});return;}
+      if(p.type!=='pezza2')return;
+    }else if(actor(s)!==me)return;
     if(isCar(d.c)){ui.sel=ui.sel&&ui.sel.c===d.c?null:{kind:'hand',c:d.c};render();}
     else{ui.sel=null;sendPlay({k:'play',pi:me,c:d.c});}
   },
   bid:d=>{
     const s=G.state,me=myIdx(),p=s&&s.pending;if(!p||p.pi!==me||ui.busy)return;
-    if(p.type==='e7'){ui.sel={kind:'bid',c:d.c};render();}
-    else if(p.type==='e6'||p.type==='e8'||p.type==='e10a')sendPlay({k:'t',pi:me,c:d.c});
-  },
-  area:d=>{
-    const s=G.state,me=myIdx(),p=s&&s.pending;if(!p||p.pi!==me||p.type!=='e9'||ui.busy||num(d.c)===9)return;
-    if(isCar(d.c)){ui.sel={kind:'area',c:d.c};render();}
+    if(p.type==='move'){ui.sel={kind:'bid',c:d.c};render();}
     else sendPlay({k:'t',pi:me,c:d.c});
   },
+  area:d=>{
+    const s=G.state,me=myIdx(),p=s&&s.pending;if(!p||p.pi!==me||ui.busy)return;
+    if(p.type==='ritorno'){
+      if(eff(d.c)==='ritorno')return;
+      if(isCar(d.c)){ui.sel={kind:'area',c:d.c};render();}
+      else sendPlay({k:'t',pi:me,c:d.c});
+    }else if(p.type==='imit'&&p.pick)sendPlay({k:'t',pi:me,c:d.c});
+  },
+  pl:d=>{
+    const s=G.state,me=myIdx(),p=s&&s.pending;if(!p||p.pi!==me||p.type!=='leggi'||ui.busy)return;
+    const o=+d.pl;if(!(o>=0&&o<s.N)||o===me)return;
+    ui.peek={o,cards:s.hands[o].slice()};
+    sendPlay({k:'t',pi:me,pl:o});
+  },
+  closepeek:()=>{ui.peek=null;render();},
   fig:d=>{
-    const sel=ui.sel,me=myIdx();if(!sel||ui.busy)return;const fi=+d.fi;ui.sel=null;
+    const sel=ui.sel,me=myIdx(),s=G.state,p=s&&s.pending;if(ui.busy)return;const fi=+d.fi;
+    if(!sel){if(p&&p.pi===me&&(p.type==='lontano'||p.type==='confondi'))sendPlay({k:'t',pi:me,fi});return;}
+    ui.sel=null;
     if(sel.kind==='hand')sendPlay({k:'play',pi:me,c:sel.c,fi});
     else sendPlay({k:'t',pi:me,c:sel.c,fi});
   }
