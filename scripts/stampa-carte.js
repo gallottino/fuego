@@ -73,9 +73,9 @@ const OUT = process.argv[2] || path.join(ROOT, 'docs', 'fuego-carte-a4.pdf');
     const rows = ['r', 'b', 'g', 'n', 'x'].map(i => `<tr><td>${flameSvg(i)}${FU[i].name}</td>${ORDER.map(f => `<td>${SCORE[i][f]}</td>`).join('')}</tr>`).join('');
     pages.push(`<section class="pg">${ticks()}<div class="grid">${figs.slice(9).join('')}</div>
       <div class="sheet" style="top:${16.5 + 88 + 4}mm">
-        <h2>Segnalini x2 (Flirt spinto)</h2>
+        <h2>Segnalini x3 (Flirt spinto)</h2>
         <p>Ne serve uno solo; gli altri sono di scorta. Ritaglia lungo il bordo tratteggiato.</p>
-        <div class="tokens"><div class="tok">×2</div><div class="tok">×2</div><div class="tok">×2</div></div>
+        <div class="tokens"><div class="tok">×3</div><div class="tok">×3</div><div class="tok">×3</div></div>
         <h2 style="margin-top:12mm">Punti delle figure</h2>
         <p>La tua identità è il fuego con più carte tra le 5 in mano (con un pari al primo posto sei «senza fuego»). A fine round, ogni figura che vinci vale:</p>
         <table><tr><th>Identità \\ Figura</th>${ORDER.map(f => `<th>${flameSvg(f)}${FU[f].name}</th>`).join('')}</tr>${rows}</table>

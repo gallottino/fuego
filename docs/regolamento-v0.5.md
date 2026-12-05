@@ -106,7 +106,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 > Sposta un carisma altrui su un'altra figura.
 
 **Flirt spinto**
-> Raddoppia un carisma giocato: usa un segnalino x2.
+> Triplica un carisma giocato: usa un segnalino x3.
 
 **Ritorno di fiamma**
 > Giochi questa carta dalla mano e, al suo posto, giochi una carta dai tuoi scarti. Il turno è quello di Ritorno di fiamma: la carta va negli scarti e la carta rigiocata risolve il suo effetto. Non può rigiocare un altro Ritorno di fiamma. Se non hai carte utili negli scarti, la carta non fa nulla.
@@ -117,7 +117,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 ### <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde
 
 **Premuroso**
-> Sposta un tuo carisma su un'altra figura e mettici sopra un segnalino +1 (si somma a eventuali altri bonus).
+> Sposta un tuo carisma su un'altra figura e mettici sopra un segnalino +2 (si somma a eventuali altri bonus).
 
 **Metterci una pezza**
 > Riprendi in mano un tuo carisma, poi gioca una carta. Il turno è quello di questa carta. Chi la gioca fa quindi una giocata in più degli altri, ma a fine round la mano è vuota per tutti.
@@ -137,7 +137,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 > Scambi un tuo carisma giocato con un carisma di un altro giocatore, su qualsiasi figura. Ognuno dei due resta sulla propria figura, ma cambia proprietario: il tuo carisma passa a lui, il suo passa a te. Non si possono scegliere carisma protetti né figure bloccate da Lontano da tutti. Se non hai un carisma tuo da scambiare o non ce ne sono altrui, la carta non fa nulla.
 
 **Lontano da tutti**
-> Scegli una figura. Fino al tuo prossimo turno gli altri giocatori non possono interagire con quella figura: non possono aggiungere, spostare, scartare, scambiare o raddoppiare i carisma che ci sono, e non possono sceglierla con un effetto. Tu invece sì. Si può giocare solo dal tuo secondo turno in poi. Non si può bloccare l'ultima figura rimasta libera: in quel caso la carta non fa nulla.
+> Scegli una figura. Fino a fine round gli altri giocatori non possono aggiungerci carisma da fuori: né giocarli dalla mano, né rigiocarli con Ritorno di fiamma o Metterci una pezza. Tu invece sì. Gli spostamenti (anche verso quella figura), gli scarti, gli scambi e gli altri effetti restano liberi per tutti. Si può giocare solo dal tuo secondo turno in poi. Non si può bloccare l'ultima figura rimasta libera: in quel caso la carta non fa nulla.
 
 **Strada spianata**
 > Se a fine round non hai preso nessuna figura, fai 1 punto.
@@ -158,7 +158,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 
 ### Note sugli effetti
 
-- **Segnalino**: il segnalino x2 di Flirt spinto resta sulla carta se la carta viene spostata. Si perde se la carta torna in mano o viene scartata. Se la carta viene rigiocata dagli scarti riparte da zero.
+- **Segnalino**: il segnalino x3 di Flirt spinto resta sulla carta se la carta viene spostata. Si perde se la carta torna in mano o viene scartata. Se la carta viene rigiocata dagli scarti riparte da zero.
 - **Carte rigiocate**: un effetto rigiocato dagli scarti (Ritorno di fiamma) torna negli scarti subito dopo l'uso.
 - **Carisma in gioco**: i carisma sono giocati davanti a una figura e restano lì finché un effetto non li sposta o li scarta.
 
@@ -200,13 +200,13 @@ Il punteggio si somma di round in round. Gli effetti che danno punti (Strada spi
 
 **Turno 2**
 
-- A gioca Flirt spinto sul suo 5 di Rosso: diventa 10, con un segnalino x2. La carta va negli scarti di A. Rosso: A 10, B 3.
-- B gioca Prendimi due birre: sposta il carisma 5 di A (con il segnalino) da Rosso a Nero. La carta va negli scarti di B. Rosso: B 3. Nero: A 10.
-- C gioca Sta sera calcetto: scarta il suo 4 di Blu e due carisma di altri giocatori, il 10 di A su Nero e il 3 di B su Rosso. Le tre carte vanno negli scarti dei rispettivi proprietari e anche Sta sera calcetto va negli scarti di C. Ora non ci sono più carisma sulle figure.
+- A gioca Flirt spinto sul suo 5 di Rosso: diventa 15, con un segnalino x3. La carta va negli scarti di A. Rosso: A 15, B 3.
+- B gioca Prendimi due birre: sposta il carisma 5 di A (con il segnalino) da Rosso a Nero. La carta va negli scarti di B. Rosso: B 3. Nero: A 15.
+- C gioca Sta sera calcetto: scarta il suo 4 di Blu e due carisma di altri giocatori, il 15 di A su Nero e il 3 di B su Rosso. Le tre carte vanno negli scarti dei rispettivi proprietari e anche Sta sera calcetto va negli scarti di C. Ora non ci sono più carisma sulle figure.
 
 **Turno 3**
 
-- A gioca Ritorno di fiamma: al posto della carta, rigioca dagli scarti il suo carisma 5 su Rosso. Rosso: A 5. Il segnalino x2 è andato perso con lo scarto.
+- A gioca Ritorno di fiamma: al posto della carta, rigioca dagli scarti il suo carisma 5 su Rosso. Rosso: A 5. Il segnalino x3 è andato perso con lo scarto.
 
 Gli effetti si applicano uno alla volta, nell'ordine dei turni. L'ordine dei turni decide tutto.
 

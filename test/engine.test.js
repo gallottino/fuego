@@ -6,8 +6,8 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'fuego.html'), 'utf8');
 const m = html.match(/\/\*ENGINE-START\*\/([\s\S]*?)\/\*ENGINE-END\*\//);
 if (!m) { console.error('Motore non trovato in fuego.html'); process.exit(1); }
-const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,copiable,touch,earlyTurn,newBid,finalize,SCORE,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
-const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, copiable, touch, earlyTurn, newBid, finalize, SCORE, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
+const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,copiable,earlyTurn,newBid,finalize,SCORE,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
+const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, copiable, earlyTurn, newBid, finalize, SCORE, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
 const rnd = n => Math.floor(Math.random() * n);
 
 /* --- il mazzo: 36 carte, 9 per fuego, 5 carisma e 4 effetti diversi per fuego --- */
@@ -27,7 +27,7 @@ function checkDeck() {
 
 function bot(s) {
   const p = s.pending, pi = p ? p.pi : actor(s), hand = s.hands[pi], opts = [];
-  const bids = []; s.offers.forEach((o, fi) => o.forEach(b => { if (touch(s, pi, fi)) bids.push({ c: b.c, fi, o: b.o, b }); }));
+  const bids = []; s.offers.forEach((o, fi) => o.forEach(b => { bids.push({ c: b.c, fi, o: b.o, b }); }));
   const t = x => opts.push({ k: 't', pi, ...x });
   if (!p || p.type === 'pezza2') {
     hand.forEach(c => { if (isCar(c)) { for (let fi = 0; fi < s.N; fi++) if (canAdd(s, pi, fi)) opts.push({ k: 'play', pi, c, fi }); } else if (!(eff(c) === 'lontano' && earlyTurn(s))) opts.push({ k: 'play', pi, c }); });
@@ -35,7 +35,7 @@ function bot(s) {
   }
   switch (p.type) {
     case 'move':
-      bids.filter(x => !x.b.prot && (p.own ? x.o === pi : x.o !== pi)).forEach(x => { for (let fi = 0; fi < s.N; fi++) if (fi !== x.fi && canAdd(s, pi, fi)) t({ c: x.c, fi }); });
+      bids.filter(x => !x.b.prot && (p.own ? x.o === pi : x.o !== pi)).forEach(x => { for (let fi = 0; fi < s.N; fi++) if (fi !== x.fi) t({ c: x.c, fi }); });
       break;
     case 'brace': bids.filter(x => x.b.m === 1).forEach(x => t({ c: x.c })); break;
     case 'brucia':
@@ -54,9 +54,9 @@ function bot(s) {
     case 'leggi2': if (!p.pick) hand.forEach(c => t({ c })); else s.hands[p.o].forEach(c => t({ c })); break;
     case 'lontano': if (Object.keys(s.lock).length < s.N - 1) for (let fi = 0; fi < s.N; fi++) if (!s.lock[fi]) t({ fi }); break;
     case 'sgambetto': bids.filter(x => !x.b.prot).forEach(x => t({ c: x.c })); break;
-    case 'confondi': for (let fi = 0; fi < s.N; fi++) if (touch(s, pi, fi)) t({ fi }); break;
+    case 'confondi': for (let fi = 0; fi < s.N; fi++) t({ fi }); break;
     case 'imit': s.area.forEach((ar, o) => { if (o !== pi) ar.filter(copiable).forEach(c => t({ c })); }); break;
-    case 'prepotente': for (let fi = 0; fi < s.N; fi++) if (!s.prep[fi] && touch(s, pi, fi)) t({ fi }); break;
+    case 'prepotente': for (let fi = 0; fi < s.N; fi++) if (!s.prep[fi]) t({ fi }); break;
   }
   return opts[rnd(opts.length)];
 }
@@ -166,18 +166,36 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   apply(s2, { k: 'play', pi: 0, c: 'bleggi' }); apply(s2, { k: 't', pi: 0, pl: 1 });
   expect('leggi: senza carte in mano guardi e basta', !s2.pending && s2.t === 1);
 }
-{ // Lontano da tutti: non si gioca al primo turno, poi blocca ogni interazione con la figura
-  const s = mk(2, [['blontano', 'r1'], ['g1', 'nsgambetto']]);
+{ // Lontano da tutti: non si gioca al primo turno; poi blocca solo le aggiunte da fuori, non gli spostamenti
+  const s = mk(2, [['blontano', 'r1', 'r2'], ['g1', 'g2', 'nsgambetto', 'gpremuroso']]);
   apply(s, { k: 'play', pi: 0, c: 'blontano' });
   expect('lontano: rifiutato al primo turno', s.t === 0 && s.hands[0].includes('blontano'));
   apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 });
   apply(s, { k: 'play', pi: 0, c: 'blontano' }); apply(s, { k: 't', pi: 0, fi: 0 });
   expect('lontano: ammesso dal secondo turno', s.lock[0] && s.lock[0].by === 0 && s.t === 3);
+  apply(s, { k: 'play', pi: 1, c: 'g2', fi: 0 });
+  expect('lontano: carisma altrui sulla figura bloccata rifiutato', s.t === 3 && s.hands[1].includes('g2'));
+  const adds = legalMoves(s).filter(m => m.k === 'play' && m.c === 'g2').map(m => m.fi);
+  expect('lontano: tra le mosse legali non c\'e\' la figura bloccata', adds.length === 1 && adds[0] === 1);
   apply(s, { k: 'play', pi: 1, c: 'nsgambetto' });
   const mv = legalMoves(s).map(m => m.c);
-  expect('lontano: carisma su figura bloccata non bersagliabile', s.pending && s.pending.type === 'sgambetto' && !mv.includes('r1') && mv.includes('g1'));
+  expect('lontano: gli effetti sui carisma bloccati restano possibili', s.pending && s.pending.type === 'sgambetto' && mv.includes('r1'));
   apply(s, { k: 't', pi: 1, c: 'r1' });
-  expect('lontano: Sgambetto su carisma bloccato rifiutato', !!findBid(s, 'r1') && s.pending);
+  expect('lontano: Sgambetto su figura bloccata funziona', !findBid(s, 'r1') && !s.pending);
+}
+{ // Lontano da tutti: gli spostamenti verso la figura bloccata sono ammessi
+  const s = mk(2, [['r1', 'blontano', 'r2'], ['g1', 'gpremuroso', 'g2']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 });
+  apply(s, { k: 'play', pi: 0, c: 'blontano' }); apply(s, { k: 't', pi: 0, fi: 0 });
+  apply(s, { k: 'play', pi: 1, c: 'gpremuroso' }); apply(s, { k: 't', pi: 1, c: 'g1', fi: 0 });
+  const b = findBid(s, 'g1');
+  expect('lontano: spostamento sulla figura bloccata ammesso', b && b.fi === 0 && b.b.bon === 2 && !s.pending);
+}
+{ // Flirt spinto: x3
+  const s = mk(2, [['r5', 'rbrace'], ['g1', 'g2']]);
+  apply(s, { k: 'play', pi: 0, c: 'r5', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 });
+  apply(s, { k: 'play', pi: 0, c: 'rbrace' }); apply(s, { k: 't', pi: 0, c: 'r5' });
+  expect('flirt: triplica il carisma', findBid(s, 'r5').b.m === 3 && !s.pending);
 }
 { // Confondi le acque: +1 a chi vince la nuova figura
   const s = mk(2, [['nconfondi', 'r1'], ['g1']]);
@@ -191,14 +209,14 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   finalize(t); finalize(base);
   expect('confondi: +1 se vinci la nuova figura', t.result.gain[0] === base.result.gain[0] + 1 && t.result.cf[0] === 1 && base.result.gain[0] > 0);
 }
-{ // Premuroso: sposta un tuo carisma e gli da' +1
+{ // Premuroso: sposta un tuo carisma e gli da' +2
   const s = mk(2, [['r1', 'gpremuroso'], ['g5', 'g1']]);
   apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g5', fi: 1 });
   apply(s, { k: 'play', pi: 0, c: 'gpremuroso' }); apply(s, { k: 't', pi: 0, c: 'r1', fi: 1 });
   const b = findBid(s, 'r1');
-  expect('premuroso: sposta e da +1', !s.pending && b.fi === 1 && b.b.bon === 1 && s.t === 3);
+  expect('premuroso: sposta e da +2', !s.pending && b.fi === 1 && b.b.bon === 2 && s.t === 3);
 }
-{ // Lontano da tutti: il blocco cade quando torna il turno di chi l'ha giocato
+{ // Lontano da tutti: il blocco dura fino a fine round
   const s = mk(3, [['blontano', 'r1', 'r2'], ['g1', 'g2'], ['b1', 'b2']]);
   apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 }); apply(s, { k: 'play', pi: 2, c: 'b1', fi: 2 });
   apply(s, { k: 'play', pi: 0, c: 'blontano' }); apply(s, { k: 't', pi: 0, fi: 0 });
@@ -206,7 +224,9 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   apply(s, { k: 'play', pi: 1, c: 'g2', fi: 1 });
   expect('lontano: ancora attivo al turno del terzo', !!s.lock[0] && s.t === 5);
   apply(s, { k: 'play', pi: 2, c: 'b2', fi: 2 });
-  expect('lontano: cade al turno di chi l\'ha giocato', !s.lock[0] && s.t === 6);
+  expect('lontano: dura fino a fine round, anche al turno di chi l\'ha giocato', !!s.lock[0] && s.t === 6);
+  apply(s, { k: 'play', pi: 0, c: 'r2', fi: 0 });
+  expect('lontano: chi l\'ha giocato puo\' ancora aggiungere', findBid(s, 'r2') && s.t === 7);
 }
 { // Rubare la scena: scambia un tuo carisma con uno altrui su qualsiasi figura (cambia proprietario)
   const s = mk(2, [['r1', 'brubare'], ['g5', 'g1']]);
