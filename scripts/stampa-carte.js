@@ -36,8 +36,12 @@ const OUT = process.argv[2] || path.join(ROOT, 'docs', 'fuego-carte-a4.pdf');
       .tk.v{width:.2mm;height:5mm}.tk.h{height:.2mm;width:5mm}
       .cap-pg{position:absolute;left:0;right:0;bottom:6mm;text-align:center;font:500 8pt system-ui,sans-serif;color:#777}
       .sheet{position:absolute;left:10.5mm;top:16.5mm;width:189mm;font:400 10pt/1.4 system-ui,sans-serif;color:#222}
-      .tokens{display:flex;gap:10mm;margin-top:6mm}
-      .tok{width:30mm;height:30mm;border-radius:50%;border:.25mm dashed #555;background:#f2b705;display:flex;align-items:center;justify-content:center;font:800 26pt var(--disp);color:#15181e;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .tokens{display:flex;flex-wrap:wrap;gap:5mm;margin:3mm 0 6mm}
+      .tok{width:24mm;height:24mm;border-radius:50%;border:.25mm dashed #555;background:#f2b705;display:flex;align-items:center;justify-content:center;font:800 20pt var(--disp);color:#15181e;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .tok.x3{background:#f2b705}.tok.p1{background:#8fd694}.tok.p2{background:#3fae5a}
+      .tok.pr{background:#bcd3f2;font-size:8.5pt;text-align:center;line-height:1.1;padding:2mm;box-sizing:border-box}
+      .tok.fg{border-radius:3mm;width:34mm;height:16mm;background:#e8e0f4;font-size:9pt;text-align:center;line-height:1.1;padding:1.5mm;box-sizing:border-box}
+      .sheet h3{font:700 11pt var(--disp);margin:2mm 0 0}
       .sheet h2{font:800 16pt var(--disp);margin:0 0 2mm}
       .sheet table{border-collapse:collapse;margin-top:3mm;background:#fff!important}
       .sheet th{background:#eceef3!important;color:#222!important}
@@ -73,14 +77,26 @@ const OUT = process.argv[2] || path.join(ROOT, 'docs', 'fuego-carte-a4.pdf');
     const rows = ['r', 'b', 'g', 'n', 'x'].map(i => `<tr><td>${flameSvg(i)}${FU[i].name}</td>${ORDER.map(f => `<td>${SCORE[i][f]}</td>`).join('')}</tr>`).join('');
     pages.push(`<section class="pg">${ticks()}<div class="grid">${figs.slice(9).join('')}</div>
       <div class="sheet" style="top:${16.5 + 88 + 4}mm">
-        <h2>Segnalini x3 (Flirt spinto)</h2>
-        <p>Ne serve uno solo; gli altri sono di scorta. Ritaglia lungo il bordo tratteggiato.</p>
-        <div class="tokens"><div class="tok">×3</div><div class="tok">×3</div><div class="tok">×3</div></div>
-        <h2 style="margin-top:12mm">Punti delle figure</h2>
+        <h2>Punti delle figure</h2>
         <p>La tua identità è il fuego con più carte tra le 5 in mano (con un pari al primo posto sei «senza fuego»). A fine round, ogni figura che vinci vale:</p>
         <table><tr><th>Identità \\ Figura</th>${ORDER.map(f => `<th>${flameSvg(f)}${FU[f].name}</th>`).join('')}</tr>${rows}</table>
       </div>
-      <div class="cap-pg">Fuego · figure (2/2), segnalini e punteggio</div></section>`);
+      <div class="cap-pg">Fuego · figure (2/2) e punteggio</div></section>`);
+    const tk = (cls, txt, n) => Array.from({ length: n }, () => `<div class="tok ${cls}">${txt}</div>`).join('');
+    pages.push(`<section class="pg"><div class="sheet" style="top:14mm">
+        <h2>Segnalini</h2>
+        <p>Ritaglia lungo il bordo tratteggiato. I segnalini si mettono sopra il carisma e valgono finché il carisma resta in tavola: si perdono se la carta torna in mano o viene scartata.</p>
+        <h3>×3 · Flirt spinto (ne serve uno, gli altri sono di scorta)</h3>
+        <div class="tokens">${tk('x3', '×3', 3)}</div>
+        <h3>+1 · Re della serata, uno per ogni tuo carisma (si sommano)</h3>
+        <div class="tokens">${tk('p1', '+1', 12)}</div>
+        <h3>+2 · Premuroso (si sommano agli altri segnalini)</h3>
+        <div class="tokens">${tk('p2', '+2', 6)}</div>
+        <h3>Protetto · Al centro dell'attenzione (uno alla volta)</h3>
+        <div class="tokens">${tk('pr', 'Protetto', 4)}</div>
+        <h3>Segnalini figura · da mettere accanto alla figura</h3>
+        <div class="tokens">${tk('fg', 'Lontano da tutti', 3)}${tk('fg', 'Prepotente', 3)}</div>
+      </div><div class="cap-pg">Fuego · segnalini</div></section>`);
     const wrap = document.createElement('div'); wrap.id = 'print'; wrap.innerHTML = pages.join('');
     document.body.append(wrap);
   });
