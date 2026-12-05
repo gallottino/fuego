@@ -6,8 +6,8 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'fuego.html'), 'utf8');
 const m = html.match(/\/\*ENGINE-START\*\/([\s\S]*?)\/\*ENGINE-END\*\//);
 if (!m) { console.error('Motore non trovato in fuego.html'); process.exit(1); }
-const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,hasOpp,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
-const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, hasOpp, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
+const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,hasOpp,copiable,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
+const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, hasOpp, copiable, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
 const rnd = n => Math.floor(Math.random() * n);
 
 /* --- il mazzo: 36 carte, 9 per fuego, 5 carisma e 4 effetti diversi per fuego --- */
@@ -54,10 +54,8 @@ function bot(s) {
     case 'lontano': for (let fi = 0; fi < s.N; fi++) if (!s.lock[fi]) t({ fi }); break;
     case 'sgambetto': bids.filter(x => !x.b.prot).forEach(x => t({ c: x.c })); break;
     case 'confondi': for (let fi = 0; fi < s.N; fi++) t({ fi }); break;
-    case 'imit':
-      if (!p.pick) hand.forEach(c => t({ c }));
-      else s.area.forEach((ar, o) => { if (o !== pi) ar.forEach(c => t({ c })); });
-      break;
+    case 'imit': s.area.forEach((ar, o) => { if (o !== pi) ar.filter(copiable).forEach(c => t({ c })); }); break;
+    case 'prepotente': for (let fi = 0; fi < s.N; fi++) if (!s.prep[fi]) t({ fi }); break;
   }
   return opts[rnd(opts.length)];
 }
@@ -127,14 +125,50 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   apply(s2, { k: 'play', pi: 0, c: 'rbrucia' });
   expect('brucia: senza carisma proprio non fa nulla', !s2.pending && s2.t === 1);
 }
-{ // Bullismo e Strada spianata a fine round
-  const s = mk(2, [['nbullismo', 'r1', 'r2', 'r3', 'r4'], ['bstrada', 'g1', 'g2', 'g3', 'g4']]);
+{ // Prepotente: gli altri carisma sulla figura valgono 2 (segnalino e bonus compresi), i propri no
+  const s = mk(2, [['nprepotente', 'r1', 'r2', 'r3', 'r4'], ['g5', 'g4', 'g3', 'g2', 'g1']]);
   s.figs = ['Fn1', 'Fb1'];
-  // A gioca Bullismo, poi due carisma su fig0; B gioca Strada e carisma su fig1 con valore piu alto...
-  const order = [[0, 'nbullismo'], [1, 'bstrada'], [0, 'r1', 0], [1, 'g1', 1], [0, 'r2', 0], [1, 'g2', 1], [0, 'r3', 0], [1, 'g3', 1], [0, 'r4', 0], [1, 'g4', 1]];
+  apply(s, { k: 'play', pi: 0, c: 'nprepotente' });
+  expect('prepotente: attende la figura', s.pending && s.pending.type === 'prepotente');
+  apply(s, { k: 't', pi: 0, fi: 0 });
+  expect('prepotente: figura segnata', !s.pending && s.prep[0] && s.prep[0].by === 0);
+  const order = [[1, 'g5', 0], [0, 'r1', 0], [1, 'g4', 0], [0, 'r2', 0], [1, 'g3', 0], [0, 'r3', 0], [1, 'g2', 0], [0, 'r4', 0], [1, 'g1', 1]];
+  for (const [pi, c, fi] of order) apply(s, { k: 'play', pi, c, fi });
+  const r = s.result;
+  expect('prepotente: 4 carisma altrui valgono 2 ciascuno, i miei restano 10', r && r.res[0].tot[0] === 10 && r.res[0].tot[1] === 8 && r.res[0].winner === 0 && r.res[0].prep === 0);
+  expect('prepotente: l\'altra figura non e\' toccata', r && r.res[1].tot[1] === 1);
+}
+{ // Prepotente: una figura puo' averne uno solo
+  const s = mk(2, [['nprepotente', 'r1'], ['g1']]);
+  apply(s, { k: 'play', pi: 0, c: 'nprepotente' }); apply(s, { k: 't', pi: 0, fi: 0 });
+  s.pending = { type: 'prepotente', pi: 1, own: false, pick: null, fi: -1, opp: [] };
+  apply(s, { k: 't', pi: 1, fi: 0 });
+  expect('prepotente: stessa figura rifiutata', s.pending && s.pending.type === 'prepotente' && s.prep[0].by === 0);
+}
+{ // Battuta riciclata: copia un effetto dagli scarti altrui e lo risolve subito, in un solo turno
+  const s = mk(2, [['r1', 'nimitazione'], ['gre', 'g1']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'gre' });
+  apply(s, { k: 'play', pi: 0, c: 'nimitazione' });
+  expect('battuta: attende un effetto da copiare', s.pending && s.pending.type === 'imit');
+  apply(s, { k: 't', pi: 0, c: 'nimitazione' }); // non e' negli scarti altrui
+  expect('battuta: carta non valida rifiutata', s.pending && s.pending.type === 'imit');
+  apply(s, { k: 't', pi: 0, c: 'gre' });
+  expect('battuta: effetto copiato e risolto', !s.pending && findBid(s, 'r1').b.bon === 1);
+  expect('battuta: la carta copiata resta a chi l\'ha giocata', s.area[1].includes('gre') && s.t === 3);
+}
+{ // Battuta riciclata non copia Ritorno di fiamma e senza effetti non fa nulla
+  const s = mk(2, [['r1', 'nimitazione'], ['rritorno', 'g1']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'rritorno' });
+  apply(s, { k: 'play', pi: 0, c: 'nimitazione' });
+  expect('battuta: Ritorno non copiabile, nessun bersaglio', !s.pending && s.t === 3);
+}
+{ // Strada spianata a fine round
+  const s = mk(2, [['gre', 'r1', 'r2', 'r3', 'r4'], ['bstrada', 'g1', 'g2', 'g3', 'g4']]);
+  s.figs = ['Fn1', 'Fb1'];
+  const order = [[0, 'gre'], [1, 'bstrada'], [0, 'r1', 0], [1, 'g1', 1], [0, 'r2', 0], [1, 'g2', 1], [0, 'r3', 0], [1, 'g3', 1], [0, 'r4', 0], [1, 'g4', 1]];
   for (const [pi, c, fi] of order) apply(s, fi === undefined ? { k: 'play', pi, c } : { k: 'play', pi, c, fi });
   const r = s.result;
-  expect('bullismo: +1 al giocatore con piu carte', r && r.res[0].bully === 0 && r.res[0].tot[0] === 1 + 2 + 3 + 4 + 1);
+  expect('re: giocato prima dei carisma non da bonus', r && r.res[0].tot[0] === 10);
   expect('strada: non scatta se hai preso figure', r && r.strada[1] === false);
 }
 { // Strada spianata scatta se non prendi figure
@@ -222,7 +256,7 @@ function playOut(N, kinds, seed, onState) {
   console.log(`Bot contro 2 giocatori a caso (${G3} partite): bot ${(sb / G3).toFixed(1)} pt in media, caso ${(sr / G3).toFixed(1)}; il bot e' primo o pari in ${Math.round(100 * wins / G3)}% delle partite`);
   expect('il bot gioca meglio del caso', sb > sr + G3 * 0.5);
 }
-const expected = ['car', 'move', 'brace', 'brucia', 'rubare', 'rcar', 'reff', 'pezza', 'centro', 'leggi', 'lontano', 'sgambetto', 'confondi', 'imit', 're', 'strada', 'bullismo'];
+const expected = ['car', 'move', 'brace', 'brucia', 'rubare', 'rcar', 'reff', 'pezza', 'centro', 'leggi', 'lontano', 'sgambetto', 'confondi', 'copia', 're', 'strada', 'prepotente'];
 const missing = expected.filter(e => !seen.has(e));
 if (missing.length) console.log('Eventi mai visti (copertura):', missing.join(', '));
 console.log(bad ? `FALLITO: ${bad} problemi` : `OK: ${GAMES} partite complete`);

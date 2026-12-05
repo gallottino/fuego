@@ -147,14 +147,14 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 **Sgambetto**
 > Scarta una carta carisma da una figura, di qualsiasi giocatore, anche tua.
 
-**Bullismo**
-> Se sei la persona con più carte carisma su una figura, aggiungi +1 carisma al calcolo finale. In caso di pareggio, nessuno lo ottiene.
+**Prepotente**
+> Scegli una figura. Fino a fine round tutti i carisma degli altri giocatori su quella figura valgono 2, qualunque sia il loro numero, anche quelli giocati dopo. Segnalini e bonus si applicano comunque (un carisma con segnalino x2 vale 4). I tuoi carisma valgono come sempre. Una figura può avere un solo Prepotente.
 
 **Confondi le acque**
 > Sostituisci una figura con una delle figure non in gioco. I carisma restano nello slot, ma si riferiscono alla nuova figura.
 
-**Imitazione scadente**
-> Sostituisci una carta che hai in mano con una carta negli scarti di un giocatore. La carta che hai scambiato va negli scarti di quel giocatore. La carta presa resta in mano e può essere giocata in un altro turno.
+**Battuta riciclata**
+> Giochi questa carta come copia di un effetto negli scarti di un altro giocatore, scelto da te: l'effetto si risolve subito, nello stesso turno. La carta copiata resta dov'è. Non puoi copiare Ritorno di fiamma né un'altra Battuta riciclata. Se gli altri non hanno effetti negli scarti, la carta non fa nulla.
 
 ### Note sugli effetti
 
@@ -164,7 +164,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 
 ## 9. Asta
 
-- Per ogni figura vince chi ha la somma di carisma più alta, bonus compresi (segnalini, +1 di Re della serata, +1 di Bullismo).
+- Per ogni figura vince chi ha la somma di carisma più alta, bonus compresi (segnalini, +1 di Re della serata). Con Prepotente, i carisma degli altri su quella figura valgono 2.
 - In caso di pareggio, o se nessuno ha giocato su quella figura, nessuno la prende.
 
 ## 10. Punteggio {#punteggio .pagebreak}

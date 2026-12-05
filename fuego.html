@@ -164,7 +164,7 @@ const CAR={
   b:['Sigaretta alla finestra','Si toglie la giacca senza fretta','Un libro aperto sulle ginocchia','Tutti vogliono sapere chi è','Il fascino di chi non lo cerca'],
   n:['Battuta cattiva','Gossip al bancone','Scherzo di cattivo gusto','Fa il finto tonto','Cat calling']
 };
-const EFFKEYS={r:['spinta','brace','ritorno','brucia'],g:['premuroso','pezza','re','centro'],b:['leggi','rubare','lontano','strada'],n:['sgambetto','bullismo','confondi','imitazione']};
+const EFFKEYS={r:['spinta','brace','ritorno','brucia'],g:['premuroso','pezza','re','centro'],b:['leggi','rubare','lontano','strada'],n:['sgambetto','prepotente','confondi','imitazione']};
 const EFF={
   spinta:{n:'Prendimi due birre',t:'Sposta un carisma altrui',g:'→'},
   brace:{n:'Flirt spinto',t:'Raddoppia un carisma',g:'×2'},
@@ -179,16 +179,16 @@ const EFF={
   lontano:{n:'Lontano da tutti',t:'Gli altri non possono aggiungere carisma su una figura',g:'⊘'},
   strada:{n:'Strada spianata',t:'1 punto se non prendi figure',g:'1pt'},
   sgambetto:{n:'Sgambetto',t:'Scarta un carisma da una figura',g:'↓'},
-  bullismo:{n:'Bullismo',t:'+1 se hai più carte carisma su una figura',g:'+1'},
+  prepotente:{n:'Prepotente',t:'Gli altri carisma su una figura valgono 2',g:'=2'},
   confondi:{n:'Confondi le acque',t:'Sostituisci una figura con una non in gioco',g:'↔'},
-  imitazione:{n:'Imitazione scadente',t:'Scambia una carta in mano con una dagli scarti altrui',g:'⇆'}
+  imitazione:{n:'Battuta riciclata',t:'Copia un effetto dagli scarti altrui',g:'⇆'}
 };
 const SCORE={
   r:{r:3,g:1,b:1,n:-2}, b:{r:1,g:1,b:3,n:-2}, g:{r:1,g:3,b:1,n:-2},
   n:{r:2,g:2,b:2,n:-1}, x:{r:1,g:1,b:1,n:0}
 };
 /* costanti di regola e stile dei bot: modificabili dalle simulazioni (scripts/montecarlo.js), mai dal gioco */
-const RULES={re:1,bullismo:1,strada:1};
+const RULES={re:1,strada:1};
 const BOT={opp:0.55,T:3.2,Tlock:1.6,reveal:0.12,util:0.05,noise:0.08};
 const col=id=>id[0], isCar=id=>/[1-5]$/.test(id), val=id=>isCar(id)?+id.slice(1):0, eff=id=>isCar(id)?'':id.slice(1), figCol=f=>f[1];
 const cardName=id=>isCar(id)?CAR[col(id)][val(id)-1]:EFF[eff(id)].n;
@@ -212,7 +212,7 @@ function startRound(s,r){
   s.hands=Array.from({length:N},()=>[]);
   s.step=0;s.picks={};s.phase='draft';
   s.offers=s.figs.map(()=>[]);s.area=Array.from({length:N},()=>[]);
-  s.lock={};s.strada=Array(N).fill(false);s.bully=Array(N).fill(false);
+  s.lock={};s.strada=Array(N).fill(false);s.prep={};
   s.t=0;s.pending=null;s.ident=null;s.result=null;s.events=[];
 }
 const packIdx=(s,pi)=>((pi-s.step)%s.N+s.N)%s.N;
@@ -243,6 +243,10 @@ function findBid(s,c){
   for(let fi=0;fi<s.offers.length;fi++){const i=s.offers[fi].findIndex(b=>b.c===c);if(i>=0)return{fi,i,b:s.offers[fi][i]};}
   return null;
 }
+/* valore di un carisma su una figura: con Prepotente i carisma degli altri valgono 2, poi segnalino e bonus */
+const bidVal=(s,fi,b)=>(s.prep[fi]&&s.prep[fi].by!==b.o?2:val(b.c))*b.m+b.bon;
+/* Battuta riciclata copia solo effetti, mai Ritorno di fiamma ne' un'altra Battuta riciclata */
+const copiable=c=>!isCar(c)&&eff(c)!=='ritorno'&&eff(c)!=='imitazione';
 const okFi=(s,fi)=>Number.isInteger(fi)&&fi>=0&&fi<s.N;
 /* su una figura bloccata da "Lontano da tutti" solo chi l'ha bloccata puo' aggiungere carisma */
 const canAdd=(s,pi,fi)=>okFi(s,fi)&&!(s.lock[fi]&&s.lock[fi].by!==pi);
@@ -267,10 +271,10 @@ function startEffect(s,pi,c){
     case 'lontano':if(Object.keys(s.lock).length<s.N-1)t='lontano';break;
     case 'sgambetto':if(all.some(x=>!x.b.prot))t='sgambetto';break;
     case 'confondi':t='confondi';break;
-    case 'imitazione':if(s.hands[pi].length&&s.area.some((a,o)=>o!==pi&&a.length))t='imit';break;
+    case 'imitazione':if(s.area.some((a,o)=>o!==pi&&a.some(copiable)))t='imit';break;
     case 're':mine.forEach(x=>{x.b.bon+=RULES.re;});ev(s,{e:'re',pi});return;
     case 'strada':s.strada[pi]=true;ev(s,{e:'strada',pi});return;
-    case 'bullismo':s.bully[pi]=true;ev(s,{e:'bullismo',pi});return;
+    case 'prepotente':if(Object.keys(s.prep).length<s.N)t='prepotente';break;
   }
   if(t)s.pending={type:t,pi,own:k==='premuroso',pick:null,fi:-1,opp:[]};
   else ev(s,{e:'noeff',pi,c});
@@ -361,11 +365,15 @@ function doTarget(s,pi,p,a){
       const nf=spare[Math.floor(rng()*spare.length)],old=s.figs[a.fi];
       s.figs[a.fi]=nf;ev(s,{e:'confondi',pi,fi:a.fi,from:old,to:nf});fin();return;}
     case 'imit':{
-      if(!p.pick){if(!s.hands[pi].includes(a.c))return;s.pending={...p,pick:a.c};return;}
-      const o=s.area.findIndex((ar,i)=>i!==pi&&ar.includes(a.c));if(o<0)return;
-      const hi=s.hands[pi].indexOf(p.pick),ai=s.area[o].indexOf(a.c);
-      s.hands[pi][hi]=a.c;s.area[o][ai]=p.pick;
-      ev(s,{e:'imit',pi,c:p.pick,c2:a.c,o});fin();return;}
+      const o=s.area.findIndex((ar,i)=>i!==pi&&ar.includes(a.c));
+      if(o<0||!copiable(a.c))return;
+      ev(s,{e:'copia',pi,c:a.c,o});s.pending=null;
+      startEffect(s,pi,a.c);
+      if(!s.pending)settle(s);
+      return;}
+    case 'prepotente':
+      if(!okFi(s,a.fi)||s.prep[a.fi])return;
+      s.prep[a.fi]={by:pi};ev(s,{e:'prepotente',pi,fi:a.fi});fin();return;
   }
 }
 function applyPlay(s,a){
@@ -379,17 +387,13 @@ function finalize(s){
   const N=s.N,gain=Array(N).fill(0),wonNow=Array(N).fill(0);
   const res=s.figs.map((f,fi)=>{
     const tot=Array(N).fill(0),cnt=Array(N).fill(0);
-    s.offers[fi].forEach(b=>{tot[b.o]+=val(b.c)*b.m+b.bon;cnt[b.o]++;});
-    /* Bullismo: chi ha giocato Bullismo e ha da solo piu carte carisma su questa figura prende +1 */
-    const mx=Math.max(...cnt),lead=cnt.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
-    const bully=mx>0&&lead.length===1&&s.bully[lead[0]]?lead[0]:-1;
-    if(bully>=0)tot[bully]+=RULES.bullismo;
+    s.offers[fi].forEach(b=>{tot[b.o]+=bidVal(s,fi,b);cnt[b.o]++;});
     const max=Math.max(...tot);
     const w=max>0?tot.map((v,i)=>v===max?i:-1).filter(i=>i>=0):[];
     const winner=w.length===1?w[0]:-1;
     let pts=0;
     if(winner>=0){pts=SCORE[s.ident[winner]][figCol(f)];gain[winner]+=pts;s.won[winner]++;wonNow[winner]++;}
-    return{f,tot,winner,pts,bully,tie:w.length>1,bids:s.offers[fi].map(b=>({c:b.c,o:b.o,m:b.m,bon:b.bon}))};
+    return{f,tot,winner,pts,prep:s.prep[fi]?s.prep[fi].by:-1,tie:w.length>1,bids:s.offers[fi].map(b=>({c:b.c,o:b.o,m:b.m,bon:b.bon}))};
   });
   /* Strada spianata: 1 punto a chi l'ha giocata e non ha preso nessuna figura */
   const strada=s.strada.map((on,i)=>on&&wonNow[i]===0);
@@ -444,10 +448,8 @@ function legalMoves(s){
     case 'lontano':for(let fi=0;fi<s.N;fi++)if(!s.lock[fi])t({fi});break;
     case 'sgambetto':bids.filter(x=>!x.b.prot).forEach(x=>t({c:x.c}));break;
     case 'confondi':for(let fi=0;fi<s.N;fi++)t({fi});break;
-    case 'imit':
-      if(!p.pick)hand.forEach(c=>t({c}));
-      else s.area.forEach((ar,o)=>{if(o!==pi)ar.forEach(c=>t({c}));});
-      break;
+    case 'imit':s.area.forEach((ar,o)=>{if(o!==pi)ar.filter(copiable).forEach(c=>t({c}));});break;
+    case 'prepotente':for(let fi=0;fi<s.N;fi++)if(!s.prep[fi])t({fi});break;
   }
   return opts;
 }
@@ -467,9 +469,7 @@ function evalBoard(s,me,P=BOT){
   let eMe=0,eOpp=0,p0=1,prot=0;
   s.figs.forEach((f,fi)=>{
     const fc=figCol(f),tot=Array(N).fill(0),cnt=Array(N).fill(0);
-    s.offers[fi].forEach(b=>{tot[b.o]+=val(b.c)*b.m+b.bon;cnt[b.o]++;if(b.o===me&&b.prot&&SCORE[mine][fc]>0)prot++;});
-    const mx=Math.max(...cnt),lead=cnt.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
-    if(mx>0&&lead.length===1&&s.bully[lead[0]])tot[lead[0]]+=RULES.bullismo;
+    s.offers[fi].forEach(b=>{tot[b.o]+=bidVal(s,fi,b);cnt[b.o]++;if(b.o===me&&b.prot&&SCORE[mine][fc]>0)prot++;});
     const T=s.lock[fi]?P.Tlock:P.T;
     const ex=tot.map(v=>Math.exp(v/T)),Z=1+ex.reduce((a,b)=>a+b,0);
     const pm=ex[me]/Z;
@@ -584,9 +584,9 @@ const EFFL={
   lontano:"Scegli una figura. Fino a fine round gli altri giocatori non possono aggiungere carisma su quella figura, ma possono spostarne uno via da lì. Non si può bloccare l'ultima figura libera.",
   strada:'Se a fine round non hai preso nessuna figura, fai 1 punto.',
   sgambetto:'Scarta una carta carisma da una figura, di qualsiasi giocatore, anche tua.',
-  bullismo:'Se sei la persona con più carte carisma su una figura, aggiungi +1 carisma al calcolo finale. In caso di pareggio, nessuno lo ottiene.',
+  prepotente:'Scegli una figura. Fino a fine round tutti i carisma degli altri giocatori su quella figura valgono 2, qualunque sia il loro numero; segnalini e bonus si applicano comunque. I tuoi carisma valgono come sempre. Una figura può avere un solo Prepotente.',
   confondi:'Sostituisci una figura con una delle figure non in gioco. I carisma restano nello slot.',
-  imitazione:'Sostituisci una carta che hai in mano con una carta negli scarti di un giocatore. La tua carta va negli scarti di quel giocatore e quella presa resta in mano.'
+  imitazione:'Giochi questa carta come copia di un effetto negli scarti di un altro giocatore, scelto da te: l\'effetto si risolve subito. Non puoi copiare Ritorno di fiamma né un\'altra Battuta riciclata. Se gli altri non hanno effetti negli scarti, non fa nulla.'
 };
 function zoomHTML(){
   const c=ui.zoom;if(!c||!/^[rgbn]/.test(c)||(!isCar(c)&&!EFF[eff(c)]))return '';
@@ -1028,19 +1028,21 @@ function figuresHTML(s,me){
       return canAdd(s,me,fi);
     }
     if(mine&&p.type==='lontano')return !s.lock[fi];
+    if(mine&&p.type==='prepotente')return !s.prep[fi];
     if(mine&&p.type==='confondi')return true;
     return false;
   };
   return `<section class="felt" aria-label="Figure al centro"><div class="figs">${s.figs.map((f,fi)=>{
     const k=figCol(f),tgt=figTarget(fi);
-    const tot={};s.offers[fi].forEach(b=>{tot[b.o]=(tot[b.o]||0)+val(b.c)*b.m+b.bon;});
+    const tot={};s.offers[fi].forEach(b=>{tot[b.o]=(tot[b.o]||0)+bidVal(s,fi,b);});
     const list=Object.keys(tot).map(Number).sort((a,b)=>tot[b]-tot[a]);
     const top=list.length&&(list.length===1||tot[list[0]]>tot[list[1]])?list[0]:-1;
     const bids=s.offers[fi].map(b=>{const ok=bidOk(b,fi);return `<div class="bid">${cardHTML(b.c,{mult:b.m,bon:b.bon,prot:b.prot,can:ok,act:ok?'bid':'',sel:sel&&sel.kind==='bid'&&sel.c===b.c})}<span>${esc(nameOf(s,b.o).split(' ')[0])}</span></div>`;}).join('');
+    const prep=s.prep[fi]?`<div class="lockedby">Prepotente di ${esc(nameOf(s,s.prep[fi].by).split(' ')[0])}: gli altri carisma qui valgono 2</div>`:'';
     const lock=s.lock[fi]?`<div class="lockedby">Bloccata da ${esc(nameOf(s,s.lock[fi].by).split(' ')[0])}: solo lui può aggiungere carisma</div>`:'';
     const inner=`${figCardHTML(k,fi)}
       <div class="bids">${bids}</div>
-      <div class="tot">${list.length?list.map(i=>i===top?`<b>${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}</b>`:`${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}`).join(' · '):'nessuna offerta'}</div>${lock}`;
+      <div class="tot">${list.length?list.map(i=>i===top?`<b>${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}</b>`:`${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}`).join(' · '):'nessuna offerta'}</div>${lock}${prep}`;
     return tgt?`<button class="fig f-${k} can" data-act="fig" data-fi="${fi}" aria-label="Scegli ${figLabel(fi)} ${FU[k].name}">${inner}</button>`
               :`<div class="fig f-${k}">${inner}</div>`;
   }).join('')}</div></section>`;
@@ -1066,10 +1068,10 @@ function eventText(s,e){
     case 'lontano':return `${N(e.pi)} blocca ${figLabel(e.fi)}: gli altri non possono aggiungere carisma`;
     case 'sgambetto':return `${N(e.pi)} scarta ${cname(e.c)} di ${N(e.o)}`;
     case 'confondi':return `${N(e.pi)} sostituisce ${figLabel(e.fi)} (${FU[figCol(e.from)].name}) con una figura ${FU[figCol(e.to)].name}`;
-    case 'imit':return `${N(e.pi)} scambia ${cname(e.c)} con ${cname(e.c2)} dagli scarti di ${N(e.o)}`;
+    case 'copia':return `${N(e.pi)} copia ${cname(e.c)} dagli scarti di ${N(e.o)}`;
     case 're':return `${N(e.pi)} dà +1 a tutti i suoi carisma`;
     case 'strada':return `${N(e.pi)} gioca Strada spianata`;
-    case 'bullismo':return `${N(e.pi)} gioca Bullismo`;
+    case 'prepotente':return `${N(e.pi)} fa il prepotente su ${figLabel(e.fi)}: gli altri carisma valgono 2`;
   }return '';
 }
 function promptFor(s,me){
@@ -1092,10 +1094,11 @@ function promptFor(s,me){
     case 'pezza2':return sel&&sel.kind==='hand'?{t:'Scegli la figura per il carisma',s:cname(sel.c),mine:true,cancel:true}:{t:'Ora gioca una carta dalla mano',s:'Anche quella appena ripresa.',mine:true};
     case 'centro':return{t:'Scegli il carisma da proteggere',s:'Tocca uno dei tuoi carisma: non potrà essere scartato né spostato fino a fine round.',mine:true};
     case 'leggi':return{t:'Scegli di chi guardare la mano',s:'Tocca un giocatore.',mine:true};
+    case 'prepotente':return{t:'Scegli la figura su cui fare il prepotente',s:'Gli altri carisma su quella figura varranno 2.',mine:true};
     case 'lontano':return{t:'Scegli la figura da bloccare',s:'Gli altri non potranno aggiungere carisma, solo spostarne.',mine:true};
     case 'sgambetto':return{t:'Scegli un carisma da scartare',s:'Tocca un carisma sulle figure (anche tuo).',mine:true};
     case 'confondi':return{t:'Scegli la figura da sostituire',s:'Sarà sostituita da una figura non in gioco.',mine:true};
-    case 'imit':return p.pick?{t:'Scegli una carta dagli scarti di un altro giocatore',s:'La tua carta andrà nei suoi scarti.',mine:true}:{t:'Scegli la carta della tua mano da scambiare',s:'Tocca una carta in mano.',mine:true};
+    case 'imit':return{t:'Scegli l\'effetto da copiare',s:'Tocca un effetto negli scarti di un altro giocatore (non Ritorno di fiamma né Battuta riciclata).',mine:true};
   }
   return{t:'',s:'',mine:false};
 }
@@ -1103,7 +1106,7 @@ function playersHTML(s,me){
   const p=s.pending,ac=p?p.pi:actor(s);
   const myPick=!ui.busy&&p&&p.pi===me;
   return `<section class="players" aria-label="Giocatori">${s.order.map((id,pi)=>{
-    const areaOk=c=>myPick&&((p.type==='ritorno'&&pi===me&&eff(c)!=='ritorno')||(p.type==='imit'&&!!p.pick&&pi!==me));
+    const areaOk=c=>myPick&&((p.type==='ritorno'&&pi===me&&eff(c)!=='ritorno')||(p.type==='imit'&&pi!==me&&copiable(c)));
     const area=s.area[pi].map(c=>{
       const ok=areaOk(c),isSel=ui.sel&&ui.sel.kind==='area'&&ui.sel.c===c;
       return cardHTML(c,{md:true,can:ok,act:ok?'area':'',sel:isSel});}).join('');
@@ -1118,7 +1121,7 @@ function playersHTML(s,me){
 }
 function handHTML(s,me){
   if(me<0)return '';
-  const p=s.pending,can=!ui.busy&&s.phase==='play'&&(p?(p.pi===me&&(p.type==='pezza2'||(p.type==='imit'&&!p.pick))):actor(s)===me);
+  const p=s.pending,can=!ui.busy&&s.phase==='play'&&(p?(p.pi===me&&p.type==='pezza2'):actor(s)===me);
   return `<section class="panel"><h3>La tua mano</h3><div class="hand full">${
     s.hands[me].length?s.hands[me].map(c=>cardHTML(c,{full:true,can,act:can?'hand':'',sel:ui.sel&&ui.sel.kind==='hand'&&ui.sel.c===c})).join(''):'<span class="muted">Nessuna carta in mano.</span>'}</div></section>`;
 }
@@ -1207,7 +1210,6 @@ const A={
     const p=s.pending;
     if(p){
       if(p.pi!==me)return;
-      if(p.type==='imit'&&!p.pick){sendPlay({k:'t',pi:me,c:d.c});return;}
       if(p.type!=='pezza2')return;
     }else if(actor(s)!==me)return;
     if(isCar(d.c)){ui.sel=ui.sel&&ui.sel.c===d.c?null:{kind:'hand',c:d.c};render();}
@@ -1224,7 +1226,7 @@ const A={
       if(eff(d.c)==='ritorno')return;
       if(isCar(d.c)){ui.sel={kind:'area',c:d.c};render();}
       else sendPlay({k:'t',pi:me,c:d.c});
-    }else if(p.type==='imit'&&p.pick)sendPlay({k:'t',pi:me,c:d.c});
+    }else if(p.type==='imit'&&copiable(d.c))sendPlay({k:'t',pi:me,c:d.c});
   },
   pl:d=>{
     const s=G.state,me=myIdx(),p=s&&s.pending;if(!p||p.pi!==me||p.type!=='leggi'||ui.busy)return;
@@ -1236,7 +1238,7 @@ const A={
   closezoom:()=>{ui.zoom='';render();},
   fig:d=>{
     const sel=ui.sel,me=myIdx(),s=G.state,p=s&&s.pending;if(ui.busy)return;const fi=+d.fi;
-    if(!sel){if(p&&p.pi===me&&(p.type==='lontano'||p.type==='confondi'))sendPlay({k:'t',pi:me,fi});return;}
+    if(!sel){if(p&&p.pi===me&&(p.type==='lontano'||p.type==='confondi'||p.type==='prepotente'))sendPlay({k:'t',pi:me,fi});return;}
     ui.sel=null;
     if(sel.kind==='hand')sendPlay({k:'play',pi:me,c:sel.c,fi});
     else sendPlay({k:'t',pi:me,c:sel.c,fi});
