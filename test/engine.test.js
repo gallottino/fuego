@@ -179,6 +179,35 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   apply(s, { k: 't', pi: 1, c: 'r1' });
   expect('lontano: Sgambetto su carisma bloccato rifiutato', !!findBid(s, 'r1') && s.pending);
 }
+{ // Confondi le acque: +1 a chi vince la nuova figura
+  const s = mk(2, [['nconfondi', 'r1'], ['g1']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 });
+  apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 });
+  apply(s, { k: 'play', pi: 0, c: 'nconfondi' }); apply(s, { k: 't', pi: 0, fi: 0 });
+  expect('confondi: segna la nuova figura', s.conf[0] && s.conf[0].by === 0);
+  const t = structuredClone(s); t.conf = { 0: { by: 0 } };
+  const base = structuredClone(s); base.conf = {};
+  t.t = base.t = 5 * t.N - 1; t.pending = base.pending = null;
+  finalize(t); finalize(base);
+  expect('confondi: +1 se vinci la nuova figura', t.result.gain[0] === base.result.gain[0] + 1 && t.result.cf[0] === 1 && base.result.gain[0] > 0);
+}
+{ // Premuroso: sposta un tuo carisma e gli da' +1
+  const s = mk(2, [['r1', 'gpremuroso'], ['g5', 'g1']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g5', fi: 1 });
+  apply(s, { k: 'play', pi: 0, c: 'gpremuroso' }); apply(s, { k: 't', pi: 0, c: 'r1', fi: 1 });
+  const b = findBid(s, 'r1');
+  expect('premuroso: sposta e da +1', !s.pending && b.fi === 1 && b.b.bon === 1 && s.t === 3);
+}
+{ // Lontano da tutti: il blocco cade quando torna il turno di chi l'ha giocato
+  const s = mk(3, [['blontano', 'r1', 'r2'], ['g1', 'g2'], ['b1', 'b2']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 }); apply(s, { k: 'play', pi: 2, c: 'b1', fi: 2 });
+  apply(s, { k: 'play', pi: 0, c: 'blontano' }); apply(s, { k: 't', pi: 0, fi: 0 });
+  expect('lontano: attivo durante i turni altrui', s.lock[0] && s.lock[0].by === 0 && s.t === 4);
+  apply(s, { k: 'play', pi: 1, c: 'g2', fi: 1 });
+  expect('lontano: ancora attivo al turno del terzo', !!s.lock[0] && s.t === 5);
+  apply(s, { k: 'play', pi: 2, c: 'b2', fi: 2 });
+  expect('lontano: cade al turno di chi l\'ha giocato', !s.lock[0] && s.t === 6);
+}
 { // Rubare la scena: scambia un tuo carisma con uno altrui su qualsiasi figura (cambia proprietario)
   const s = mk(2, [['r1', 'brubare'], ['g5', 'g1']]);
   apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g5', fi: 1 });

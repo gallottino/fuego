@@ -117,7 +117,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 ### <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde
 
 **Premuroso**
-> Sposta un tuo carisma su un'altra figura.
+> Sposta un tuo carisma su un'altra figura e mettici sopra un segnalino +1 (si somma a eventuali altri bonus).
 
 **Metterci una pezza**
 > Riprendi in mano un tuo carisma, poi gioca una carta. Il turno è quello di questa carta. Chi la gioca fa quindi una giocata in più degli altri, ma a fine round la mano è vuota per tutti.
@@ -137,7 +137,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 > Scambi un tuo carisma giocato con un carisma di un altro giocatore, su qualsiasi figura. Ognuno dei due resta sulla propria figura, ma cambia proprietario: il tuo carisma passa a lui, il suo passa a te. Non si possono scegliere carisma protetti né figure bloccate da Lontano da tutti. Se non hai un carisma tuo da scambiare o non ce ne sono altrui, la carta non fa nulla.
 
 **Lontano da tutti**
-> Scegli una figura. Fino a fine round gli altri giocatori non possono interagire con quella figura: non possono aggiungere, spostare, scartare, scambiare o raddoppiare i carisma che ci sono, e non possono sceglierla con un effetto. Tu invece sì. Si può giocare solo dal tuo secondo turno in poi. Non si può bloccare l'ultima figura rimasta libera: in quel caso la carta non fa nulla.
+> Scegli una figura. Fino al tuo prossimo turno gli altri giocatori non possono interagire con quella figura: non possono aggiungere, spostare, scartare, scambiare o raddoppiare i carisma che ci sono, e non possono sceglierla con un effetto. Tu invece sì. Si può giocare solo dal tuo secondo turno in poi. Non si può bloccare l'ultima figura rimasta libera: in quel caso la carta non fa nulla.
 
 **Strada spianata**
 > Se a fine round non hai preso nessuna figura, fai 1 punto.
@@ -151,7 +151,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 > Scegli una figura. Fino a fine round tutti i carisma degli altri giocatori su quella figura valgono 1, qualunque sia il loro numero, anche quelli giocati dopo. Segnalini e bonus si applicano comunque (un carisma con segnalino x2 vale 2). I tuoi carisma valgono come sempre. Una figura può avere un solo Prepotente.
 
 **Confondi le acque**
-> Sostituisci una figura con una delle figure non in gioco. I carisma restano nello slot, ma si riferiscono alla nuova figura.
+> Sostituisci una figura con una delle figure non in gioco. I carisma restano nello slot, ma si riferiscono alla nuova figura. Se a fine round vinci la figura che hai girato tu, prendi 1 punto extra (se un altro giocatore la sostituisce di nuovo, il bonus passa a lui).
 
 **Battuta riciclata**
 > Giochi questa carta come copia di un effetto negli scarti di un altro giocatore, scelto da te: l'effetto si risolve subito, nello stesso turno. La carta copiata resta dov'è. Non puoi copiare Ritorno di fiamma né un'altra Battuta riciclata. Se gli altri non hanno effetti negli scarti, la carta non fa nulla.
