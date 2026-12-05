@@ -112,7 +112,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 > Giochi questa carta dalla mano e, al suo posto, giochi una carta dai tuoi scarti. Il turno è quello di Ritorno di fiamma: la carta va negli scarti e la carta rigiocata risolve il suo effetto. Non può rigiocare un altro Ritorno di fiamma. Se non hai carte utili negli scarti, la carta non fa nulla.
 
 **Sta sera calcetto**
-> Scarta un tuo carisma e un carisma di un avversario, entrambi sulla stessa figura. Vanno negli scarti dei rispettivi proprietari. Se non c'è un tuo carisma o un avversario sulla stessa figura, la carta non fa nulla. Se ci sono più carisma avversari sulla figura, chi gioca sceglie quale scartare.
+> Scarta un tuo carisma, su qualsiasi figura, e fino a due carisma di altri giocatori, anche dello stesso giocatore e su figure diverse. Vanno negli scarti dei rispettivi proprietari. Se ci sono meno di due carisma altrui, scarti quelli che ci sono, anche nessuno: la carta si gioca lo stesso. Se non hai un tuo carisma, la carta non fa nulla.
 
 ### <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde
 
@@ -202,11 +202,11 @@ Il punteggio si somma di round in round. Gli effetti che danno punti (Strada spi
 
 - A gioca Flirt spinto sul suo 5 di Rosso: diventa 10, con un segnalino x2. La carta va negli scarti di A. Rosso: A 10, B 3.
 - B gioca Prendimi due birre: sposta il carisma 5 di A (con il segnalino) da Rosso a Nero. La carta va negli scarti di B. Rosso: B 3. Nero: A 10.
-- C gioca Sta sera calcetto. C non ha carisma su Rosso, quindi la carta non fa nulla e va negli scarti di C. Rosso: B 3.
+- C gioca Sta sera calcetto: scarta il suo 4 di Blu e due carisma di altri giocatori, il 10 di A su Nero e il 3 di B su Rosso. Le tre carte vanno negli scarti dei rispettivi proprietari e anche Sta sera calcetto va negli scarti di C. Ora non ci sono più carisma sulle figure.
 
 **Turno 3**
 
-- A gioca Ritorno di fiamma: al posto della carta, rigioca dagli scarti Flirt spinto sul carisma 3 di B su Rosso. Il segnalino x2 va sul carisma di B: B passa a 6. Flirt spinto torna negli scarti di A subito dopo l'uso.
+- A gioca Ritorno di fiamma: al posto della carta, rigioca dagli scarti il suo carisma 5 su Rosso. Rosso: A 5. Il segnalino x2 è andato perso con lo scarto.
 
 Gli effetti si applicano uno alla volta, nell'ordine dei turni. L'ordine dei turni decide tutto.
 

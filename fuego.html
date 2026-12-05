@@ -169,7 +169,7 @@ const EFF={
   spinta:{n:'Prendimi due birre',t:'Sposta un carisma altrui',g:'→'},
   brace:{n:'Flirt spinto',t:'Raddoppia un carisma',g:'×2'},
   ritorno:{n:'Ritorno di fiamma',t:'Rigioca dai tuoi scarti',g:'↺'},
-  brucia:{n:'Sta sera calcetto',t:'Scarta un tuo carisma e uno altrui sulla stessa figura',g:'✕'},
+  brucia:{n:'Sta sera calcetto',t:'Scarta un tuo carisma e fino a due carisma altrui',g:'✕'},
   premuroso:{n:'Premuroso',t:'Sposta un tuo carisma',g:'↗'},
   pezza:{n:'Metterci una pezza',t:'Riprendi un tuo carisma, poi gioca una carta',g:'↑'},
   re:{n:'Re della serata',t:'+1 a tutti i tuoi carisma giocati',g:'+1'},
@@ -258,7 +258,8 @@ function startEffect(s,pi,c){
     case 'spinta':if(all.some(x=>x.b.o!==pi&&!x.b.prot&&canMove(s,pi,x)))t='move';break;
     case 'premuroso':if(free.some(x=>canMove(s,pi,x)))t='move';break;
     case 'brace':if(all.some(x=>x.b.m===1))t='brace';break;
-    case 'brucia':case 'rubare':if(pairExists(s,pi))t=k;break;
+    case 'brucia':if(free.length)t='brucia';break;
+    case 'rubare':if(pairExists(s,pi))t='rubare';break;
     case 'ritorno':if(s.area[pi].some(x=>eff(x)!=='ritorno'))t='ritorno';break;
     case 'pezza':if(free.length)t='pezza1';break;
     case 'centro':if(free.length)t='centro';break;
@@ -271,7 +272,7 @@ function startEffect(s,pi,c){
     case 'strada':s.strada[pi]=true;ev(s,{e:'strada',pi});return;
     case 'bullismo':s.bully[pi]=true;ev(s,{e:'bullismo',pi});return;
   }
-  if(t)s.pending={type:t,pi,own:k==='premuroso',pick:null,fi:-1};
+  if(t)s.pending={type:t,pi,own:k==='premuroso',pick:null,fi:-1,opp:[]};
   else ev(s,{e:'noeff',pi,c});
 }
 function doPlay(s,pi,a){
@@ -296,7 +297,25 @@ function doTarget(s,pi,p,a){
     case 'brace':
       if(!loc||loc.b.m!==1)return;
       loc.b.m=2;ev(s,{e:'brace',pi,c:a.c});fin();return;
-    case 'brucia':case 'rubare':{
+    case 'brucia':{
+      /* un tuo carisma su qualsiasi figura, poi fino a 2 carisma di altri giocatori (anche dello stesso giocatore, mai la stessa carta) */
+      if(!loc||loc.b.prot)return;
+      const others=(opp)=>allBids(s).some(x=>x.b.o!==pi&&!x.b.prot&&!opp.includes(x.b.c));
+      let opp=p.opp||[];
+      if(!p.pick){if(loc.b.o!==pi)return;s.pending={...p,pick:a.c,opp:[]};if(others([]))return;opp=[];}
+      else{
+        if(loc.b.o===pi||opp.includes(a.c))return;
+        opp=[...opp,a.c];
+        if(opp.length<2&&others(opp)){s.pending={...p,opp};return;}
+      }
+      const mine=findBid(s,p.pick||a.c);if(!mine)return;
+      const out=[mine,...opp.map(c=>findBid(s,c))];
+      if(out.some(x=>!x))return;
+      const gone=out.slice(1).map(x=>({c:x.b.c,o:x.b.o}));
+      out.forEach(x=>{s.offers[x.fi]=s.offers[x.fi].filter(b=>b!==x.b);s.area[x.b.o].push(x.b.c);});
+      ev(s,{e:'brucia',pi,c:mine.b.c,x:gone});
+      fin();return;}
+    case 'rubare':{
       if(!loc||loc.b.prot)return;
       if(!p.pick){
         if(loc.b.o!==pi||!hasOpp(s,pi,loc.fi))return;
@@ -304,14 +323,8 @@ function doTarget(s,pi,p,a){
       }
       if(loc.fi!==p.fi||loc.b.o===pi)return;
       const mine=findBid(s,p.pick);if(!mine)return;
-      if(p.type==='brucia'){
-        s.offers[p.fi]=s.offers[p.fi].filter(b=>b!==mine.b&&b!==loc.b);
-        s.area[pi].push(mine.b.c);s.area[loc.b.o].push(loc.b.c);
-        ev(s,{e:'brucia',pi,c:mine.b.c,c2:loc.b.c,o:loc.b.o});
-      }else{
-        const o=loc.b.o;loc.b.o=pi;mine.b.o=o;
-        ev(s,{e:'rubare',pi,c:mine.b.c,c2:loc.b.c,o});
-      }
+      const o=loc.b.o;loc.b.o=pi;mine.b.o=o;
+      ev(s,{e:'rubare',pi,c:mine.b.c,c2:loc.b.c,o});
       fin();return;}
     case 'ritorno':
       if(!s.area[pi].includes(a.c)||eff(a.c)==='ritorno')return;
@@ -415,7 +428,11 @@ function legalMoves(s){
       bids.filter(x=>!x.b.prot&&(p.own?x.o===pi:x.o!==pi)).forEach(x=>{for(let fi=0;fi<s.N;fi++)if(fi!==x.fi&&canAdd(s,pi,fi))t({c:x.c,fi});});
       break;
     case 'brace':bids.filter(x=>x.b.m===1).forEach(x=>t({c:x.c}));break;
-    case 'brucia':case 'rubare':
+    case 'brucia':
+      if(!p.pick)bids.filter(x=>x.o===pi&&!x.b.prot).forEach(x=>t({c:x.c}));
+      else bids.filter(x=>x.o!==pi&&!x.b.prot&&!p.opp.includes(x.c)).forEach(x=>t({c:x.c}));
+      break;
+    case 'rubare':
       if(!p.pick)bids.filter(x=>x.o===pi&&!x.b.prot&&hasOpp(s,pi,x.fi)).forEach(x=>t({c:x.c}));
       else bids.filter(x=>x.fi===p.fi&&x.o!==pi&&!x.b.prot).forEach(x=>t({c:x.c}));
       break;
@@ -557,7 +574,7 @@ const EFFL={
   spinta:"Sposta un carisma altrui su un'altra figura.",
   brace:'Raddoppia un carisma giocato: usa un segnalino x2.',
   ritorno:'Giochi questa carta e, al suo posto, giochi una carta dai tuoi scarti. Non può rigiocare un altro Ritorno di fiamma. Se non hai carte utili negli scarti non fa nulla.',
-  brucia:"Scarta un tuo carisma e un carisma di un avversario, entrambi sulla stessa figura. Se non c'è un tuo carisma o un avversario sulla stessa figura, non fa nulla.",
+  brucia:"Scarta un tuo carisma, su qualsiasi figura, e fino a due carisma di altri giocatori, anche dello stesso giocatore. Se ce ne sono meno di due, scarti quelli che ci sono, anche nessuno. Se non hai un tuo carisma, non fa nulla.",
   premuroso:"Sposta un tuo carisma su un'altra figura.",
   pezza:'Riprendi in mano un tuo carisma, poi gioca una carta. Il turno è quello di questa carta: giochi una carta in più degli altri.',
   re:'Dai +1 a tutti i tuoi carisma giocati.',
@@ -993,7 +1010,10 @@ function figuresHTML(s,me){
     switch(p.type){
       case 'move':return !b.prot&&(p.own?b.o===me:b.o!==me);
       case 'brace':return b.m===1;
-      case 'brucia':case 'rubare':
+      case 'brucia':
+        if(b.prot)return false;
+        return p.pick?(b.o!==me&&!p.opp.includes(b.c)):b.o===me;
+      case 'rubare':
         if(b.prot)return false;
         return p.pick?(fi===p.fi&&b.o!==me):(b.o===me&&hasOpp(s,me,fi));
       case 'pezza1':case 'centro':return b.o===me&&!b.prot;
@@ -1036,7 +1056,7 @@ function eventText(s,e){
     case 'noeff':return `${N(e.pi)}: ${cname(e.c)} non ha bersagli e non fa nulla`;
     case 'move':return `${N(e.pi)} sposta ${cname(e.c)} su ${figLabel(e.fi)}`;
     case 'brace':return `${N(e.pi)} raddoppia ${cname(e.c)}`;
-    case 'brucia':return `${N(e.pi)} scarta ${cname(e.c)} e ${cname(e.c2)} di ${N(e.o)}`;
+    case 'brucia':return `${N(e.pi)} scarta ${cname(e.c)}${e.x.length?' e '+e.x.map(y=>cname(y.c)+' di '+N(y.o)).join(' e '):''}`;
     case 'rubare':return `${N(e.pi)} scambia ${cname(e.c)} con ${cname(e.c2)} di ${N(e.o)}`;
     case 'rcar':return `${N(e.pi)} rigioca ${cname(e.c)} dagli scarti su ${figLabel(e.fi)}`;
     case 'reff':return `${N(e.pi)} rigioca ${cname(e.c)} dagli scarti`;
@@ -1065,7 +1085,7 @@ function promptFor(s,me){
   switch(p.type){
     case 'move':return sel&&sel.kind==='bid'?pickFig:{t:'Scegli il carisma da spostare',s:p.own?'Tocca un tuo carisma sulle figure.':'Tocca un carisma di un altro giocatore.',mine:true};
     case 'brace':return{t:'Scegli il carisma da raddoppiare',s:'Tocca un carisma sulle figure (di chiunque).',mine:true};
-    case 'brucia':return p.pick?{t:'Scegli il carisma avversario da scartare',s:'Sulla stessa figura.',mine:true}:{t:'Scegli un tuo carisma da scartare',s:'Su una figura dove c\'è anche un carisma avversario.',mine:true};
+    case 'brucia':return !p.pick?{t:'Scegli un tuo carisma da scartare',s:'Su qualsiasi figura. Poi fino a due carisma di altri giocatori.',mine:true}:{t:p.opp.length?'Scegli il secondo carisma avversario da scartare':'Scegli il primo carisma avversario da scartare',s:p.opp.length?'Può essere dello stesso giocatore.':'Su qualsiasi figura. Ne scarterai due.',mine:true};
     case 'rubare':return p.pick?{t:'Scegli il carisma avversario da prendere',s:'Sulla stessa figura.',mine:true}:{t:'Scegli un tuo carisma da scambiare',s:'Su una figura dove c\'è anche un carisma avversario.',mine:true};
     case 'ritorno':return sel&&sel.kind==='area'?pickFig:{t:'Rigioca una carta dai tuoi scarti',s:'Tocca una carta davanti a te (non un altro Ritorno di fiamma).',mine:true};
     case 'pezza1':return{t:'Riprendi un tuo carisma',s:'Tocca uno dei tuoi carisma sulle figure.',mine:true};

@@ -38,7 +38,11 @@ function bot(s) {
       bids.filter(x => !x.b.prot && (p.own ? x.o === pi : x.o !== pi)).forEach(x => { for (let fi = 0; fi < s.N; fi++) if (fi !== x.fi && canAdd(s, pi, fi)) t({ c: x.c, fi }); });
       break;
     case 'brace': bids.filter(x => x.b.m === 1).forEach(x => t({ c: x.c })); break;
-    case 'brucia': case 'rubare':
+    case 'brucia':
+      if (!p.pick) bids.filter(x => x.o === pi && !x.b.prot).forEach(x => t({ c: x.c }));
+      else bids.filter(x => x.o !== pi && !x.b.prot && !p.opp.includes(x.c)).forEach(x => t({ c: x.c }));
+      break;
+    case 'rubare':
       if (!p.pick) bids.filter(x => x.o === pi && !x.b.prot && hasOpp(s, pi, x.fi)).forEach(x => t({ c: x.c }));
       else bids.filter(x => x.fi === p.fi && x.o !== pi && !x.b.prot).forEach(x => t({ c: x.c }));
       break;
@@ -90,6 +94,38 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   expect('lontano: rifiutato su figura bloccata', !findBid(s, 'g1') && s.t === 1);
   apply(s, { k: 'play', pi: 1, c: 'g1', fi: 0 });
   expect('lontano: ammesso su altra figura', !!findBid(s, 'g1'));
+}
+{ // Sta sera calcetto: un tuo carisma + fino a due altrui, anche dello stesso giocatore, su figure diverse
+  const s = mk(2, [['r1', 'r2', 'rbrucia'], ['g1', 'g2', 'g3']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 0 });
+  apply(s, { k: 'play', pi: 0, c: 'r2', fi: 1 }); apply(s, { k: 'play', pi: 1, c: 'g2', fi: 1 });
+  apply(s, { k: 'play', pi: 0, c: 'rbrucia' });
+  apply(s, { k: 't', pi: 0, c: 'r1' });
+  expect('brucia: dopo il proprio carisma attende il primo avversario', s.pending && s.pending.type === 'brucia' && s.pending.pick === 'r1');
+  apply(s, { k: 't', pi: 0, c: 'g1' });
+  expect('brucia: attende il secondo avversario', s.pending && s.pending.opp.length === 1);
+  apply(s, { k: 't', pi: 0, c: 'g1' }); // la stessa carta due volte non e' ammessa
+  expect('brucia: stessa carta rifiutata', s.pending && s.pending.opp.length === 1);
+  apply(s, { k: 't', pi: 0, c: 'g2' });
+  expect('brucia: scartati tre carisma, resta solo r2', !s.pending && !findBid(s, 'r1') && !findBid(s, 'g1') && !findBid(s, 'g2') && !!findBid(s, 'r2'));
+  expect('brucia: le carte vanno negli scarti dei proprietari', s.area[0].includes('r1') && s.area[1].includes('g1') && s.area[1].includes('g2'));
+}
+{ // con un solo carisma altrui si gioca lo stesso
+  const s = mk(2, [['r1', 'rbrucia'], ['g1']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 });
+  apply(s, { k: 'play', pi: 0, c: 'rbrucia' }); apply(s, { k: 't', pi: 0, c: 'r1' });
+  expect('brucia: con un solo avversario resta in attesa di quello', s.pending && s.pending.type === 'brucia');
+  apply(s, { k: 't', pi: 0, c: 'g1' });
+  expect('brucia: scartati due carisma e finito', !s.pending && !findBid(s, 'r1') && !findBid(s, 'g1'));
+}
+{ // senza carisma altrui scarta solo il proprio; senza carisma proprio non fa nulla
+  const s = mk(3, [['r1', 'rbrucia'], ['gre'], ['gpremuroso']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'gre' }); apply(s, { k: 'play', pi: 2, c: 'gpremuroso' });
+  apply(s, { k: 'play', pi: 0, c: 'rbrucia' }); apply(s, { k: 't', pi: 0, c: 'r1' });
+  expect('brucia: senza avversari scarta solo il proprio', !s.pending && !findBid(s, 'r1') && s.area[0].includes('r1'));
+  const s2 = mk(2, [['rbrucia'], ['g1']]);
+  apply(s2, { k: 'play', pi: 0, c: 'rbrucia' });
+  expect('brucia: senza carisma proprio non fa nulla', !s2.pending && s2.t === 1);
 }
 { // Bullismo e Strada spianata a fine round
   const s = mk(2, [['nbullismo', 'r1', 'r2', 'r3', 'r4'], ['bstrada', 'g1', 'g2', 'g3', 'g4']]);
