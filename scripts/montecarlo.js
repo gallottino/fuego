@@ -50,6 +50,7 @@ function runGame(E, cfg, N, idx, agg) {
   const A = (agg[N] ??= {});
   A.games = (A.games || 0) + 1;
   let lastEv = null, hand0 = null, guard = 0, done = 0;
+  const idRounds = [];
   const botRng = (pi) => E.mulberry32(E.hashStr(seed + ':b:' + s.r + ':' + s.step + ':' + s.t + ':' + pi + ':' + (s.pending ? s.pending.type + (s.pending.pick || '') : '')));
   const cards = (A.cards ??= {});
   const drain = () => {
@@ -78,7 +79,7 @@ function runGame(E, cfg, N, idx, agg) {
       else { const mv = E.legalMoves(s); a = mv[Math.floor(rng() * mv.length)]; }
       if (!a) { A.stuck = (A.stuck || 0) + 1; return; }
       E.apply(s, a); drain();
-      if (s.phase !== 'play') collectRound(E, s, N, A, hand0);
+      if (s.phase !== 'play') { collectRound(E, s, N, A, hand0); if (s.result) idRounds.push(s.result.ident.slice()); }
     } else if (s.phase === 'summary') { E.apply(s, { k: 'next' }); lastEv = null; }
   }
   if (s.phase !== 'end') { A.stuck = (A.stuck || 0) + 1; return; }
@@ -90,6 +91,9 @@ function runGame(E, cfg, N, idx, agg) {
     add(acc(seat, 's' + i), s.scores[i]);
     seat['w' + i] = (seat['w' + i] || 0) + (top.includes(i) ? 1 / top.length : 0);
   }
+  // vittoria di partita per identita' ricevuta in un round (credito condiviso in caso di pareggio)
+  const gw = (A.gw ??= {});
+  for (const ids of idRounds) ids.forEach((k, i) => { const g = (gw[k] ??= { n: 0, w: 0 }); g.n++; g.w += top.includes(i) ? 1 / top.length : 0; });
   A.fullTies = (A.fullTies || 0) + (top.length > 1 ? 1 : 0);
   add(acc(A, 'margin'), Math.max(...s.scores) - [...s.scores].sort((a, b) => b - a)[1]);
   add(acc(A, 'total'), s.scores.reduce((a, b) => a + b, 0));
@@ -102,6 +106,9 @@ function collectRound(E, s, N, A, hand0) {
     const k = r.ident[i], g = r.gain[i];
     add(acc(ident, k), g); add(acc(identTot, k), g);
     ident[k].zero = (ident[k].zero || 0) + (r.res.some(x => x.winner === i) ? 0 : 1);
+    // vittoria del round: il punteggio piu' alto del round, condivisa in caso di pareggio
+    const bestG = Math.max(...r.gain), nb = r.gain.filter(x => x === bestG).length;
+    ident[k].rw = (ident[k].rw || 0) + (g === bestG ? 1 / nb : 0);
     (hand0 ? hand0[i] : []).forEach(c => {
       add(acc(cardsI, c + '|' + k), g);
       const cc = (cards[c] ??= {}); cc.held = (cc.held || 0) + 1;

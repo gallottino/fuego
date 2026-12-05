@@ -1,0 +1,219 @@
+# Fuego · Regolamento v0.5
+
+Gioco di carte da 2 a 6 giocatori · draft, aste e identità segrete
+
+---
+
+## 1. Giocatori e round
+
+- Il gioco è per da 2 a 6 giocatori.
+- I round sono tanti quanti i giocatori; con 2 giocatori sono 4.
+- Il primo giocatore cambia a ogni round, in senso orario.
+- Ogni giocatore fa **5 turni** per round. A fine round la mano è vuota per tutti.
+
+## 2. Mazzi
+
+- **Figure**: 12 carte, 3 per ogni fuego <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> (rosso, verde, blu, nero).
+- **Carte di gioco**: 36 carte, 9 per fuego. Di queste, per ogni fuego:
+  - **5 carisma**, con valori da 1 a 5;
+  - **4 effetti**, tutti diversi tra loro e specifici di quel fuego.
+- A ogni round i mazzi si rimescolano e si riparte da zero.
+
+### Carte carisma
+
+Ogni fuego ha 5 carisma, con il valore sulla carta. Il nome è solo di colore.
+
+**<svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso**
+
+| Valore | Nome |
+|---|---|
+| 1 | Sguarda fugace |
+| 2 | Occhiolino |
+| 3 | Fai un complimento |
+| 4 | Offri da bere |
+| 5 | Chitarra al falò |
+
+**<svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde**
+
+| Valore | Nome |
+|---|---|
+| 1 | Accenna un sorriso |
+| 2 | Attacca bottone |
+| 3 | Offri un caffè |
+| 4 | Cantastorie |
+| 5 | Organizzatore di feste |
+
+**<svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu**
+
+| Valore | Nome |
+|---|---|
+| 1 | Sigaretta alla finestra |
+| 2 | Si toglie la giacca senza fretta |
+| 3 | Un libro aperto sulle ginocchia |
+| 4 | Tutti vogliono sapere chi è |
+| 5 | Il fascino di chi non lo cerca |
+
+**<svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero**
+
+| Valore | Nome |
+|---|---|
+| 1 | Battuta cattiva |
+| 2 | Gossip al bancone |
+| 3 | Scherzo di cattivo gusto |
+| 4 | Fa il finto tonto |
+| 5 | Cat calling |
+
+## 3. Zone di gioco
+
+- **Mano**: le carte non ancora giocate.
+- **Offerte**: i carisma giocati vicino a una figura.
+- **Scarti**: l'area davanti a ogni giocatore, con gli effetti già giocati e i carisma scartati. Sono sempre visibili.
+
+## 4. Preparazione del round
+
+- Si scoprono al centro tante figure quanti sono i giocatori.
+- Dal mazzo di gioco si formano tanti mazzetti da 6 carte quanti sono i giocatori. Le carte che avanzano non si usano.
+
+## 5. Draft
+
+- Ognuno sceglie 1 carta dal proprio mazzetto e passa il resto al giocatore successivo, in senso orario.
+- Si ripete finché non restano 2 carte: se ne sceglie una e l'altra viene scartata.
+- Alla fine ogni giocatore ha 5 carte in mano.
+
+## 6. Identità segreta
+
+- L'identità è il fuego con più carte tra le 5 in mano.
+- Se due fuegos sono pari al primo posto (per esempio 2-2-1), si è «senza fuego».
+- L'identità cambia a ogni round, in base al draft, ed è segreta: ogni carta giocata ne rivela un indizio.
+
+## 7. Gioco delle carte
+
+- Si gioca una carta per turno in senso orario, a partire dal primo giocatore. Non si può passare.
+- Tutte le carte si giocano scoperte.
+- **Carisma**: va vicino a una figura e vale come offerta d'asta. Più carisma sulla stessa figura si sommano.
+- **Effetto**: si applica subito, poi la carta va negli scarti del giocatore. Senza bersaglio la carta si gioca lo stesso e non fa nulla.
+- **Regola dei turni uguali**: ogni giocatore fa 5 turni. Un effetto che fa giocare un'altra carta fa parte del turno e non ne aggiunge uno. Le giocate in più sono a costo di una carta dalla mano o di un altro effetto, come indicato sulla carta.
+- Il round finisce dopo 5 turni, quando tutti hanno giocato la loro mano.
+- **Strategia**: ritardare il più possibile che gli altri scoprano la propria identità.
+
+## 8. Effetti
+
+Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'ordine dei turni.
+
+### <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso
+
+**Prendimi due birre**
+> Sposta un carisma altrui su un'altra figura.
+
+**Flirt spinto**
+> Raddoppia un carisma giocato: usa un segnalino x2.
+
+**Ritorno di fiamma**
+> Giochi questa carta dalla mano e, al suo posto, giochi una carta dai tuoi scarti. Il turno è quello di Ritorno di fiamma: la carta va negli scarti e la carta rigiocata risolve il suo effetto. Non può rigiocare un altro Ritorno di fiamma. Se non hai carte utili negli scarti, la carta non fa nulla.
+
+**Sta sera calcetto**
+> Scarta un tuo carisma e un carisma di un avversario, entrambi sulla stessa figura. Vanno negli scarti dei rispettivi proprietari. Se non c'è un tuo carisma o un avversario sulla stessa figura, la carta non fa nulla. Se ci sono più carisma avversari sulla figura, chi gioca sceglie quale scartare.
+
+### <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde
+
+**Premuroso**
+> Sposta un tuo carisma su un'altra figura.
+
+**Metterci una pezza**
+> Riprendi in mano un tuo carisma, poi gioca una carta. Il turno è quello di questa carta. Chi la gioca fa quindi una giocata in più degli altri, ma a fine round la mano è vuota per tutti.
+
+**Re della serata**
+> Dai +1 a tutti i tuoi carisma giocati.
+
+**Al centro dell'attenzione**
+> Proteggi un tuo carisma: non può essere scartato o spostato fino a fine round. Una copia alla volta.
+
+### <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu
+
+**Leggi la stanza**
+> Guardi la mano di un giocatore a tua scelta. Solo tu la vedi.
+
+**Rubare la scena**
+> Scambi un tuo carisma giocato con un carisma altrui sulla stessa figura.
+
+**Lontano da tutti**
+> Scegli una figura. Fino a fine round gli altri giocatori non possono aggiungere carisma su quella figura, ma possono spostarne uno via da lì. Non si può spostare un carisma su una figura bloccata. Non si può bloccare l'ultima figura rimasta libera: in quel caso la carta non fa nulla.
+
+**Strada spianata**
+> Se a fine round non hai preso nessuna figura, fai 1 punto.
+
+### <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero
+
+**Sgambetto**
+> Scarta una carta carisma da una figura, di qualsiasi giocatore, anche tua.
+
+**Bullismo**
+> Se sei la persona con più carte carisma su una figura, aggiungi +1 carisma al calcolo finale. In caso di pareggio, nessuno lo ottiene.
+
+**Confondi le acque**
+> Sostituisci una figura con una delle figure non in gioco. I carisma restano nello slot, ma si riferiscono alla nuova figura.
+
+**Imitazione scadente**
+> Sostituisci una carta che hai in mano con una carta negli scarti di un giocatore. La carta che hai scambiato va negli scarti di quel giocatore. La carta presa resta in mano e può essere giocata in un altro turno.
+
+### Note sugli effetti
+
+- **Segnalino**: il segnalino x2 di Flirt spinto resta sulla carta se la carta viene spostata. Si perde se la carta torna in mano o viene scartata. Se la carta viene rigiocata dagli scarti riparte da zero.
+- **Carte rigiocate**: un effetto rigiocato dagli scarti (Ritorno di fiamma) torna negli scarti subito dopo l'uso.
+- **Carisma in gioco**: i carisma sono giocati davanti a una figura e restano lì finché un effetto non li sposta o li scarta.
+
+## 9. Asta
+
+- Per ogni figura vince chi ha la somma di carisma più alta, bonus compresi (segnalini, +1 di Re della serata, +1 di Bullismo).
+- In caso di pareggio, o se nessuno ha giocato su quella figura, nessuno la prende.
+
+## 10. Punteggio {#punteggio .pagebreak}
+
+A fine round contano le figure vinte. Ogni figura vale punti secondo la propria identità e il fuego della figura. Con identità Rosso, Verde o Blu, la figura del tuo fuego dominante (quello che ti dà l'identità) vale 3 punti, le altre due figure colorate valgono 2:
+
+| Identità \ Figura | <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso | <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde | <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu | <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero |
+|---|---|---|---|---|
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#d62828" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Rosso | 3 | 2 | 2 | -2 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu | 2 | 2 | 3 | -2 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde | 2 | 3 | 2 | -2 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero | 2 | 2 | 2 | -1 |
+| <svg class="fl" viewBox="0 0 24 24"><path fill="#9a9a9a" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Senza fuego | 1 | 1 | 1 | 0 |
+
+Il punteggio si somma di round in round. Gli effetti che danno punti (Strada spianata) si aggiungono a fine round.
+
+## 11. Fine partita
+
+- Vince chi ha più punti dopo tutti i round.
+- In caso di parità vince chi ha preso più figure. Se la parità resta, i giocatori condividono la vittoria.
+
+---
+
+## Esempio di round
+
+3 giocatori: A, B e C, nell'ordine di turno A → B → C. Le figure al centro sono Rosso, Blu e Nero.
+
+**Turno 1**
+
+- A gioca un carisma 5 su Rosso. Rosso: A 5.
+- B gioca un carisma 3 su Rosso. Rosso: A 5, B 3.
+- C gioca un carisma 4 su Blu.
+
+**Turno 2**
+
+- A gioca Flirt spinto sul suo 5 di Rosso: diventa 10, con un segnalino x2. La carta va negli scarti di A. Rosso: A 10, B 3.
+- B gioca Prendimi due birre: sposta il carisma 5 di A (con il segnalino) da Rosso a Nero. La carta va negli scarti di B. Rosso: B 3. Nero: A 10.
+- C gioca Sta sera calcetto. C non ha carisma su Rosso, quindi la carta non fa nulla e va negli scarti di C. Rosso: B 3.
+
+**Turno 3**
+
+- A gioca Ritorno di fiamma: al posto della carta, rigioca dagli scarti Flirt spinto sul carisma 3 di B su Rosso. Il segnalino x2 va sul carisma di B: B passa a 6. Flirt spinto torna negli scarti di A subito dopo l'uso.
+
+Gli effetti si applicano uno alla volta, nell'ordine dei turni. L'ordine dei turni decide tutto.
+
+---
+
+## Punti ancora aperti
+
+- Valore o proprietà delle figure oltre al colore, ed eventuale bilanciamento dei colori nelle figure scoperte.
+- Bilanciamento complessivo dei 16 effetti e dei 20 carisma, da testare.
+- Chi inizia il primo round: nel prototipo è scelto a caso.

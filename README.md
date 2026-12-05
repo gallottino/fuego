@@ -1,7 +1,7 @@
 # Fuego
 
-Prototipo giocabile online del gioco di carte Fuego (da 2 a 6 giocatori). Il regolamento v0.4 è in
-[`docs/regolamento-fuego-v0.4.pdf`](docs/regolamento-fuego-v0.4.pdf).
+Prototipo giocabile online del gioco di carte Fuego (da 2 a 6 giocatori). Il regolamento v0.5 è in
+[`docs/regolamento-fuego-v0.5.pdf`](docs/regolamento-fuego-v0.5.pdf).
 
 La pagina di gioco è un solo file, `fuego.html`, e funziona in tre modi senza cambiare nulla:
 
