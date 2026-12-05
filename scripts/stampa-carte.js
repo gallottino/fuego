@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Genera il PDF stampabile (A4) con tutte le carte di Fuego, riusando il disegno delle carte del gioco.
-//   node scripts/stampa-carte.js            ->  docs/fuego-carte-a4.pdf
+//   node scripts/stampa-carte.js            ->  docs/fuego-carte-a4.pdf           (solo fronti)
+//   node scripts/stampa-carte.js --duplex   ->  docs/fuego-carte-fronte-retro-a4.pdf (fronte e retro alternati: stampa fronte-retro sul lato lungo)
+//   node scripts/stampa-carte.js --retro    ->  docs/fuego-carte-retro-a4.pdf     (solo i due fogli di retro)
 // Pagine: una per fuego (5 carisma + 4 effetti = 9 carte), 12 figure, segnalini e tabella dei punti.
 // Le carte sono 63x88 mm (formato poker), 3x3 per foglio, con segni di taglio nei margini.
 'use strict';
@@ -8,7 +10,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = process.argv[2] || path.join(ROOT, 'docs', 'fuego-carte-a4.pdf');
+const MODE = process.argv.includes('--duplex') ? 'duplex' : process.argv.includes('--retro') ? 'retro' : 'fronte';
+const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', { fronte: 'fuego-carte-a4.pdf', duplex: 'fuego-carte-fronte-retro-a4.pdf', retro: 'fuego-carte-retro-a4.pdf' }[MODE]);
 
 (async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
@@ -18,7 +21,7 @@ const OUT = process.argv[2] || path.join(ROOT, 'docs', 'fuego-carte-a4.pdf');
   await page.goto('file://' + path.join(ROOT, 'fuego.html'));
   await page.waitForFunction(() => typeof cardHTML === 'function' && typeof SCORE === 'object');
 
-  await page.evaluate(() => {
+  await page.evaluate((MODE) => {
     const css = `
       @page{size:A4;margin:0}
       html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -50,6 +53,15 @@ const OUT = process.argv[2] || path.join(ROOT, 'docs', 'fuego-carte-a4.pdf');
       .sheet th:first-child,.sheet td:first-child{text-align:left}
       .sheet svg.fl{width:4mm;height:4mm;vertical-align:-.7mm;margin-right:1.5mm}
       .sheet p{margin:2mm 0}
+      .bk{width:63mm;height:88mm;position:relative;box-sizing:border-box;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact;--c1:#1d2744;--c2:#2d3a63;--gold:#f2b705;
+        background:linear-gradient(135deg,var(--c2) 25%,transparent 25%) -3mm 0/6mm 6mm,linear-gradient(225deg,var(--c2) 25%,transparent 25%) -3mm 0/6mm 6mm,linear-gradient(315deg,var(--c2) 25%,transparent 25%) 0 0/6mm 6mm,linear-gradient(45deg,var(--c2) 25%,transparent 25%) 0 0/6mm 6mm,var(--c1)}
+      .bk.fg{--c1:#3a1212;--c2:#5e1f1f}
+      .bk::before{content:"";position:absolute;inset:3.5mm;border:.6mm solid var(--gold);border-radius:2.5mm}
+      .bk::after{content:"";position:absolute;inset:6mm;border:.25mm solid rgba(242,183,5,.55);border-radius:1.5mm}
+      .bk .em{position:absolute;left:50%;top:50%;width:27mm;height:27mm;margin:-13.5mm 0 0 -13.5mm;border-radius:50%;background:var(--c1);border:.6mm solid var(--gold);display:flex;align-items:center;justify-content:center;z-index:2}
+      .bk .em{display:grid!important;grid-template-columns:repeat(2,9.5mm);grid-auto-rows:9.5mm;gap:.5mm;align-content:center;justify-content:center}
+      .bk .em svg{width:9.5mm;height:9.5mm}.bk .em .cut{fill:var(--c1)}
+      .grid.bks .bk{display:block}
     `;
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
 
@@ -97,9 +109,20 @@ const OUT = process.argv[2] || path.join(ROOT, 'docs', 'fuego-carte-a4.pdf');
         <h3>Segnalini figura · da mettere accanto alla figura</h3>
         <div class="tokens">${tk('fg', 'Lontano da tutti', 3)}${tk('fg', 'Prepotente', 3)}</div>
       </div><div class="cap-pg">Fuego · segnalini</div></section>`);
-    const wrap = document.createElement('div'); wrap.id = 'print'; wrap.innerHTML = pages.join('');
+    /* retro: stesso disegno per tutte le carte (blu) e uno diverso per le figure (rosso scuro); la griglia e' simmetrica, quindi combacia stampando fronte-retro sul lato lungo */
+    const bk = (cls, n) => `<div class="bk ${cls}"><div class="em">${['r', 'g', 'b', 'n'].map(k => `<svg viewBox="0 0 100 100" style="fill:${{ r: '#e5483f', g: '#3cc065', b: '#3f8ef0', n: '#e9e9ee' }[k]}"><use href="#fl-${k}"/></svg>`).join('')}</div></div>`.repeat(n);
+    const backPage = (cls, n, cap) => `<section class="pg"><div class="grid bks">${bk(cls, n)}</div><div class="cap-pg" style="color:#fff0">${cap}</div></section>`;
+    const blank = '<section class="pg"></section>';
+    let out;
+    if (MODE === 'retro') out = [backPage('', 9, 'retro carte'), backPage('fg', 9, 'retro figure')];
+    else if (MODE === 'duplex') {
+      /* pagine: 0-3 fuego, 4 figure (9), 5 figure (3) + punteggio, 6 segnalini */
+      out = [];
+      pages.forEach((pg, i) => { out.push(pg); out.push(i < 4 ? backPage('', 9) : i === 4 ? backPage('fg', 9) : i === 5 ? backPage('fg', 3) : blank); });
+    } else out = pages;
+    const wrap = document.createElement('div'); wrap.id = 'print'; wrap.innerHTML = out.join('');
     document.body.append(wrap);
-  });
+  }, MODE);
 
   await page.emulateMedia({ media: 'print' });
   await page.pdf({ path: OUT, format: 'A4', printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, preferCSSPageSize: true });
