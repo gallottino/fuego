@@ -175,7 +175,7 @@ const EFF={
   re:{n:'Re della serata',t:'+1 a tutti i tuoi carisma giocati',g:'+1'},
   centro:{n:"Al centro dell'attenzione",t:'Proteggi un tuo carisma. Se vinci 2 figure, +1 punto',g:'!'},
   leggi:{n:'Leggi la stanza',t:'Guarda la mano di un giocatore e scambia una carta',g:'?'},
-  rubare:{n:'Rubare la scena',t:'Scambia un tuo carisma con uno altrui sulla stessa figura',g:'⇄'},
+  rubare:{n:'Rubare la scena',t:'Scambia un tuo carisma con uno altrui, su qualsiasi figura',g:'⇄'},
   lontano:{n:'Lontano da tutti',t:'Gli altri non possono toccare una figura (dal 2° turno)',g:'⊘'},
   strada:{n:'Strada spianata',t:'1 punto se non prendi figure',g:'1pt'},
   sgambetto:{n:'Sgambetto',t:'Scarta un carisma da una figura',g:'↓'},
@@ -254,8 +254,6 @@ const touch=(s,pi,fi)=>!(s.lock[fi]&&s.lock[fi].by!==pi);
 const canAdd=(s,pi,fi)=>okFi(s,fi)&&touch(s,pi,fi);
 /* Lontano da tutti si gioca solo dal proprio secondo turno */
 const earlyTurn=s=>Math.floor(s.t/s.N)<1;
-const hasOpp=(s,pi,fi)=>touch(s,pi,fi)&&s.offers[fi].some(x=>x.o!==pi&&!x.prot);
-const pairExists=(s,pi)=>s.offers.some((o,fi)=>o.some(b=>b.o===pi&&!b.prot)&&hasOpp(s,pi,fi));
 const canMove=(s,pi,x)=>s.offers.some((_,f)=>f!==x.fi&&canAdd(s,pi,f));
 const allBids=s=>s.offers.flatMap((o,fi)=>o.map(b=>({fi,b})));
 function settle(s){s.t++;if(s.t>=5*s.N)finalize(s);}
@@ -267,7 +265,7 @@ function startEffect(s,pi,c){
     case 'premuroso':if(free.some(x=>canMove(s,pi,x)))t='move';break;
     case 'brace':if(all.some(x=>x.b.m===1))t='brace';break;
     case 'brucia':if(free.length)t='brucia';break;
-    case 'rubare':if(pairExists(s,pi))t='rubare';break;
+    case 'rubare':if(free.length&&all.some(x=>x.b.o!==pi&&!x.b.prot))t='rubare';break;
     case 'ritorno':if(s.area[pi].some(x=>eff(x)!=='ritorno'))t='ritorno';break;
     case 'pezza':if(free.length)t='pezza1';break;
     case 'centro':s.cbonus[pi]=true;ev(s,{e:'centrob',pi});if(free.length)t='centro';else return;break;
@@ -326,12 +324,10 @@ function doTarget(s,pi,p,a){
       ev(s,{e:'brucia',pi,c:mine.b.c,x:gone});
       fin();return;}
     case 'rubare':{
+      /* un tuo carisma contro un carisma di un altro giocatore, su qualsiasi figura: ognuno resta dov'e' e cambia proprietario */
       if(!loc||loc.b.prot)return;
-      if(!p.pick){
-        if(loc.b.o!==pi||!hasOpp(s,pi,loc.fi))return;
-        s.pending={...p,pick:a.c,fi:loc.fi};return;
-      }
-      if(loc.fi!==p.fi||loc.b.o===pi)return;
+      if(!p.pick){if(loc.b.o!==pi)return;s.pending={...p,pick:a.c};return;}
+      if(loc.b.o===pi)return;
       const mine=findBid(s,p.pick);if(!mine)return;
       const o=loc.b.o;loc.b.o=pi;mine.b.o=o;
       ev(s,{e:'rubare',pi,c:mine.b.c,c2:loc.b.c,o});
@@ -456,8 +452,8 @@ function legalMoves(s){
       else bids.filter(x=>x.o!==pi&&!x.b.prot&&!p.opp.includes(x.c)).forEach(x=>t({c:x.c}));
       break;
     case 'rubare':
-      if(!p.pick)bids.filter(x=>x.o===pi&&!x.b.prot&&hasOpp(s,pi,x.fi)).forEach(x=>t({c:x.c}));
-      else bids.filter(x=>x.fi===p.fi&&x.o!==pi&&!x.b.prot).forEach(x=>t({c:x.c}));
+      if(!p.pick)bids.filter(x=>x.o===pi&&!x.b.prot).forEach(x=>t({c:x.c}));
+      else bids.filter(x=>x.o!==pi&&!x.b.prot).forEach(x=>t({c:x.c}));
       break;
     case 'ritorno':
       s.area[pi].filter(c=>eff(c)!=='ritorno').forEach(c=>{if(isCar(c)){for(let fi=0;fi<s.N;fi++)if(canAdd(s,pi,fi))t({c,fi});}else t({c});});
@@ -606,7 +602,7 @@ const EFFL={
   re:'Dai +1 a tutti i tuoi carisma giocati.',
   centro:'Proteggi un tuo carisma, se ne hai uno: non può essere scartato o spostato fino a fine round. Una copia alla volta. In più, se a fine round hai vinto almeno 2 figure, fai 1 punto bonus (anche se non avevi carisma da proteggere).',
   leggi:'Guardi la mano di un giocatore a tua scelta. Solo tu la vedi. Poi scambi una carta della tua mano con una carta della sua, scelta da te. Se uno dei due non ha carte, guardi e basta.',
-  rubare:'Scambi un tuo carisma giocato con un carisma altrui sulla stessa figura.',
+  rubare:'Scambi un tuo carisma giocato con un carisma di un altro giocatore, su qualsiasi figura: ognuno resta sulla propria figura, ma cambia proprietario. Non si possono scegliere carisma protetti. Se non hai un tuo carisma o non ce ne sono altrui, non fa nulla.',
   lontano:"Scegli una figura. Fino a fine round gli altri giocatori non possono interagire con quella figura: non possono aggiungere, spostare, scartare o scambiare i carisma che ci sono, né scegliere la figura con un effetto. Non si può bloccare l'ultima figura libera. Si può giocare solo dal tuo secondo turno in poi.",
   strada:'Se a fine round non hai preso nessuna figura, fai 1 punto.',
   sgambetto:'Scarta una carta carisma da una figura, di qualsiasi giocatore, anche tua.',
@@ -1042,7 +1038,7 @@ function figuresHTML(s,me){
         return p.pick?(b.o!==me&&!p.opp.includes(b.c)):b.o===me;
       case 'rubare':
         if(b.prot)return false;
-        return p.pick?(fi===p.fi&&b.o!==me):(b.o===me&&hasOpp(s,me,fi));
+        return p.pick?b.o!==me:b.o===me;
       case 'pezza1':case 'centro':return b.o===me&&!b.prot;
       case 'sgambetto':return !b.prot;
     }
@@ -1117,7 +1113,7 @@ function promptFor(s,me){
     case 'move':return sel&&sel.kind==='bid'?pickFig:{t:'Scegli il carisma da spostare',s:p.own?'Tocca un tuo carisma sulle figure.':'Tocca un carisma di un altro giocatore.',mine:true};
     case 'brace':return{t:'Scegli il carisma da raddoppiare',s:'Tocca un carisma sulle figure (di chiunque).',mine:true};
     case 'brucia':return !p.pick?{t:'Scegli un tuo carisma da scartare',s:'Su qualsiasi figura. Poi fino a due carisma di altri giocatori.',mine:true}:{t:p.opp.length?'Scegli il secondo carisma avversario da scartare':'Scegli il primo carisma avversario da scartare',s:p.opp.length?'Può essere dello stesso giocatore.':'Su qualsiasi figura. Ne scarterai due.',mine:true};
-    case 'rubare':return p.pick?{t:'Scegli il carisma avversario da prendere',s:'Sulla stessa figura.',mine:true}:{t:'Scegli un tuo carisma da scambiare',s:'Su una figura dove c\'è anche un carisma avversario.',mine:true};
+    case 'rubare':return p.pick?{t:'Scegli il carisma altrui da prendere',s:'Su qualsiasi figura: ognuno resta dov\'è e cambia proprietario.',mine:true}:{t:'Scegli un tuo carisma da scambiare',s:'Su qualsiasi figura. Poi sceglierai un carisma di un altro giocatore.',mine:true};
     case 'ritorno':return sel&&sel.kind==='area'?pickFig:{t:'Rigioca una carta dai tuoi scarti',s:'Tocca una carta davanti a te (non un altro Ritorno di fiamma).',mine:true};
     case 'pezza1':return{t:'Riprendi un tuo carisma',s:'Tocca uno dei tuoi carisma sulle figure.',mine:true};
     case 'pezza2':return sel&&sel.kind==='hand'?{t:'Scegli la figura per il carisma',s:cname(sel.c),mine:true,cancel:true}:{t:'Ora gioca una carta dalla mano',s:'Anche quella appena ripresa.',mine:true};

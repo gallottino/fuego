@@ -134,7 +134,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 > Guardi la mano di un giocatore a tua scelta. Solo tu la vedi. Poi scambi una carta della tua mano con una carta della sua, scelta da te. Se uno dei due non ha carte in mano, guardi e basta. Lo scambio non cambia il numero di carte in mano né il numero di turni.
 
 **Rubare la scena**
-> Scambi un tuo carisma giocato con un carisma altrui sulla stessa figura.
+> Scambi un tuo carisma giocato con un carisma di un altro giocatore, su qualsiasi figura. Ognuno dei due resta sulla propria figura, ma cambia proprietario: il tuo carisma passa a lui, il suo passa a te. Non si possono scegliere carisma protetti né figure bloccate da Lontano da tutti. Se non hai un carisma tuo da scambiare o non ce ne sono altrui, la carta non fa nulla.
 
 **Lontano da tutti**
 > Scegli una figura. Fino a fine round gli altri giocatori non possono interagire con quella figura: non possono aggiungere, spostare, scartare, scambiare o raddoppiare i carisma che ci sono, e non possono sceglierla con un effetto. Tu invece sì. Si può giocare solo dal tuo secondo turno in poi. Non si può bloccare l'ultima figura rimasta libera: in quel caso la carta non fa nulla.

@@ -6,8 +6,8 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'fuego.html'), 'utf8');
 const m = html.match(/\/\*ENGINE-START\*\/([\s\S]*?)\/\*ENGINE-END\*\//);
 if (!m) { console.error('Motore non trovato in fuego.html'); process.exit(1); }
-const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,hasOpp,copiable,touch,earlyTurn,newBid,finalize,SCORE,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
-const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, hasOpp, copiable, touch, earlyTurn, newBid, finalize, SCORE, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
+const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,copiable,touch,earlyTurn,newBid,finalize,SCORE,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
+const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, copiable, touch, earlyTurn, newBid, finalize, SCORE, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
 const rnd = n => Math.floor(Math.random() * n);
 
 /* --- il mazzo: 36 carte, 9 per fuego, 5 carisma e 4 effetti diversi per fuego --- */
@@ -43,8 +43,8 @@ function bot(s) {
       else bids.filter(x => x.o !== pi && !x.b.prot && !p.opp.includes(x.c)).forEach(x => t({ c: x.c }));
       break;
     case 'rubare':
-      if (!p.pick) bids.filter(x => x.o === pi && !x.b.prot && hasOpp(s, pi, x.fi)).forEach(x => t({ c: x.c }));
-      else bids.filter(x => x.fi === p.fi && x.o !== pi && !x.b.prot).forEach(x => t({ c: x.c }));
+      if (!p.pick) bids.filter(x => x.o === pi && !x.b.prot).forEach(x => t({ c: x.c }));
+      else bids.filter(x => x.o !== pi && !x.b.prot).forEach(x => t({ c: x.c }));
       break;
     case 'ritorno':
       s.area[pi].filter(c => eff(c) !== 'ritorno').forEach(c => { if (isCar(c)) { for (let fi = 0; fi < s.N; fi++) if (canAdd(s, pi, fi)) t({ c, fi }); } else t({ c }); });
@@ -178,6 +178,23 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   expect('lontano: carisma su figura bloccata non bersagliabile', s.pending && s.pending.type === 'sgambetto' && !mv.includes('r1') && mv.includes('g1'));
   apply(s, { k: 't', pi: 1, c: 'r1' });
   expect('lontano: Sgambetto su carisma bloccato rifiutato', !!findBid(s, 'r1') && s.pending);
+}
+{ // Rubare la scena: scambia un tuo carisma con uno altrui su qualsiasi figura (cambia proprietario)
+  const s = mk(2, [['r1', 'brubare'], ['g5', 'g1']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g5', fi: 1 });
+  apply(s, { k: 'play', pi: 0, c: 'brubare' });
+  expect('rubare: attende il tuo carisma', s.pending && s.pending.type === 'rubare' && !s.pending.pick);
+  apply(s, { k: 't', pi: 0, c: 'g5' }); // non e' tuo
+  expect('rubare: carisma altrui rifiutato come primo', s.pending && !s.pending.pick);
+  apply(s, { k: 't', pi: 0, c: 'r1' });
+  apply(s, { k: 't', pi: 0, c: 'r1' }); // non puoi scegliere un tuo carisma come secondo
+  expect('rubare: il secondo deve essere altrui', s.pending && s.pending.pick === 'r1');
+  apply(s, { k: 't', pi: 0, c: 'g5' });
+  const a = findBid(s, 'r1'), b = findBid(s, 'g5');
+  expect('rubare: scambio di proprietari su figure diverse', !s.pending && a.fi === 0 && b.fi === 1 && a.b.o === 1 && b.b.o === 0 && s.t === 3);
+  const s2 = mk(2, [['brubare', 'r1'], ['g1']]);
+  apply(s2, { k: 'play', pi: 0, c: 'brubare' });
+  expect('rubare: senza carisma proprio non fa nulla', !s2.pending && s2.t === 1);
 }
 { // Strada spianata a fine round
   const s = mk(2, [['gre', 'r1', 'r2', 'r3', 'r4'], ['bstrada', 'g1', 'g2', 'g3', 'g4']]);
