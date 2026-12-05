@@ -187,6 +187,9 @@ const SCORE={
   r:{r:1,g:2,b:3,n:-2}, b:{r:2,g:3,b:1,n:-2}, g:{r:3,g:1,b:2,n:-2},
   n:{r:2,g:2,b:2,n:-1}, x:{r:1,g:1,b:1,n:0}
 };
+/* costanti di regola e stile dei bot: modificabili dalle simulazioni (scripts/montecarlo.js), mai dal gioco */
+const RULES={re:1,bullismo:1,strada:1};
+const BOT={opp:0.55,T:3.2,Tlock:1.6,reveal:0.12,util:0.05,noise:0.08};
 const col=id=>id[0], isCar=id=>/[1-5]$/.test(id), val=id=>isCar(id)?+id.slice(1):0, eff=id=>isCar(id)?'':id.slice(1), figCol=f=>f[1];
 const cardName=id=>isCar(id)?CAR[col(id)][val(id)-1]:EFF[eff(id)].n;
 const DECK=ORDER.flatMap(c=>[...[1,2,3,4,5].map(n=>c+n),...EFFKEYS[c].map(k=>c+k)]);
@@ -264,7 +267,7 @@ function startEffect(s,pi,c){
     case 'sgambetto':if(all.some(x=>!x.b.prot))t='sgambetto';break;
     case 'confondi':t='confondi';break;
     case 'imitazione':if(s.hands[pi].length&&s.area.some((a,o)=>o!==pi&&a.length))t='imit';break;
-    case 're':mine.forEach(x=>{x.b.bon++;});ev(s,{e:'re',pi});return;
+    case 're':mine.forEach(x=>{x.b.bon+=RULES.re;});ev(s,{e:'re',pi});return;
     case 'strada':s.strada[pi]=true;ev(s,{e:'strada',pi});return;
     case 'bullismo':s.bully[pi]=true;ev(s,{e:'bullismo',pi});return;
   }
@@ -367,7 +370,7 @@ function finalize(s){
     /* Bullismo: chi ha giocato Bullismo e ha da solo piu carte carisma su questa figura prende +1 */
     const mx=Math.max(...cnt),lead=cnt.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
     const bully=mx>0&&lead.length===1&&s.bully[lead[0]]?lead[0]:-1;
-    if(bully>=0)tot[bully]+=1;
+    if(bully>=0)tot[bully]+=RULES.bullismo;
     const max=Math.max(...tot);
     const w=max>0?tot.map((v,i)=>v===max?i:-1).filter(i=>i>=0):[];
     const winner=w.length===1?w[0]:-1;
@@ -377,7 +380,7 @@ function finalize(s){
   });
   /* Strada spianata: 1 punto a chi l'ha giocata e non ha preso nessuna figura */
   const strada=s.strada.map((on,i)=>on&&wonNow[i]===0);
-  strada.forEach((on,i)=>{if(on)gain[i]+=1;});
+  strada.forEach((on,i)=>{if(on)gain[i]+=RULES.strada;});
   gain.forEach((g,i)=>{s.scores[i]+=g;});
   s.result={res,gain,strada,ident:s.ident.slice(),r:s.r};
   s.history.push(s.result);
@@ -442,50 +445,50 @@ function payGuess(s,j,fcol){
 }
 /* valore stimato della situazione sul tavolo per `me`: punti attesi suoi meno quelli attesi degli altri.
    La probabilita' di prendere una figura cresce con il vantaggio di carisma (softmax con "nessuno" a 0). */
-function evalBoard(s,me){
+function evalBoard(s,me,P=BOT){
   const N=s.N,mine=s.ident[me];
   let eMe=0,eOpp=0,p0=1,prot=0;
   s.figs.forEach((f,fi)=>{
     const fc=figCol(f),tot=Array(N).fill(0),cnt=Array(N).fill(0);
     s.offers[fi].forEach(b=>{tot[b.o]+=val(b.c)*b.m+b.bon;cnt[b.o]++;if(b.o===me&&b.prot&&SCORE[mine][fc]>0)prot++;});
     const mx=Math.max(...cnt),lead=cnt.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
-    if(mx>0&&lead.length===1&&s.bully[lead[0]])tot[lead[0]]+=1;
-    const T=s.lock[fi]?1.6:3.2;
+    if(mx>0&&lead.length===1&&s.bully[lead[0]])tot[lead[0]]+=RULES.bullismo;
+    const T=s.lock[fi]?P.Tlock:P.T;
     const ex=tot.map(v=>Math.exp(v/T)),Z=1+ex.reduce((a,b)=>a+b,0);
     const pm=ex[me]/Z;
     eMe+=pm*SCORE[mine][fc];
     for(let j=0;j<N;j++)if(j!==me)eOpp+=ex[j]/Z*payGuess(s,j,fc)/(N-1);
     p0*=1-pm;
   });
-  let v=eMe-0.55*eOpp+0.15*prot;
-  if(s.strada[me])v+=p0;
+  let v=eMe-P.opp*eOpp+0.15*prot;
+  if(s.strada[me])v+=RULES.strada*p0;
   return v;
 }
 const cardUtil=c=>isCar(c)?0.5+0.5*val(c):2.2;
-function simulate(s,a,pi,depth){
+function simulate(s,a,pi,depth,P=BOT){
   const p=s.pending;
   if(a.k==='t'&&p&&p.type==='confondi'){ // il risultato e' casuale: media sulle figure non in gioco
     const spare=FIGS.filter(f=>!s.figs.includes(f));let sum=0;
-    spare.forEach(f=>{const t=structuredClone(s);t.figs[a.fi]=f;t.pending=null;sum+=evalBoard(t,pi);});
-    return spare.length?sum/spare.length:evalBoard(s,pi);
+    spare.forEach(f=>{const t=structuredClone(s);t.figs[a.fi]=f;t.pending=null;sum+=evalBoard(t,pi,P);});
+    return spare.length?sum/spare.length:evalBoard(s,pi,P);
   }
   const t=structuredClone(s);apply(t,a);
   let v;
   if(t.phase==='play'&&t.pending&&t.pending.pi===pi&&depth>0){
-    v=-1e9;legalMoves(t).forEach(b=>{v=Math.max(v,simulate(t,b,pi,depth-1));});
-    if(v<-1e8)v=evalBoard(t,pi);
-  }else v=evalBoard(t,pi);
-  return v-0.05*(a.k==='play'?cardUtil(a.c):0);
+    v=-1e9;legalMoves(t).forEach(b=>{v=Math.max(v,simulate(t,b,pi,depth-1,P));});
+    if(v<-1e8)v=evalBoard(t,pi,P);
+  }else v=evalBoard(t,pi,P);
+  return v-P.util*(a.k==='play'?cardUtil(a.c):0);
 }
-function botChoose(s,pi,rng){
+function botChoose(s,pi,rng,P=BOT){
   const moves=legalMoves(s);if(!moves.length)return null;
   if(moves.length===1)return moves[0];
   const early=s.t<2*s.N,idn=s.ident[pi];
   let best=null,bv=-1e9;
   moves.forEach(a=>{
-    let v=simulate(s,a,pi,3);
-    if(a.k==='play'&&early&&col(a.c)===idn)v-=0.12; // all'inizio meglio non rivelare la propria identita'
-    v+=rng()*0.08;
+    let v=simulate(s,a,pi,3,P);
+    if(a.k==='play'&&early&&col(a.c)===idn)v-=P.reveal; // all'inizio meglio non rivelare la propria identita'
+    v+=rng()*P.noise;
     if(v>bv){bv=v;best=a;}
   });
   return best;

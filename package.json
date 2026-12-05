@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node test/engine.test.js",
-    "build": "node scripts/build-pages.js"
+    "build": "node scripts/build-pages.js",
+    "montecarlo": "node scripts/montecarlo.js"
   },
   "engines": {
     "node": ">=18"
