@@ -173,13 +173,13 @@ const EFF={
   premuroso:{n:'Premuroso',t:'Sposta un tuo carisma',g:'↗'},
   pezza:{n:'Metterci una pezza',t:'Riprendi un tuo carisma, poi gioca una carta',g:'↑'},
   re:{n:'Re della serata',t:'+1 a tutti i tuoi carisma giocati',g:'+1'},
-  centro:{n:"Al centro dell'attenzione",t:'Proteggi un tuo carisma fino a fine round',g:'!'},
-  leggi:{n:'Leggi la stanza',t:'Guarda la mano di un giocatore',g:'?'},
+  centro:{n:"Al centro dell'attenzione",t:'Proteggi un tuo carisma. Se vinci 2 figure, +1 punto',g:'!'},
+  leggi:{n:'Leggi la stanza',t:'Guarda la mano di un giocatore e scambia una carta',g:'?'},
   rubare:{n:'Rubare la scena',t:'Scambia un tuo carisma con uno altrui sulla stessa figura',g:'⇄'},
-  lontano:{n:'Lontano da tutti',t:'Gli altri non possono aggiungere carisma su una figura',g:'⊘'},
+  lontano:{n:'Lontano da tutti',t:'Gli altri non possono toccare una figura (dal 2° turno)',g:'⊘'},
   strada:{n:'Strada spianata',t:'1 punto se non prendi figure',g:'1pt'},
   sgambetto:{n:'Sgambetto',t:'Scarta un carisma da una figura',g:'↓'},
-  prepotente:{n:'Prepotente',t:'Gli altri carisma su una figura valgono 2',g:'=2'},
+  prepotente:{n:'Prepotente',t:'Gli altri carisma su una figura valgono 1',g:'=1'},
   confondi:{n:'Confondi le acque',t:'Sostituisci una figura con una non in gioco',g:'↔'},
   imitazione:{n:'Battuta riciclata',t:'Copia un effetto dagli scarti altrui',g:'⇆'}
 };
@@ -188,7 +188,7 @@ const SCORE={
   n:{r:2,g:2,b:2,n:-1}, x:{r:1,g:1,b:1,n:0}
 };
 /* costanti di regola e stile dei bot: modificabili dalle simulazioni (scripts/montecarlo.js), mai dal gioco */
-const RULES={re:1,strada:1};
+const RULES={re:1,strada:1,centro:1};
 const BOT={opp:0.55,T:3.2,Tlock:1.6,reveal:0.12,util:0.05,noise:0.08};
 const col=id=>id[0], isCar=id=>/[1-5]$/.test(id), val=id=>isCar(id)?+id.slice(1):0, eff=id=>isCar(id)?'':id.slice(1), figCol=f=>f[1];
 const cardName=id=>isCar(id)?CAR[col(id)][val(id)-1]:EFF[eff(id)].n;
@@ -212,7 +212,7 @@ function startRound(s,r){
   s.hands=Array.from({length:N},()=>[]);
   s.step=0;s.picks={};s.phase='draft';
   s.offers=s.figs.map(()=>[]);s.area=Array.from({length:N},()=>[]);
-  s.lock={};s.strada=Array(N).fill(false);s.prep={};
+  s.lock={};s.strada=Array(N).fill(false);s.cbonus=Array(N).fill(false);s.prep={};
   s.t=0;s.pending=null;s.ident=null;s.result=null;s.events=[];
 }
 const packIdx=(s,pi)=>((pi-s.step)%s.N+s.N)%s.N;
@@ -243,20 +243,24 @@ function findBid(s,c){
   for(let fi=0;fi<s.offers.length;fi++){const i=s.offers[fi].findIndex(b=>b.c===c);if(i>=0)return{fi,i,b:s.offers[fi][i]};}
   return null;
 }
-/* valore di un carisma su una figura: con Prepotente i carisma degli altri valgono 2, poi segnalino e bonus */
-const bidVal=(s,fi,b)=>(s.prep[fi]&&s.prep[fi].by!==b.o?2:val(b.c))*b.m+b.bon;
+/* valore di un carisma su una figura: con Prepotente i carisma degli altri valgono 1, poi segnalino e bonus */
+const bidVal=(s,fi,b)=>(s.prep[fi]&&s.prep[fi].by!==b.o?1:val(b.c))*b.m+b.bon;
 /* Battuta riciclata copia solo effetti, mai Ritorno di fiamma ne' un'altra Battuta riciclata */
 const copiable=c=>!isCar(c)&&eff(c)!=='ritorno'&&eff(c)!=='imitazione';
 const okFi=(s,fi)=>Number.isInteger(fi)&&fi>=0&&fi<s.N;
 /* su una figura bloccata da "Lontano da tutti" solo chi l'ha bloccata puo' aggiungere carisma */
-const canAdd=(s,pi,fi)=>okFi(s,fi)&&!(s.lock[fi]&&s.lock[fi].by!==pi);
-const hasOpp=(s,pi,fi)=>s.offers[fi].some(x=>x.o!==pi&&!x.prot);
+/* una figura bloccata da "Lontano da tutti": solo chi l'ha bloccata puo' interagire (aggiungere, spostare, scartare, scegliere) */
+const touch=(s,pi,fi)=>!(s.lock[fi]&&s.lock[fi].by!==pi);
+const canAdd=(s,pi,fi)=>okFi(s,fi)&&touch(s,pi,fi);
+/* Lontano da tutti si gioca solo dal proprio secondo turno */
+const earlyTurn=s=>Math.floor(s.t/s.N)<1;
+const hasOpp=(s,pi,fi)=>touch(s,pi,fi)&&s.offers[fi].some(x=>x.o!==pi&&!x.prot);
 const pairExists=(s,pi)=>s.offers.some((o,fi)=>o.some(b=>b.o===pi&&!b.prot)&&hasOpp(s,pi,fi));
 const canMove=(s,pi,x)=>s.offers.some((_,f)=>f!==x.fi&&canAdd(s,pi,f));
 const allBids=s=>s.offers.flatMap((o,fi)=>o.map(b=>({fi,b})));
 function settle(s){s.t++;if(s.t>=5*s.N)finalize(s);}
 function startEffect(s,pi,c){
-  const k=eff(c),all=allBids(s),mine=all.filter(x=>x.b.o===pi),free=mine.filter(x=>!x.b.prot);
+  const k=eff(c),all=allBids(s).filter(x=>touch(s,pi,x.fi)),mine=all.filter(x=>x.b.o===pi),free=mine.filter(x=>!x.b.prot);
   let t=null;
   switch(k){
     case 'spinta':if(all.some(x=>x.b.o!==pi&&!x.b.prot&&canMove(s,pi,x)))t='move';break;
@@ -266,15 +270,15 @@ function startEffect(s,pi,c){
     case 'rubare':if(pairExists(s,pi))t='rubare';break;
     case 'ritorno':if(s.area[pi].some(x=>eff(x)!=='ritorno'))t='ritorno';break;
     case 'pezza':if(free.length)t='pezza1';break;
-    case 'centro':if(free.length)t='centro';break;
+    case 'centro':s.cbonus[pi]=true;ev(s,{e:'centrob',pi});if(free.length)t='centro';else return;break;
     case 'leggi':t='leggi';break;
-    case 'lontano':if(Object.keys(s.lock).length<s.N-1)t='lontano';break;
+    case 'lontano':if(!earlyTurn(s)&&Object.keys(s.lock).length<s.N-1)t='lontano';break;
     case 'sgambetto':if(all.some(x=>!x.b.prot))t='sgambetto';break;
-    case 'confondi':t='confondi';break;
+    case 'confondi':if(s.figs.some((_,fi)=>touch(s,pi,fi)))t='confondi';break;
     case 'imitazione':if(s.area.some((a,o)=>o!==pi&&a.some(copiable)))t='imit';break;
     case 're':mine.forEach(x=>{x.b.bon+=RULES.re;});ev(s,{e:'re',pi});return;
     case 'strada':s.strada[pi]=true;ev(s,{e:'strada',pi});return;
-    case 'prepotente':if(Object.keys(s.prep).length<s.N)t='prepotente';break;
+    case 'prepotente':if(s.figs.some((_,fi)=>!s.prep[fi]&&touch(s,pi,fi)))t='prepotente';break;
   }
   if(t)s.pending={type:t,pi,own:k==='premuroso',pick:null,fi:-1,opp:[]};
   else ev(s,{e:'noeff',pi,c});
@@ -283,6 +287,7 @@ function doPlay(s,pi,a){
   const c=a.c,hand=s.hands[pi],i=hand.indexOf(c);
   if(i<0)return;
   if(isCar(c)&&!canAdd(s,pi,a.fi))return;
+  if(!isCar(c)&&eff(c)==='lontano'&&earlyTurn(s))return;
   hand.splice(i,1);s.pending=null;
   if(isCar(c)){s.offers[a.fi].push(newBid(c,pi));ev(s,{e:'car',pi,c,fi:a.fi});settle(s);return;}
   s.area[pi].push(c);ev(s,{e:'eff',pi,c});
@@ -291,6 +296,7 @@ function doPlay(s,pi,a){
 }
 function doTarget(s,pi,p,a){
   const loc=a.c?findBid(s,a.c):null;
+  if(loc&&!touch(s,pi,loc.fi))return;
   const fin=()=>{s.pending=null;settle(s);};
   switch(p.type){
     case 'move':
@@ -304,7 +310,7 @@ function doTarget(s,pi,p,a){
     case 'brucia':{
       /* un tuo carisma su qualsiasi figura, poi fino a 2 carisma di altri giocatori (anche dello stesso giocatore, mai la stessa carta) */
       if(!loc||loc.b.prot)return;
-      const others=(opp)=>allBids(s).some(x=>x.b.o!==pi&&!x.b.prot&&!opp.includes(x.b.c));
+      const others=(opp)=>allBids(s).some(x=>x.b.o!==pi&&!x.b.prot&&!opp.includes(x.b.c)&&touch(s,pi,x.fi));
       let opp=p.opp||[];
       if(!p.pick){if(loc.b.o!==pi)return;s.pending={...p,pick:a.c,opp:[]};if(others([]))return;opp=[];}
       else{
@@ -350,16 +356,26 @@ function doTarget(s,pi,p,a){
       loc.b.prot=true;ev(s,{e:'centro',pi,c:a.c});fin();return;
     case 'leggi':
       if(!Number.isInteger(a.pl)||a.pl<0||a.pl>=s.N||a.pl===pi)return;
-      ev(s,{e:'leggi',pi,o:a.pl});fin();return;
+      ev(s,{e:'leggi',pi,o:a.pl});
+      if(s.hands[pi].length&&s.hands[a.pl].length){s.pending={type:'leggi2',pi,o:a.pl,pick:null,fi:-1,opp:[]};return;}
+      fin();return;
+    case 'leggi2':{
+      /* dopo aver visto la mano: una tua carta contro una sua, a scelta tua */
+      const h=s.hands[pi],ho=s.hands[p.o];
+      if(!p.pick){if(!h.includes(a.c))return;s.pending={...p,pick:a.c};return;}
+      if(!ho.includes(a.c))return;
+      const hi=h.indexOf(p.pick),oi=ho.indexOf(a.c);
+      h[hi]=a.c;ho[oi]=p.pick;
+      ev(s,{e:'scambio',pi,o:p.o});fin();return;}
     case 'lontano':
-      if(!okFi(s,a.fi)||s.lock[a.fi])return;
+      if(!okFi(s,a.fi)||s.lock[a.fi]||Object.keys(s.lock).length>=s.N-1)return;
       s.lock[a.fi]={by:pi};ev(s,{e:'lontano',pi,fi:a.fi});fin();return;
     case 'sgambetto':
       if(!loc||loc.b.prot)return;
       s.offers[loc.fi].splice(loc.i,1);s.area[loc.b.o].push(a.c);
       ev(s,{e:'sgambetto',pi,c:a.c,o:loc.b.o});fin();return;
     case 'confondi':{
-      if(!okFi(s,a.fi))return;
+      if(!okFi(s,a.fi)||!touch(s,pi,a.fi))return;
       const spare=FIGS.filter(f=>!s.figs.includes(f));if(!spare.length)return;
       const rng=mulberry32(hashStr(s.seed+':conf:'+s.r+':'+s.t));
       const nf=spare[Math.floor(rng()*spare.length)],old=s.figs[a.fi];
@@ -372,7 +388,7 @@ function doTarget(s,pi,p,a){
       if(!s.pending)settle(s);
       return;}
     case 'prepotente':
-      if(!okFi(s,a.fi)||s.prep[a.fi])return;
+      if(!okFi(s,a.fi)||s.prep[a.fi]||!touch(s,pi,a.fi))return;
       s.prep[a.fi]={by:pi};ev(s,{e:'prepotente',pi,fi:a.fi});fin();return;
   }
 }
@@ -398,8 +414,11 @@ function finalize(s){
   /* Strada spianata: 1 punto a chi l'ha giocata e non ha preso nessuna figura */
   const strada=s.strada.map((on,i)=>on&&wonNow[i]===0);
   strada.forEach((on,i)=>{if(on)gain[i]+=RULES.strada;});
+  /* Al centro dell'attenzione: +1 punto a chi l'ha giocata e ha vinto almeno 2 figure */
+  const cb=s.cbonus.map((on,i)=>on&&wonNow[i]>=2);
+  cb.forEach((on,i)=>{if(on)gain[i]+=RULES.centro;});
   gain.forEach((g,i)=>{s.scores[i]+=g;});
-  s.result={res,gain,strada,ident:s.ident.slice(),r:s.r};
+  s.result={res,gain,strada,cb,ident:s.ident.slice(),r:s.r};
   s.history.push(s.result);
   s.phase=s.r===s.R-1?'end':'summary';
 }
@@ -421,10 +440,10 @@ function replay(meta,entries){
    hanno mostrato. Le mosse passano dallo stesso apply() dei giocatori umani. */
 function legalMoves(s){
   const p=s.pending,pi=p?p.pi:actor(s),hand=s.hands[pi],opts=[];
-  const bids=allBids(s).map(x=>({c:x.b.c,fi:x.fi,o:x.b.o,b:x.b}));
+  const bids=allBids(s).filter(x=>touch(s,pi,x.fi)).map(x=>({c:x.b.c,fi:x.fi,o:x.b.o,b:x.b}));
   const t=x=>opts.push({k:'t',pi,...x});
   if(!p||p.type==='pezza2'){
-    hand.forEach(c=>{if(isCar(c)){for(let fi=0;fi<s.N;fi++)if(canAdd(s,pi,fi))opts.push({k:'play',pi,c,fi});}else opts.push({k:'play',pi,c});});
+    hand.forEach(c=>{if(isCar(c)){for(let fi=0;fi<s.N;fi++)if(canAdd(s,pi,fi))opts.push({k:'play',pi,c,fi});}else if(!(eff(c)==='lontano'&&earlyTurn(s)))opts.push({k:'play',pi,c});});
     return opts;
   }
   switch(p.type){
@@ -445,11 +464,12 @@ function legalMoves(s){
       break;
     case 'pezza1':case 'centro':bids.filter(x=>x.o===pi&&!x.b.prot).forEach(x=>t({c:x.c}));break;
     case 'leggi':for(let o=0;o<s.N;o++)if(o!==pi)t({pl:o});break;
-    case 'lontano':for(let fi=0;fi<s.N;fi++)if(!s.lock[fi])t({fi});break;
+    case 'leggi2':if(!p.pick)hand.forEach(c=>t({c}));else s.hands[p.o].forEach(c=>t({c}));break;
+    case 'lontano':if(Object.keys(s.lock).length<s.N-1)for(let fi=0;fi<s.N;fi++)if(!s.lock[fi])t({fi});break;
     case 'sgambetto':bids.filter(x=>!x.b.prot).forEach(x=>t({c:x.c}));break;
-    case 'confondi':for(let fi=0;fi<s.N;fi++)t({fi});break;
+    case 'confondi':for(let fi=0;fi<s.N;fi++)if(touch(s,pi,fi))t({fi});break;
     case 'imit':s.area.forEach((ar,o)=>{if(o!==pi)ar.filter(copiable).forEach(c=>t({c}));});break;
-    case 'prepotente':for(let fi=0;fi<s.N;fi++)if(!s.prep[fi])t({fi});break;
+    case 'prepotente':for(let fi=0;fi<s.N;fi++)if(!s.prep[fi]&&touch(s,pi,fi))t({fi});break;
   }
   return opts;
 }
@@ -466,19 +486,20 @@ function payGuess(s,j,fcol){
    La probabilita' di prendere una figura cresce con il vantaggio di carisma (softmax con "nessuno" a 0). */
 function evalBoard(s,me,P=BOT){
   const N=s.N,mine=s.ident[me];
-  let eMe=0,eOpp=0,p0=1,prot=0;
+  let eMe=0,eOpp=0,p0=1,prot=0;const pms=[];
   s.figs.forEach((f,fi)=>{
     const fc=figCol(f),tot=Array(N).fill(0),cnt=Array(N).fill(0);
     s.offers[fi].forEach(b=>{tot[b.o]+=bidVal(s,fi,b);cnt[b.o]++;if(b.o===me&&b.prot&&SCORE[mine][fc]>0)prot++;});
     const T=s.lock[fi]?P.Tlock:P.T;
     const ex=tot.map(v=>Math.exp(v/T)),Z=1+ex.reduce((a,b)=>a+b,0);
     const pm=ex[me]/Z;
-    eMe+=pm*SCORE[mine][fc];
+    eMe+=pm*SCORE[mine][fc];pms.push(pm);
     for(let j=0;j<N;j++)if(j!==me)eOpp+=ex[j]/Z*payGuess(s,j,fc)/(N-1);
     p0*=1-pm;
   });
   let v=eMe-P.opp*eOpp+0.15*prot;
   if(s.strada[me])v+=RULES.strada*p0;
+  if(s.cbonus[me]){let p1=0;pms.forEach((pm,i)=>{let q=pm;pms.forEach((o,j)=>{if(j!==i)q*=1-o;});p1+=q;});v+=RULES.centro*Math.max(0,1-p0-p1);}
   return v;
 }
 const cardUtil=c=>isCar(c)?0.5+0.5*val(c):2.2;
@@ -501,6 +522,11 @@ function botChoose(s,pi,rng,P=BOT){
   const moves=legalMoves(s);if(!moves.length)return null;
   if(moves.length===1)return moves[0];
   const early=s.t<2*s.N,idn=s.ident[pi];
+  if(s.pending&&s.pending.type==='leggi2'){ // dopo aver visto la mano: do la carta che mi serve meno, prendo la migliore
+    const give=!s.pending.pick;let best=null,bv=give?1e9:-1e9;
+    moves.forEach(a=>{const u=cardUtil(a.c)+(col(a.c)===idn?0.6:0)+rng()*P.noise;if(give?u<bv:u>bv){bv=u;best=a;}});
+    return best;
+  }
   let best=null,bv=-1e9;
   moves.forEach(a=>{
     let v=simulate(s,a,pi,3,P);
@@ -578,13 +604,13 @@ const EFFL={
   premuroso:"Sposta un tuo carisma su un'altra figura.",
   pezza:'Riprendi in mano un tuo carisma, poi gioca una carta. Il turno è quello di questa carta: giochi una carta in più degli altri.',
   re:'Dai +1 a tutti i tuoi carisma giocati.',
-  centro:'Proteggi un tuo carisma: non può essere scartato o spostato fino a fine round. Una copia alla volta.',
-  leggi:'Guardi la mano di un giocatore a tua scelta. Solo tu la vedi.',
+  centro:'Proteggi un tuo carisma, se ne hai uno: non può essere scartato o spostato fino a fine round. Una copia alla volta. In più, se a fine round hai vinto almeno 2 figure, fai 1 punto bonus (anche se non avevi carisma da proteggere).',
+  leggi:'Guardi la mano di un giocatore a tua scelta. Solo tu la vedi. Poi scambi una carta della tua mano con una carta della sua, scelta da te. Se uno dei due non ha carte, guardi e basta.',
   rubare:'Scambi un tuo carisma giocato con un carisma altrui sulla stessa figura.',
-  lontano:"Scegli una figura. Fino a fine round gli altri giocatori non possono aggiungere carisma su quella figura, ma possono spostarne uno via da lì. Non si può bloccare l'ultima figura libera.",
+  lontano:"Scegli una figura. Fino a fine round gli altri giocatori non possono interagire con quella figura: non possono aggiungere, spostare, scartare o scambiare i carisma che ci sono, né scegliere la figura con un effetto. Non si può bloccare l'ultima figura libera. Si può giocare solo dal tuo secondo turno in poi.",
   strada:'Se a fine round non hai preso nessuna figura, fai 1 punto.',
   sgambetto:'Scarta una carta carisma da una figura, di qualsiasi giocatore, anche tua.',
-  prepotente:'Scegli una figura. Fino a fine round tutti i carisma degli altri giocatori su quella figura valgono 2, qualunque sia il loro numero; segnalini e bonus si applicano comunque. I tuoi carisma valgono come sempre. Una figura può avere un solo Prepotente.',
+  prepotente:'Scegli una figura. Fino a fine round tutti i carisma degli altri giocatori su quella figura valgono 1, qualunque sia il loro numero; segnalini e bonus si applicano comunque. I tuoi carisma valgono come sempre. Una figura può avere un solo Prepotente.',
   confondi:'Sostituisci una figura con una delle figure non in gioco. I carisma restano nello slot.',
   imitazione:'Giochi questa carta come copia di un effetto negli scarti di un altro giocatore, scelto da te: l\'effetto si risolve subito. Non puoi copiare Ritorno di fiamma né un\'altra Battuta riciclata. Se gli altri non hanno effetti negli scarti, non fa nulla.'
 };
@@ -1007,6 +1033,7 @@ function figuresHTML(s,me){
   const p=s.pending,sel=ui.sel,mine=!!p&&p.pi===me&&!ui.busy;
   const bidOk=(b,fi)=>{
     if(!mine)return false;
+    if(!touch(s,me,fi))return false;
     switch(p.type){
       case 'move':return !b.prot&&(p.own?b.o===me:b.o!==me);
       case 'brace':return b.m===1;
@@ -1028,8 +1055,8 @@ function figuresHTML(s,me){
       return canAdd(s,me,fi);
     }
     if(mine&&p.type==='lontano')return !s.lock[fi];
-    if(mine&&p.type==='prepotente')return !s.prep[fi];
-    if(mine&&p.type==='confondi')return true;
+    if(mine&&p.type==='prepotente')return !s.prep[fi]&&touch(s,me,fi);
+    if(mine&&p.type==='confondi')return touch(s,me,fi);
     return false;
   };
   return `<section class="felt" aria-label="Figure al centro"><div class="figs">${s.figs.map((f,fi)=>{
@@ -1039,7 +1066,7 @@ function figuresHTML(s,me){
     const top=list.length&&(list.length===1||tot[list[0]]>tot[list[1]])?list[0]:-1;
     const bids=s.offers[fi].map(b=>{const ok=bidOk(b,fi);return `<div class="bid">${cardHTML(b.c,{mult:b.m,bon:b.bon,prot:b.prot,can:ok,act:ok?'bid':'',sel:sel&&sel.kind==='bid'&&sel.c===b.c})}<span>${esc(nameOf(s,b.o).split(' ')[0])}</span></div>`;}).join('');
     const prep=s.prep[fi]?`<div class="lockedby">Prepotente di ${esc(nameOf(s,s.prep[fi].by).split(' ')[0])}: gli altri carisma qui valgono 2</div>`:'';
-    const lock=s.lock[fi]?`<div class="lockedby">Bloccata da ${esc(nameOf(s,s.lock[fi].by).split(' ')[0])}: solo lui può aggiungere carisma</div>`:'';
+    const lock=s.lock[fi]?`<div class="lockedby">Bloccata da ${esc(nameOf(s,s.lock[fi].by).split(' ')[0])}: gli altri non possono interagire con questa figura</div>`:'';
     const inner=`${figCardHTML(k,fi)}
       <div class="bids">${bids}</div>
       <div class="tot">${list.length?list.map(i=>i===top?`<b>${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}</b>`:`${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}`).join(' · '):'nessuna offerta'}</div>${lock}${prep}`;
@@ -1065,7 +1092,9 @@ function eventText(s,e){
     case 'pezza':return `${N(e.pi)} riprende ${cname(e.c)} in mano e gioca ancora`;
     case 'centro':return `${N(e.pi)} protegge ${cname(e.c)} fino a fine round`;
     case 'leggi':return `${N(e.pi)} guarda la mano di ${N(e.o)}`;
-    case 'lontano':return `${N(e.pi)} blocca ${figLabel(e.fi)}: gli altri non possono aggiungere carisma`;
+    case 'lontano':return `${N(e.pi)} blocca ${figLabel(e.fi)}: gli altri non possono interagire con quella figura`;
+    case 'centrob':return `${N(e.pi)} è al centro dell'attenzione: se vince 2 figure, +1 punto`;
+    case 'scambio':return `${N(e.pi)} scambia una carta con ${N(e.o)}`;
     case 'sgambetto':return `${N(e.pi)} scarta ${cname(e.c)} di ${N(e.o)}`;
     case 'confondi':return `${N(e.pi)} sostituisce ${figLabel(e.fi)} (${FU[figCol(e.from)].name}) con una figura ${FU[figCol(e.to)].name}`;
     case 'copia':return `${N(e.pi)} copia ${cname(e.c)} dagli scarti di ${N(e.o)}`;
@@ -1095,7 +1124,8 @@ function promptFor(s,me){
     case 'centro':return{t:'Scegli il carisma da proteggere',s:'Tocca uno dei tuoi carisma: non potrà essere scartato né spostato fino a fine round.',mine:true};
     case 'leggi':return{t:'Scegli di chi guardare la mano',s:'Tocca un giocatore.',mine:true};
     case 'prepotente':return{t:'Scegli la figura su cui fare il prepotente',s:'Gli altri carisma su quella figura varranno 2.',mine:true};
-    case 'lontano':return{t:'Scegli la figura da bloccare',s:'Gli altri non potranno aggiungere carisma, solo spostarne.',mine:true};
+    case 'lontano':return{t:'Scegli la figura da bloccare',s:'Gli altri non potranno più interagire con quella figura.',mine:true};
+    case 'leggi2':return !p.pick?{t:'Scegli una tua carta da dare',s:'Hai visto la mano di '+nameOf(s,p.o).replace(' (tu)','')+': ora scambiate una carta.',mine:true}:{t:'Scegli la sua carta da prendere',s:'Tocca una carta della mano di '+nameOf(s,p.o).replace(' (tu)','')+'.',mine:true};
     case 'sgambetto':return{t:'Scegli un carisma da scartare',s:'Tocca un carisma sulle figure (anche tuo).',mine:true};
     case 'confondi':return{t:'Scegli la figura da sostituire',s:'Sarà sostituita da una figura non in gioco.',mine:true};
     case 'imit':return{t:'Scegli l\'effetto da copiare',s:'Tocca un effetto negli scarti di un altro giocatore (non Ritorno di fiamma né Battuta riciclata).',mine:true};
@@ -1121,9 +1151,11 @@ function playersHTML(s,me){
 }
 function handHTML(s,me){
   if(me<0)return '';
-  const p=s.pending,can=!ui.busy&&s.phase==='play'&&(p?(p.pi===me&&p.type==='pezza2'):actor(s)===me);
+  const p=s.pending,can=!ui.busy&&s.phase==='play'&&(p?(p.pi===me&&(p.type==='pezza2'||(p.type==='leggi2'&&!p.pick))):actor(s)===me);
+  const late=c=>!p&&!isCar(c)&&eff(c)==='lontano'&&earlyTurn(s);
+  const note=can&&s.hands[me].some(late)?'<p class="muted" style="margin-top:8px">Lontano da tutti si può giocare solo dal secondo turno.</p>':'';
   return `<section class="panel"><h3>La tua mano</h3><div class="hand full">${
-    s.hands[me].length?s.hands[me].map(c=>cardHTML(c,{full:true,can,act:can?'hand':'',sel:ui.sel&&ui.sel.kind==='hand'&&ui.sel.c===c})).join(''):'<span class="muted">Nessuna carta in mano.</span>'}</div></section>`;
+    s.hands[me].length?s.hands[me].map(c=>{const ok=can&&!late(c);return cardHTML(c,{full:true,can:ok,act:ok?'hand':'',sel:ui.sel&&ui.sel.kind==='hand'&&ui.sel.c===c});}).join(''):'<span class="muted">Nessuna carta in mano.</span>'}</div>${note}</section>`;
 }
 function draftHTML(s,me){
   const N=s.N;
@@ -1146,7 +1178,7 @@ function resultHTML(s,me){
     return `<tr><td class="f-${k}" style="color:var(--t);font-weight:600"><span class="dot" style="margin:0">${flame(k)}</span> ${FU[k].name}<br><span class="tag">${figLabel(fi)}</span></td><td>${tots}</td><td>${w}</td></tr>`;}).join('');
   return `<section class="panel"><h2>Risultato del round ${r.r+1}</h2>
    <div class="tw"><table><tr><th>Figura</th><th>Carisma</th><th>Presa da</th></tr>${rows}</table></div>
-   <div class="row">${s.order.map((id,pi)=>`<span class="ident">${esc(nameOf(s,pi))}: ${identChip(r.ident[pi])} · <b>${r.gain[pi]>0?'+':''}${r.gain[pi]}</b>${r.strada&&r.strada[pi]?' (di cui 1 da Strada spianata)':''}</span>`).join('')}</div>
+   <div class="row">${s.order.map((id,pi)=>`<span class="ident">${esc(nameOf(s,pi))}: ${identChip(r.ident[pi])} · <b>${r.gain[pi]>0?'+':''}${r.gain[pi]}</b>${r.strada&&r.strada[pi]?' (di cui 1 da Strada spianata)':''}${r.cb&&r.cb[pi]?' (di cui 1 da Al centro dell\'attenzione)':''}</span>`).join('')}</div>
    ${last?'':`<div class="row"><button class="btn" data-act="next"${me<0||ui.busy?' disabled':''}>Round successivo</button></div>`}</section>`;
 }
 function endHTML(s){
@@ -1168,7 +1200,8 @@ function gameView(){
   else if(s.phase==='play'){
     const pr=promptFor(s,me);
     h+=`<div class="banner" role="status"><div><b>${pr.t}</b><div class="muted">${pr.s}</div></div>${pr.cancel?'<button class="btn ghost" data-act="cancel">Annulla scelta</button>':''}</div>`;
-    if(ui.peek)h+=`<section class="panel"><h3>Hai guardato la mano di ${esc(nameOf(s,ui.peek.o).replace(' (tu)',''))}</h3><div class="hand">${ui.peek.cards.map(c=>cardHTML(c,{sm:true})).join('')}</div><div class="row"><button class="btn ghost" data-act="closepeek">Chiudi</button></div></section>`;
+    if(s.pending&&s.pending.type==='leggi2'&&s.pending.pi===me)h+=`<section class="panel"><h3>Mano di ${esc(nameOf(s,s.pending.o).replace(' (tu)',''))}</h3><div class="hand full">${s.hands[s.pending.o].map(c=>cardHTML(c,{full:true,can:!!s.pending.pick&&!ui.busy,act:s.pending.pick&&!ui.busy?'peekcard':''})).join('')}</div></section>`;
+    else if(ui.peek)h+=`<section class="panel"><h3>Hai guardato la mano di ${esc(nameOf(s,ui.peek.o).replace(' (tu)',''))}</h3><div class="hand">${ui.peek.cards.map(c=>cardHTML(c,{sm:true})).join('')}</div><div class="row"><button class="btn ghost" data-act="closepeek">Chiudi</button></div></section>`;
     h+=playersHTML(s,me)+side(handHTML(s,me));
     const evs=s.events.slice(-6).reverse();
     if(evs.length)h+=`<section class="panel"><h3>Cronaca</h3><div class="feed">${evs.map(e=>`<div>${esc(eventText(s,e))}</div>`).join('')}</div></section>`;
@@ -1210,6 +1243,7 @@ const A={
     const p=s.pending;
     if(p){
       if(p.pi!==me)return;
+      if(p.type==='leggi2'&&!p.pick){sendPlay({k:'t',pi:me,c:d.c});return;}
       if(p.type!=='pezza2')return;
     }else if(actor(s)!==me)return;
     if(isCar(d.c)){ui.sel=ui.sel&&ui.sel.c===d.c?null:{kind:'hand',c:d.c};render();}
@@ -1231,9 +1265,10 @@ const A={
   pl:d=>{
     const s=G.state,me=myIdx(),p=s&&s.pending;if(!p||p.pi!==me||p.type!=='leggi'||ui.busy)return;
     const o=+d.pl;if(!(o>=0&&o<s.N)||o===me)return;
-    ui.peek={o,cards:s.hands[o].slice()};
+    ui.peek=s.hands[me].length&&s.hands[o].length?null:{o,cards:s.hands[o].slice()};
     sendPlay({k:'t',pi:me,pl:o});
   },
+  peekcard:d=>{const s=G.state,me=myIdx(),p=s&&s.pending;if(!p||p.pi!==me||p.type!=='leggi2'||!p.pick||ui.busy)return;sendPlay({k:'t',pi:me,c:d.c});},
   closepeek:()=>{ui.peek=null;render();},
   closezoom:()=>{ui.zoom='';render();},
   fig:d=>{

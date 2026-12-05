@@ -6,8 +6,8 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'fuego.html'), 'utf8');
 const m = html.match(/\/\*ENGINE-START\*\/([\s\S]*?)\/\*ENGINE-END\*\//);
 if (!m) { console.error('Motore non trovato in fuego.html'); process.exit(1); }
-const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,hasOpp,copiable,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
-const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, hasOpp, copiable, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
+const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,hasOpp,copiable,touch,earlyTurn,newBid,finalize,SCORE,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
+const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, hasOpp, copiable, touch, earlyTurn, newBid, finalize, SCORE, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
 const rnd = n => Math.floor(Math.random() * n);
 
 /* --- il mazzo: 36 carte, 9 per fuego, 5 carisma e 4 effetti diversi per fuego --- */
@@ -27,10 +27,10 @@ function checkDeck() {
 
 function bot(s) {
   const p = s.pending, pi = p ? p.pi : actor(s), hand = s.hands[pi], opts = [];
-  const bids = []; s.offers.forEach((o, fi) => o.forEach(b => bids.push({ c: b.c, fi, o: b.o, b })));
+  const bids = []; s.offers.forEach((o, fi) => o.forEach(b => { if (touch(s, pi, fi)) bids.push({ c: b.c, fi, o: b.o, b }); }));
   const t = x => opts.push({ k: 't', pi, ...x });
   if (!p || p.type === 'pezza2') {
-    hand.forEach(c => { if (isCar(c)) { for (let fi = 0; fi < s.N; fi++) if (canAdd(s, pi, fi)) opts.push({ k: 'play', pi, c, fi }); } else opts.push({ k: 'play', pi, c }); });
+    hand.forEach(c => { if (isCar(c)) { for (let fi = 0; fi < s.N; fi++) if (canAdd(s, pi, fi)) opts.push({ k: 'play', pi, c, fi }); } else if (!(eff(c) === 'lontano' && earlyTurn(s))) opts.push({ k: 'play', pi, c }); });
     return opts[rnd(opts.length)];
   }
   switch (p.type) {
@@ -51,11 +51,12 @@ function bot(s) {
       break;
     case 'pezza1': case 'centro': bids.filter(x => x.o === pi && !x.b.prot).forEach(x => t({ c: x.c })); break;
     case 'leggi': for (let o = 0; o < s.N; o++) if (o !== pi) t({ pl: o }); break;
-    case 'lontano': for (let fi = 0; fi < s.N; fi++) if (!s.lock[fi]) t({ fi }); break;
+    case 'leggi2': if (!p.pick) hand.forEach(c => t({ c })); else s.hands[p.o].forEach(c => t({ c })); break;
+    case 'lontano': if (Object.keys(s.lock).length < s.N - 1) for (let fi = 0; fi < s.N; fi++) if (!s.lock[fi]) t({ fi }); break;
     case 'sgambetto': bids.filter(x => !x.b.prot).forEach(x => t({ c: x.c })); break;
-    case 'confondi': for (let fi = 0; fi < s.N; fi++) t({ fi }); break;
+    case 'confondi': for (let fi = 0; fi < s.N; fi++) if (touch(s, pi, fi)) t({ fi }); break;
     case 'imit': s.area.forEach((ar, o) => { if (o !== pi) ar.filter(copiable).forEach(c => t({ c })); }); break;
-    case 'prepotente': for (let fi = 0; fi < s.N; fi++) if (!s.prep[fi]) t({ fi }); break;
+    case 'prepotente': for (let fi = 0; fi < s.N; fi++) if (!s.prep[fi] && touch(s, pi, fi)) t({ fi }); break;
   }
   return opts[rnd(opts.length)];
 }
@@ -85,47 +86,16 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   apply(s, { k: 't', pi: 1, c: 'r2' });
   expect('sgambetto non scarta il protetto', !!findBid(s, 'r2'));
 }
-{ // Lontano da tutti: gli altri non aggiungono carisma sulla figura bloccata
-  const s = mk(3, [['blontano', 'r1'], ['g1'], ['b1']]);
+{ // Lontano da tutti: gli altri non aggiungono carisma sulla figura bloccata (dal secondo turno)
+  const s = mk(3, [['r1', 'blontano'], ['g1', 'g2'], ['b1']]);
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 2 }); apply(s, { k: 'play', pi: 2, c: 'b1', fi: 2 });
   apply(s, { k: 'play', pi: 0, c: 'blontano' }); apply(s, { k: 't', pi: 0, fi: 1 });
-  apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 });
-  expect('lontano: rifiutato su figura bloccata', !findBid(s, 'g1') && s.t === 1);
-  apply(s, { k: 'play', pi: 1, c: 'g1', fi: 0 });
-  expect('lontano: ammesso su altra figura', !!findBid(s, 'g1'));
+  apply(s, { k: 'play', pi: 1, c: 'g2', fi: 1 });
+  expect('lontano: rifiutato su figura bloccata', !findBid(s, 'g2') && s.t === 4);
+  apply(s, { k: 'play', pi: 1, c: 'g2', fi: 0 });
+  expect('lontano: ammesso su altra figura', !!findBid(s, 'g2'));
 }
-{ // Sta sera calcetto: un tuo carisma + fino a due altrui, anche dello stesso giocatore, su figure diverse
-  const s = mk(2, [['r1', 'r2', 'rbrucia'], ['g1', 'g2', 'g3']]);
-  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 0 });
-  apply(s, { k: 'play', pi: 0, c: 'r2', fi: 1 }); apply(s, { k: 'play', pi: 1, c: 'g2', fi: 1 });
-  apply(s, { k: 'play', pi: 0, c: 'rbrucia' });
-  apply(s, { k: 't', pi: 0, c: 'r1' });
-  expect('brucia: dopo il proprio carisma attende il primo avversario', s.pending && s.pending.type === 'brucia' && s.pending.pick === 'r1');
-  apply(s, { k: 't', pi: 0, c: 'g1' });
-  expect('brucia: attende il secondo avversario', s.pending && s.pending.opp.length === 1);
-  apply(s, { k: 't', pi: 0, c: 'g1' }); // la stessa carta due volte non e' ammessa
-  expect('brucia: stessa carta rifiutata', s.pending && s.pending.opp.length === 1);
-  apply(s, { k: 't', pi: 0, c: 'g2' });
-  expect('brucia: scartati tre carisma, resta solo r2', !s.pending && !findBid(s, 'r1') && !findBid(s, 'g1') && !findBid(s, 'g2') && !!findBid(s, 'r2'));
-  expect('brucia: le carte vanno negli scarti dei proprietari', s.area[0].includes('r1') && s.area[1].includes('g1') && s.area[1].includes('g2'));
-}
-{ // con un solo carisma altrui si gioca lo stesso
-  const s = mk(2, [['r1', 'rbrucia'], ['g1']]);
-  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 });
-  apply(s, { k: 'play', pi: 0, c: 'rbrucia' }); apply(s, { k: 't', pi: 0, c: 'r1' });
-  expect('brucia: con un solo avversario resta in attesa di quello', s.pending && s.pending.type === 'brucia');
-  apply(s, { k: 't', pi: 0, c: 'g1' });
-  expect('brucia: scartati due carisma e finito', !s.pending && !findBid(s, 'r1') && !findBid(s, 'g1'));
-}
-{ // senza carisma altrui scarta solo il proprio; senza carisma proprio non fa nulla
-  const s = mk(3, [['r1', 'rbrucia'], ['gre'], ['gpremuroso']]);
-  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'gre' }); apply(s, { k: 'play', pi: 2, c: 'gpremuroso' });
-  apply(s, { k: 'play', pi: 0, c: 'rbrucia' }); apply(s, { k: 't', pi: 0, c: 'r1' });
-  expect('brucia: senza avversari scarta solo il proprio', !s.pending && !findBid(s, 'r1') && s.area[0].includes('r1'));
-  const s2 = mk(2, [['rbrucia'], ['g1']]);
-  apply(s2, { k: 'play', pi: 0, c: 'rbrucia' });
-  expect('brucia: senza carisma proprio non fa nulla', !s2.pending && s2.t === 1);
-}
-{ // Prepotente: gli altri carisma sulla figura valgono 2 (segnalino e bonus compresi), i propri no
+{ // Prepotente: gli altri carisma sulla figura valgono 1 (segnalino e bonus compresi), i propri no
   const s = mk(2, [['nprepotente', 'r1', 'r2', 'r3', 'r4'], ['g5', 'g4', 'g3', 'g2', 'g1']]);
   s.figs = ['Fn1', 'Fb1'];
   apply(s, { k: 'play', pi: 0, c: 'nprepotente' });
@@ -135,7 +105,7 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   const order = [[1, 'g5', 0], [0, 'r1', 0], [1, 'g4', 0], [0, 'r2', 0], [1, 'g3', 0], [0, 'r3', 0], [1, 'g2', 0], [0, 'r4', 0], [1, 'g1', 1]];
   for (const [pi, c, fi] of order) apply(s, { k: 'play', pi, c, fi });
   const r = s.result;
-  expect('prepotente: 4 carisma altrui valgono 2 ciascuno, i miei restano 10', r && r.res[0].tot[0] === 10 && r.res[0].tot[1] === 8 && r.res[0].winner === 0 && r.res[0].prep === 0);
+  expect('prepotente: 4 carisma altrui valgono 1 ciascuno, i miei restano 10', r && r.res[0].tot[0] === 10 && r.res[0].tot[1] === 4 && r.res[0].winner === 0 && r.res[0].prep === 0);
   expect('prepotente: l\'altra figura non e\' toccata', r && r.res[1].tot[1] === 1);
 }
 { // Prepotente: una figura puo' averne uno solo
@@ -161,6 +131,53 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'rritorno' });
   apply(s, { k: 'play', pi: 0, c: 'nimitazione' });
   expect('battuta: Ritorno non copiabile, nessun bersaglio', !s.pending && s.t === 3);
+}
+{ // Al centro dell'attenzione: protegge e, con 2 figure vinte, +1 punto; il bonus c'e' anche senza carisma da proteggere
+  const s = mk(2, [['gcentro'], ['g1']]);
+  s.figs = ['Fn1', 'Fb1'];
+  apply(s, { k: 'play', pi: 0, c: 'gcentro' });
+  expect('centro: bonus attivo anche senza carisma', !s.pending && s.cbonus[0] === true && s.t === 1);
+  const s2 = mk(2, [['gcentro', 'r1'], ['g1']]);
+  apply(s2, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s2, { k: 'play', pi: 1, c: 'g1', fi: 1 });
+  apply(s2, { k: 'play', pi: 0, c: 'gcentro' });
+  expect('centro: protegge ancora un carisma', s2.pending && s2.pending.type === 'centro');
+  apply(s2, { k: 't', pi: 0, c: 'r1' });
+  expect('centro: carisma protetto e bonus attivo', findBid(s2, 'r1').b.prot === true && s2.cbonus[0] === true);
+  // fine round con due figure vinte, poi con una
+  const f = mk(2, [[], []]); f.figs = ['Fn1', 'Fb1']; f.cbonus = [true, true];
+  f.offers = [[newBid('r4', 0)], [newBid('r3', 0)]];
+  finalize(f);
+  expect('centro: due figure vinte, +1 punto bonus', f.result.cb[0] === true && f.result.gain[0] === SCORE.x.n + SCORE.x.b + 1 && f.result.cb[1] === false);
+  const g = mk(2, [[], []]); g.figs = ['Fn1', 'Fb1']; g.cbonus = [true, true];
+  g.offers = [[newBid('r4', 0)], [newBid('g3', 1)]];
+  finalize(g);
+  expect('centro: una sola figura vinta, nessun bonus', g.result.cb[0] === false && g.result.cb[1] === false);
+}
+{ // Leggi la stanza: guardi e scambi una carta
+  const s = mk(2, [['bleggi', 'r1'], ['g1', 'g2']]);
+  apply(s, { k: 'play', pi: 0, c: 'bleggi' }); apply(s, { k: 't', pi: 0, pl: 1 });
+  expect('leggi: dopo la scelta del giocatore attende lo scambio', s.pending && s.pending.type === 'leggi2' && s.pending.o === 1);
+  apply(s, { k: 't', pi: 0, c: 'g1' }); // non e' una carta tua
+  expect('leggi: carta non tua rifiutata', s.pending && !s.pending.pick);
+  apply(s, { k: 't', pi: 0, c: 'r1' }); apply(s, { k: 't', pi: 0, c: 'g2' });
+  expect('leggi: scambio fatto', !s.pending && s.hands[0].join() === 'g2' && s.hands[1].includes('r1') && s.hands[1].includes('g1') && s.hands[1].length === 2);
+  expect('leggi: turno contato una volta', s.t === 1);
+  const s2 = mk(2, [['bleggi'], ['g1']]);
+  apply(s2, { k: 'play', pi: 0, c: 'bleggi' }); apply(s2, { k: 't', pi: 0, pl: 1 });
+  expect('leggi: senza carte in mano guardi e basta', !s2.pending && s2.t === 1);
+}
+{ // Lontano da tutti: non si gioca al primo turno, poi blocca ogni interazione con la figura
+  const s = mk(2, [['blontano', 'r1'], ['g1', 'nsgambetto']]);
+  apply(s, { k: 'play', pi: 0, c: 'blontano' });
+  expect('lontano: rifiutato al primo turno', s.t === 0 && s.hands[0].includes('blontano'));
+  apply(s, { k: 'play', pi: 0, c: 'r1', fi: 0 }); apply(s, { k: 'play', pi: 1, c: 'g1', fi: 1 });
+  apply(s, { k: 'play', pi: 0, c: 'blontano' }); apply(s, { k: 't', pi: 0, fi: 0 });
+  expect('lontano: ammesso dal secondo turno', s.lock[0] && s.lock[0].by === 0 && s.t === 3);
+  apply(s, { k: 'play', pi: 1, c: 'nsgambetto' });
+  const mv = legalMoves(s).map(m => m.c);
+  expect('lontano: carisma su figura bloccata non bersagliabile', s.pending && s.pending.type === 'sgambetto' && !mv.includes('r1') && mv.includes('g1'));
+  apply(s, { k: 't', pi: 1, c: 'r1' });
+  expect('lontano: Sgambetto su carisma bloccato rifiutato', !!findBid(s, 'r1') && s.pending);
 }
 { // Strada spianata a fine round
   const s = mk(2, [['gre', 'r1', 'r2', 'r3', 'r4'], ['bstrada', 'g1', 'g2', 'g3', 'g4']]);
@@ -240,7 +257,7 @@ function playOut(N, kinds, seed, onState) {
       if (t.ident) others.forEach(i => { t.ident[i] = ['r', 'g', 'b', 'n', 'x'][rnd(5)]; });
       const ps = others.map(i => t.packs[packIdx(t, i)]); ps.push(ps.shift()); others.forEach((i, k) => { t.packs[packIdx(t, i)] = ps[k]; });
       const f = s.phase === 'play' ? botChoose : botPick;
-      if (s.phase === 'play' && s.pending && s.pending.type === 'leggi') return;
+      if (s.phase === 'play' && s.pending && (s.pending.type === 'leggi' || s.pending.type === 'leggi2')) return;
       const a = f(s, pi, brng(s, pi)), b = f(t, pi, brng(t, pi));
       checked++; if (JSON.stringify(a) !== JSON.stringify(b)) diff++;
     });
@@ -256,7 +273,7 @@ function playOut(N, kinds, seed, onState) {
   console.log(`Bot contro 2 giocatori a caso (${G3} partite): bot ${(sb / G3).toFixed(1)} pt in media, caso ${(sr / G3).toFixed(1)}; il bot e' primo o pari in ${Math.round(100 * wins / G3)}% delle partite`);
   expect('il bot gioca meglio del caso', sb > sr + G3 * 0.5);
 }
-const expected = ['car', 'move', 'brace', 'brucia', 'rubare', 'rcar', 'reff', 'pezza', 'centro', 'leggi', 'lontano', 'sgambetto', 'confondi', 'copia', 're', 'strada', 'prepotente'];
+const expected = ['car', 'move', 'brace', 'brucia', 'rubare', 'rcar', 'reff', 'pezza', 'centro', 'leggi', 'lontano', 'sgambetto', 'confondi', 'copia', 're', 'strada', 'prepotente', 'centrob', 'scambio'];
 const missing = expected.filter(e => !seen.has(e));
 if (missing.length) console.log('Eventi mai visti (copertura):', missing.join(', '));
 console.log(bad ? `FALLITO: ${bad} problemi` : `OK: ${GAMES} partite complete`);

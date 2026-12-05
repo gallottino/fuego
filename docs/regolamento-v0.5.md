@@ -126,18 +126,18 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 > Dai +1 a tutti i tuoi carisma giocati.
 
 **Al centro dell'attenzione**
-> Proteggi un tuo carisma: non può essere scartato o spostato fino a fine round. Una copia alla volta.
+> Proteggi un tuo carisma: non può essere scartato o spostato fino a fine round. Una copia alla volta. In più, se a fine round hai vinto almeno 2 figure, fai 1 punto bonus. Il bonus vale anche se non hai un carisma da proteggere.
 
 ### <svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu
 
 **Leggi la stanza**
-> Guardi la mano di un giocatore a tua scelta. Solo tu la vedi.
+> Guardi la mano di un giocatore a tua scelta. Solo tu la vedi. Poi scambi una carta della tua mano con una carta della sua, scelta da te. Se uno dei due non ha carte in mano, guardi e basta. Lo scambio non cambia il numero di carte in mano né il numero di turni.
 
 **Rubare la scena**
 > Scambi un tuo carisma giocato con un carisma altrui sulla stessa figura.
 
 **Lontano da tutti**
-> Scegli una figura. Fino a fine round gli altri giocatori non possono aggiungere carisma su quella figura, ma possono spostarne uno via da lì. Non si può spostare un carisma su una figura bloccata. Non si può bloccare l'ultima figura rimasta libera: in quel caso la carta non fa nulla.
+> Scegli una figura. Fino a fine round gli altri giocatori non possono interagire con quella figura: non possono aggiungere, spostare, scartare, scambiare o raddoppiare i carisma che ci sono, e non possono sceglierla con un effetto. Tu invece sì. Si può giocare solo dal tuo secondo turno in poi. Non si può bloccare l'ultima figura rimasta libera: in quel caso la carta non fa nulla.
 
 **Strada spianata**
 > Se a fine round non hai preso nessuna figura, fai 1 punto.
@@ -148,7 +148,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 > Scarta una carta carisma da una figura, di qualsiasi giocatore, anche tua.
 
 **Prepotente**
-> Scegli una figura. Fino a fine round tutti i carisma degli altri giocatori su quella figura valgono 2, qualunque sia il loro numero, anche quelli giocati dopo. Segnalini e bonus si applicano comunque (un carisma con segnalino x2 vale 4). I tuoi carisma valgono come sempre. Una figura può avere un solo Prepotente.
+> Scegli una figura. Fino a fine round tutti i carisma degli altri giocatori su quella figura valgono 1, qualunque sia il loro numero, anche quelli giocati dopo. Segnalini e bonus si applicano comunque (un carisma con segnalino x2 vale 2). I tuoi carisma valgono come sempre. Una figura può avere un solo Prepotente.
 
 **Confondi le acque**
 > Sostituisci una figura con una delle figure non in gioco. I carisma restano nello slot, ma si riferiscono alla nuova figura.
@@ -164,7 +164,7 @@ Ogni fuego ha 4 effetti propri. Gli effetti si risolvono uno alla volta, nell'or
 
 ## 9. Asta
 
-- Per ogni figura vince chi ha la somma di carisma più alta, bonus compresi (segnalini, +1 di Re della serata). Con Prepotente, i carisma degli altri su quella figura valgono 2.
+- Per ogni figura vince chi ha la somma di carisma più alta, bonus compresi (segnalini, +1 di Re della serata). Con Prepotente, i carisma degli altri su quella figura valgono 1.
 - In caso di pareggio, o se nessuno ha giocato su quella figura, nessuno la prende.
 
 ## 10. Punteggio {#punteggio .pagebreak}
@@ -179,7 +179,7 @@ A fine round contano le figure vinte. Ogni figura vale punti secondo la propria 
 | <svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero | 2 | 2 | 2 | -1 |
 | <svg class="fl" viewBox="0 0 24 24"><path fill="#9a9a9a" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Senza fuego | 1 | 1 | 1 | 0 |
 
-Il punteggio si somma di round in round. Gli effetti che danno punti (Strada spianata) si aggiungono a fine round.
+Il punteggio si somma di round in round. Gli effetti che danno punti (Strada spianata, e il bonus di Al centro dell'attenzione) si aggiungono a fine round.
 
 ## 11. Fine partita
 
