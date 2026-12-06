@@ -99,7 +99,12 @@ button.can:hover{transform:translateY(-5px)}
 .ftxt{font:700 6.6px var(--body);letter-spacing:.22em;fill:#fff;fill-opacity:.9}
 .ftxt.big{font:800 10.5px var(--disp);letter-spacing:.16em}
 .bids{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:30px;align-items:flex-start}
-.bids .card{--cw:56px}
+.bids .card{--cw:60px}
+.stk{display:flex;flex-direction:column;align-items:center}
+.stk .card+.card{margin-top:calc(var(--cw)*-1.57)}
+.stk .card:nth-child(2){z-index:2}.stk .card:nth-child(3){z-index:3}.stk .card:nth-child(4){z-index:4}.stk .card:nth-child(5){z-index:5}
+.stk .card .badge{left:auto;right:2cqw;top:2cqw;transform:none;font-size:11cqw}
+.stk .card .mult{right:2cqw;top:15cqw;font-size:11cqw;padding:1cqw 3cqw}
 .bid{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted)}
 .tot{font-size:12px;color:var(--muted);min-height:18px}
 .tot b{color:var(--ink)}
@@ -195,7 +200,7 @@ details ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;g
 .sccomp .fi{--face:var(--surface)}
 @media(max-width:1059px){.sccomp{display:flex}}
 .handbox{display:flex;flex-direction:column;gap:6px}.handbox>.muted{text-align:center;margin:0!important}
-@media(max-width:600px){.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}.fig .card.fgc{--cw:min(26vw,100px)}.bids .card{--cw:min(12vw,46px)}.felt{padding:12px 6px}.ppill{padding:4px 10px 4px 4px}.ppill .av{width:28px;height:28px;font-size:13px}.ppill .pi{font-size:12px}.tot{font-size:11px}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}.fig .card.fgc{--cw:min(26vw,100px)}.bids .card{--cw:min(13vw,50px)}.felt{padding:12px 6px}.ppill{padding:4px 10px 4px 4px}.ppill .av{width:28px;height:28px;font-size:13px}.ppill .pi{font-size:12px}.tot{font-size:11px}}
 .gside .players{grid-template-columns:minmax(0,1fr)}
 </style>
 <svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1146,7 +1151,9 @@ function figuresHTML(s,me){
     const tot={};s.offers[fi].forEach(b=>{tot[b.o]=(tot[b.o]||0)+bidVal(s,fi,b);});
     const list=Object.keys(tot).map(Number).sort((a,b)=>tot[b]-tot[a]);
     const top=list.length&&(list.length===1||tot[list[0]]>tot[list[1]])?list[0]:-1;
-    const bids=s.offers[fi].map(b=>{const ok=bidOk(b,fi);return `<div class="bid">${cardHTML(b.c,{mult:b.m,bon:b.bon,prot:b.prot,can:ok,act:ok?'bid':'',sel:sel&&sel.kind==='bid'&&sel.c===b.c})}<span>${esc(nameOf(s,b.o).split(' ')[0])}</span></div>`;}).join('');
+    /* i carisma dello stesso giocatore sulla stessa figura stanno in una pila: ognuno copre il basso del precedente e lascia vedere l'angolo con il numero */
+    const owners=[...new Set(s.offers[fi].map(b=>b.o))];
+    const bids=owners.map(o=>`<div class="bid"><div class="stk">${s.offers[fi].filter(b=>b.o===o).map(b=>{const ok=bidOk(b,fi);return cardHTML(b.c,{mult:b.m,bon:b.bon,prot:b.prot,can:ok,act:ok?'bid':'',sel:sel&&sel.kind==='bid'&&sel.c===b.c});}).join('')}</div><span>${esc(nameOf(s,o).split(' ')[0])}</span></div>`).join('');
     const conf=s.conf[fi]?`<div class="lockedby">Figura di ${esc(nameOf(s,s.conf[fi].by).split(' ')[0])} (Confondi le acque): se la vince, +1 punto</div>`:'';
     const prep=s.prep[fi]?`<div class="lockedby">Prepotente di ${esc(nameOf(s,s.prep[fi].by).split(' ')[0])}: gli altri carisma qui valgono 2</div>`:'';
     const lock=s.lock[fi]?`<div class="lockedby">Bloccata da ${esc(nameOf(s,s.lock[fi].by).split(' ')[0])}: gli altri non possono aggiungere carisma da fuori (gli spostamenti sì)</div>`:'';
