@@ -70,8 +70,6 @@ input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid v
 .zbox{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:720px}
 .zbox .card{--cw:min(60vw,250px);cursor:default}
 .ztxt{max-width:320px;color:var(--ink)}.ztxt h3{margin:0 0 4px;font-size:20px}.ztxt p{margin:6px 0;line-height:1.45}.ztxt .muted{font-size:12px}
-.handrow{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.handrow>:first-child{flex:1 1 440px;min-width:0}.handrow>.scoretab{flex:0 0 auto}
-@media(max-width:760px){.handrow>.scoretab{flex:1 1 100%}}
 .scoretab h3{margin:0 0 6px}.scoretab table{font-size:12px}.lockedby{font-size:11px;color:var(--glow)}
 .pl.can{outline:2px solid var(--glow);cursor:pointer}
 .card .mult{position:absolute;right:9cqw;top:21cqw;z-index:3;background:var(--glow);color:#15181e;font:800 18cqw/1 var(--disp);border-radius:4cqw;padding:2cqw 4cqw}
@@ -147,6 +145,58 @@ details ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;g
 .plist{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
 .plist li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--surface2);border-radius:8px}
 .win{color:var(--glow);font-weight:800}
+
+/* ---- partita: tavolo a sinistra, colonna di servizio a destra (identita', anteprima carta, punti, giocatori, cronaca) ---- */
+.wrap.wide{max-width:1380px}
+.gl{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.gmain,.gside{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(min-width:1060px){
+  .gl{grid-template-columns:minmax(0,1fr) 320px}
+  .gside{position:sticky;top:12px;max-height:calc(100vh - 96px);overflow:auto;padding:3px 5px 5px 3px;scrollbar-width:thin}
+  body:has(.wrap.wide){padding-bottom:14px}
+  .hand.fan{--hw:112px;padding-top:34px;padding-bottom:6px}
+  .wrap.wide{gap:12px}
+}
+.pstrip{display:flex;gap:10px;flex-wrap:wrap}
+.ppill{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px}
+.ppill.on{box-shadow:0 0 0 2px var(--glow)}
+.ppill .av{width:34px;height:34px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font:800 15px var(--disp)}
+.ppill .pi{display:flex;flex-direction:column;line-height:1.25;font-size:13px}
+.ppill .pi span{font-size:11px;color:var(--muted)}
+.idbox{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pv .pvin{height:250px;overflow:auto;display:flex;gap:12px;align-items:flex-start}
+.pv .pvin .card{--cw:104px;box-shadow:0 4px 12px rgba(0,0,0,.55)}
+.pvt{min-width:0;flex:1;font-size:12.5px;line-height:1.45}
+.pvt h3{font-size:16px;margin-bottom:2px}.pvt p{margin:8px 0 0;color:#c3cadb}
+.pvempty{color:var(--muted);font-size:12.5px;align-self:center}
+@media(max-width:1059px){.pv{display:none}}
+.stabp{gap:6px}
+.stab{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:12.5px}
+.stab th,.stab td{border:0;background:none;padding:7px 4px;text-align:center}
+.stab thead th{padding:2px 2px 8px;font:600 10.5px var(--body);color:var(--muted)}
+.stab thead th .fi{display:flex;margin:0 auto 4px}
+.stab tbody th{text-align:left;padding:7px 8px;font-weight:500;white-space:nowrap}
+.stab tbody th .fi{margin-right:7px;vertical-align:-3px}
+.stab tbody th em{font:700 10px var(--body);color:var(--glow);letter-spacing:.06em;text-transform:uppercase;margin-left:6px;font-style:normal}
+.stab td{font:600 15px var(--disp)}
+.stab td.neg{color:#ff9a8f}
+.stab tr.me{--face:#263250}
+.stab tr.me th,.stab tr.me td{background:#263250}
+.stab tr.me th{box-shadow:inset 3px 0 0 var(--glow);border-radius:6px 0 0 6px;font-weight:700}
+.stab tr.me td:last-child{border-radius:0 6px 6px 0}
+.stab .fi{--face:var(--surface)}
+.stab tr.me .fi{--face:#263250}
+.fi{display:inline-flex;color:var(--t)}
+.fi svg{width:14px;height:14px;fill:currentColor}
+.stabp .cap{font-size:11px;margin-top:2px}
+.sccomp{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:600 11px var(--body);color:var(--muted)}
+.sccomp .chip{display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
+.sccomp .chip b{font:800 14px var(--disp)}.sccomp .chip b.neg{color:#ff9a8f}
+.sccomp .fi{--face:var(--surface)}
+@media(max-width:1059px){.sccomp{display:flex}}
+.handbox{display:flex;flex-direction:column;gap:6px}.handbox>.muted{text-align:center;margin:0!important}
+@media(max-width:600px){.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}.fig .card.fgc{--cw:min(26vw,100px)}.bids .card{--cw:min(12vw,46px)}.felt{padding:12px 6px}.ppill{padding:4px 10px 4px 4px}.ppill .av{width:28px;height:28px;font-size:13px}.ppill .pi{font-size:12px}.tot{font-size:11px}}
+.gside .players{grid-template-columns:minmax(0,1fr)}
 </style>
 <svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <g id="fl-r"><polygon points="8,94 20,38 46,94"/><polygon points="28,94 56,4 76,94"/><polygon points="54,94 82,34 94,94"/><polygon class="cut" points="44,94 54,60 62,94"/></g>
@@ -990,9 +1040,28 @@ function scoreRows(me){
   return ['r','b','g','n','x'].map(i=>`<tr class="${i===me?'me':''}"><th>${identChip(i)}</th>${ORDER.map(k=>`<td>${SCORE[i][k]}</td>`).join('')}</tr>`).join('');
 }
 function scoreHead(){return `<tr><th>Identità \\ figura</th>${ORDER.map(k=>`<th><span class="dot f-${k}" title="${FU[k].name}">${flame(k)}</span></th>`).join('')}</tr>`;}
+const fmtPt=v=>v>0?'+'+v:v<0?'−'+(-v):'0';
+const fiIcon=k=>`<span class="fi f-${k}">${k==='x'?FU.x.sym:flame(k)}</span>`;
+function myIdent(me){const s=G.state;return s&&s.ident&&me>=0?s.ident[me]:null;}
 function scoreTableHTML(me){
-  const s=G.state,mine=s&&s.ident&&me>=0?s.ident[me]:null;
-  return `<section class="panel scoretab" aria-label="Tabella dei punti"><h3>Tabella dei punti</h3><div class="tw"><table>${scoreHead()}${scoreRows(mine)}</table></div></section>`;
+  const mine=myIdent(me);
+  const head=ORDER.map(k=>`<th scope="col">${fiIcon(k)}${FU[k].name}</th>`).join('');
+  const rows=[...ORDER,'x'].map(i=>`<tr class="${i===mine?'me':''}"><th scope="row">${fiIcon(i)}${FU[i].name}${i===mine?'<em>tu</em>':''}</th>${ORDER.map(k=>{const v=SCORE[i][k];return `<td class="${v<0?'neg':''}">${fmtPt(v)}</td>`;}).join('')}</tr>`).join('');
+  return `<section class="panel stabp" aria-label="Tabella dei punti"><h3 class="tag">Punti per figura</h3><table class="stab"><thead><tr><td></td>${head}</tr></thead><tbody>${rows}</tbody></table><p class="muted cap">Righe: la tua identità. Colonne: la figura che vinci.</p></section>`;
+}
+function scoreCompactHTML(me){
+  const mine=myIdent(me);if(!mine)return '';
+  return `<div class="sccomp" aria-label="I tuoi punti per figura"><span>Tu, ${FU[mine].name}, vinci</span>${ORDER.map(k=>{const v=SCORE[mine][k];return `<span class="chip">${fiIcon(k)}<b class="${v<0?'neg':''}">${fmtPt(v)}</b></span>`;}).join('')}</div>`;
+}
+/* anteprima della carta nella colonna a destra: si riempie al passaggio del mouse (senza ridisegnare la pagina) o con la carta selezionata */
+function pvBody(c){
+  const k=col(c),car=isCar(c);
+  const txt=car?`Carisma di valore <b>${val(c)}</b>. Va vicino a una figura e vale come offerta: più carisma sulla stessa figura si sommano.`:esc(EFFL[eff(c)]||'');
+  return `${cardHTML(c,{})}<div class="pvt"><h3>${esc(cardName(c))}</h3><div class="muted">${FU[k].name} · ${car?'carisma':'effetto'}</div><p>${txt}</p></div>`;
+}
+function pvSet(c){
+  const el=document.getElementById('pv');if(!el)return;
+  el.innerHTML=c&&/^[rgbn]/.test(c)&&(isCar(c)||EFF[eff(c)])?pvBody(c):'<p class="pvempty">Passa il mouse su una carta o selezionala: qui ne leggi l\'effetto.</p>';
 }
 function rulesHTML(me,noTable){
   return `<details class="panel"><summary>Regole in breve</summary><ul>
@@ -1089,7 +1158,10 @@ function figuresHTML(s,me){
   }).join('')}</div></section>`;
 }
 function scoreStrip(s){
-  return `<div class="row" aria-label="Punteggi">${s.order.map((id,pi)=>`<span class="ident">${esc(nameOf(s,pi).split(' ')[0])} · <b>${s.scores[pi]}</b> pt · ${s.won[pi]} fig.</span>`).join('')}</div>`;
+  const play=s.phase==='play',ac=play?(s.pending?s.pending.pi:actor(s)):-1;
+  return `<div class="pstrip" aria-label="Giocatori e punteggi">${s.order.map((id,pi)=>{
+    const nm=nameOf(s,pi).split(' ')[0],n=s.hands[pi]?s.hands[pi].length:0;
+    return `<div class="ppill${pi===ac?' on':''}"><span class="av">${esc(nm.slice(0,1).toUpperCase())}</span><span class="pi"><b>${esc(nm)}</b><span>${s.scores[pi]} pt · ${s.won[pi]} fig.${play?' · '+n+' carte':''}</span></span></div>`;}).join('')}</div>`;
 }
 function eventText(s,e){
   const N=n=>nameOf(s,n).replace(' (tu)','');
@@ -1173,7 +1245,7 @@ function handHTML(s,me){
   const p=s.pending,can=!ui.busy&&s.phase==='play'&&(p?(p.pi===me&&(p.type==='pezza2'||(p.type==='leggi2'&&!p.pick))):actor(s)===me);
   const late=c=>!p&&!isCar(c)&&eff(c)==='lontano'&&earlyTurn(s);
   const note=can&&s.hands[me].some(late)?'<p class="muted" style="margin-top:8px">Lontano da tutti si può giocare solo dal secondo turno.</p>':'';
-  return `<section class="panel"><h3>La tua mano</h3><div class="hand full fan">${
+  return `<section class="handbox" aria-label="La tua mano"><div class="hand full fan">${
     s.hands[me].length?s.hands[me].map((c,i,all)=>{const ok=can&&!late(c);return cardHTML(c,{full:true,can:ok,act:ok?'hand':'',style:fanStyle(i,all.length),sel:ui.sel&&ui.sel.kind==='hand'&&ui.sel.c===c});}).join(''):'<span class="muted">Nessuna carta in mano.</span>'}</div>${note}</section>`;
 }
 function draftHTML(s,me){
@@ -1210,33 +1282,40 @@ function endHTML(s){
 }
 function gameView(){
   const s=G.state,me=myIdx();
-  let h=`<div class="top"><div class="brand">Fuego<small>stanza ${esc(ui.code)}</small></div>
-   <div class="row"><span class="ident">Round ${s.r+1} di ${s.R}</span><button class="btn ghost" data-act="leave">Esci</button></div></div>${scoreStrip(s)}`;
-  const side=inner=>`<div class="handrow">${inner}${scoreTableHTML(me)}</div>`;
-  if(me<0)h+=`<p class="muted">Stai guardando la partita senza giocare.</p>`;
-  h+=figuresHTML(s,me);
-  if(s.phase==='draft')h+=side(draftHTML(s,me));
+  const top=`<div class="top"><div class="brand">Fuego<small>stanza ${esc(ui.code)}</small></div>
+   <div class="row"><span class="ident">Round ${s.r+1} di ${s.R}</span><button class="btn ghost" data-act="leave">Esci</button></div></div>`;
+  let m=scoreStrip(s),side='';
+  if(me<0)m+=`<p class="muted">Stai guardando la partita senza giocare.</p>`;
+  const mine=myIdent(me);
+  if(mine)side+=`<section class="panel idbox"><span class="tag">La tua identità</span>${identChip(mine)}</section>`;
+  side+=`<section class="panel pv" aria-label="Anteprima carta"><div id="pv" class="pvin"></div></section>`+scoreTableHTML(me);
+  m+=figuresHTML(s,me);
+  if(s.phase==='draft')m+=draftHTML(s,me);
   else if(s.phase==='play'){
     const pr=promptFor(s,me);
-    h+=`<div class="banner" role="status"><div><b>${pr.t}</b><div class="muted">${pr.s}</div></div>${pr.cancel?'<button class="btn ghost" data-act="cancel">Annulla scelta</button>':''}</div>`;
-    if(s.pending&&s.pending.type==='leggi2'&&s.pending.pi===me)h+=`<section class="panel"><h3>Mano di ${esc(nameOf(s,s.pending.o).replace(' (tu)',''))}</h3><div class="hand full">${s.hands[s.pending.o].map(c=>cardHTML(c,{full:true,can:!!s.pending.pick&&!ui.busy,act:s.pending.pick&&!ui.busy?'peekcard':''})).join('')}</div></section>`;
-    else if(ui.peek)h+=`<section class="panel"><h3>Hai guardato la mano di ${esc(nameOf(s,ui.peek.o).replace(' (tu)',''))}</h3><div class="hand">${ui.peek.cards.map(c=>cardHTML(c,{sm:true})).join('')}</div><div class="row"><button class="btn ghost" data-act="closepeek">Chiudi</button></div></section>`;
-    h+=playersHTML(s,me)+side(handHTML(s,me));
+    m+=`<div class="banner" role="status"><div><b>${pr.t}</b><div class="muted">${pr.s}</div></div>${pr.cancel?'<button class="btn ghost" data-act="cancel">Annulla scelta</button>':''}</div>`+scoreCompactHTML(me);
+    if(s.pending&&s.pending.type==='leggi2'&&s.pending.pi===me)m+=`<section class="panel"><h3>Mano di ${esc(nameOf(s,s.pending.o).replace(' (tu)',''))}</h3><div class="hand full">${s.hands[s.pending.o].map(c=>cardHTML(c,{full:true,can:!!s.pending.pick&&!ui.busy,act:s.pending.pick&&!ui.busy?'peekcard':''})).join('')}</div></section>`;
+    else if(ui.peek)m+=`<section class="panel"><h3>Hai guardato la mano di ${esc(nameOf(s,ui.peek.o).replace(' (tu)',''))}</h3><div class="hand">${ui.peek.cards.map(c=>cardHTML(c,{sm:true})).join('')}</div><div class="row"><button class="btn ghost" data-act="closepeek">Chiudi</button></div></section>`;
+    m+=handHTML(s,me);
+    side+=playersHTML(s,me);
     const evs=s.events.slice(-6).reverse();
-    if(evs.length)h+=`<section class="panel"><h3>Cronaca</h3><div class="feed">${evs.map(e=>`<div>${esc(eventText(s,e))}</div>`).join('')}</div></section>`;
+    if(evs.length)side+=`<section class="panel"><h3>Cronaca</h3><div class="feed">${evs.map(e=>`<div>${esc(eventText(s,e))}</div>`).join('')}</div></section>`;
   }else{
-    h+=resultHTML(s,me)+scoreTableHTML(me);
-    if(s.phase==='end')h+=endHTML(s);
+    m+=resultHTML(s,me);
+    if(s.phase==='end')m+=endHTML(s);
   }
-  return h+rulesHTML(null,true);
+  return top+`<div class="gl"><div class="gmain">${m}</div><aside class="gside" aria-label="Informazioni di gioco">${side}${rulesHTML(null,true)}</aside></div>`;
 }
 function roomView(){
   const v=(G.meta&&G.meta.status==='playing'&&G.state)?gameView():lobbyView();
   return (ui.net==='lost'?'<p class="err" role="alert">Collegamento perso con chi ospita la stanza. Riprovo da solo…</p>':'')+v;
 }
 function render(){
+  const inGame=ui.screen==='room'&&G.meta&&G.meta.status==='playing'&&!!G.state;
   const v=ui.screen==='room'?roomView():homeView();
+  $app.className='wrap'+(inGame?' wide':'');
   $app.innerHTML=v+(ui.toast?`<div class="toast" role="alert">${esc(ui.toast)}</div>`:'')+zoomHTML();
+  ui.hov='';pvSet(ui.sel&&ui.sel.c?ui.sel.c:'');
 }
 
 /* ---- eventi ---- */
@@ -1304,6 +1383,16 @@ $app.addEventListener('click',e=>{
   if(!t){const cd=e.target.closest('[data-card]');if(cd){ui.zoom=cd.dataset.card;render();}return;}
   if(t.disabled)return;
   const f=A[t.dataset.act];if(f)f(t.dataset);
+});
+/* anteprima al passaggio del mouse */
+$app.addEventListener('mouseover',e=>{
+  const cd=e.target.closest('[data-card]');if(!cd||e.target.closest('.zoom')||e.target.closest('#pv'))return;
+  if(ui.hov===cd.dataset.card)return;ui.hov=cd.dataset.card;pvSet(ui.hov);
+});
+$app.addEventListener('mouseout',e=>{
+  const cd=e.target.closest('[data-card]');if(!cd||e.target.closest('#pv'))return;
+  if(e.relatedTarget&&cd.contains(e.relatedTarget))return;
+  ui.hov='';pvSet(ui.sel&&ui.sel.c?ui.sel.c:'');
 });
 /* tocco lungo o tasto destro su una carta giocabile: la ingrandisce senza giocarla */
 let lpTimer=null;
