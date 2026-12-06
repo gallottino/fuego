@@ -27,7 +27,7 @@ Ogni fuego ha 5 carisma, con il valore sulla carta. Il nome è solo di colore.
 
 | Valore | Nome |
 |---|---|
-| 1 | Sguarda fugace |
+| 1 | Sguardo fugace |
 | 2 | Occhiolino |
 | 3 | Fai un complimento |
 | 4 | Offri da bere |
@@ -50,8 +50,8 @@ Ogni fuego ha 5 carisma, con il valore sulla carta. Il nome è solo di colore.
 | 1 | Sigaretta alla finestra |
 | 2 | Si toglie la giacca senza fretta |
 | 3 | Un libro aperto sulle ginocchia |
-| 4 | Tutti vogliono sapere chi è |
-| 5 | Il fascino di chi non lo cerca |
+| 4 | Il fascino di chi non lo cerca |
+| 5 | Tutti vogliono sapere chi è |
 
 **<svg class="fl" viewBox="0 0 24 24"><path fill="#222222" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Nero**
 

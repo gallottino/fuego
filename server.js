@@ -55,6 +55,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       return res.end(wrapPage(page));
     }
+    const im = u.pathname.match(/^\/img\/([A-Za-z0-9_-]+\.(jpg|png))$/);
+    if (im) { // illustrazioni delle carte
+      const f = path.join(__dirname, 'img', im[1]);
+      if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': im[2] === 'png' ? 'image/png' : 'image/jpeg', 'cache-control': 'public, max-age=300' }); return fs.createReadStream(f).pipe(res); }
+    }
     if (u.pathname === '/api/doc') {
       const p = u.searchParams.get('path');
       if (!validPath(p) || p.split('/').length % 2) return json(res, 400, { error: 'percorso non valido' });

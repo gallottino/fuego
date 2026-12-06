@@ -46,23 +46,26 @@ input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid v
 .f-x{--c:#7a8296;--t:#a6aec2}
 
 /* carte: tutto si misura in cqw (larghezza della carta), quindi la stessa carta si ingrandisce e si rimpicciolisce */
-.card{--cw:var(--hw,92px);position:relative;display:block;flex:0 0 auto;width:var(--cw);aspect-ratio:5/7;container-type:inline-size;
-  padding:0;border:0;border-radius:calc(var(--cw)*.085);background:var(--face);color:var(--c);overflow:hidden;text-align:left;font:inherit;
-  box-shadow:0 0 0 1px var(--faceline) inset,0 3px 8px rgba(0,0,0,.5)}
-.card .art{position:absolute;inset:0;width:100%;height:100%;fill:currentColor;display:block}
-.card .idx{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2cqw;font:800 22cqw/1 var(--disp);color:var(--c)}
-.card .idx svg{width:15cqw;height:15cqw;fill:currentColor}
-.card .idx.two{font-size:15cqw}
-.card .idx.two svg{width:11cqw;height:11cqw}
-.card .idx.tl{left:6cqw;top:6cqw}
-.card .idx.br{right:6cqw;bottom:6cqw;transform:rotate(180deg)}
-.card .cap{position:absolute;left:25cqw;right:25cqw;bottom:6cqw;text-align:center;font:700 6.6cqw/1.08 var(--body);letter-spacing:0;color:var(--c)}
-.card .badge{position:absolute;left:50%;top:4cqw;transform:translateX(-50%);display:flex;gap:2cqw;font:800 13cqw/1 var(--disp);color:var(--glow);background:#15181e;border-radius:4cqw;padding:1cqw 3cqw}
+.card{--cw:var(--hw,92px);position:relative;display:block;flex:0 0 auto;width:var(--cw);aspect-ratio:647/1225;container-type:inline-size;
+  padding:0;border:0;border-radius:calc(var(--cw)*.04);background:#ddd9c6;color:var(--c);overflow:hidden;text-align:left;font:inherit;
+  box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.card img.ill{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+/* carte senza illustrazione: stessa impaginazione delle carte illustrate (cornice colorata, nastro col nome, numero, riquadro del testo) */
+.card.px{background:#e2dfcd;box-shadow:0 0 0 .5cqw #17181d inset,0 3px 8px rgba(0,0,0,.5);fill:#fff}
+.f-r{--fr:#943936;--ft:#d79a92}.f-g{--fr:#405246;--ft:#a9c2ad}.f-b{--fr:#334a73;--ft:#9db3d9}.f-n{--fr:#3b3b42;--ft:#a3a3b0}
+.px .pf{position:absolute;inset:3.2cqw;background:var(--fr);border:.7cqw solid #15161a;border-radius:2.4cqw}
+.px .pil{position:absolute;left:6cqw;right:6cqw;top:17cqw;bottom:38.5cqw;background:linear-gradient(165deg,var(--ft),color-mix(in srgb,var(--fr) 62%,#000));border:.6cqw solid #15161a;border-radius:1.5cqw;overflow:hidden}
+.px .pil svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.px .pban{position:absolute;left:28cqw;right:6cqw;top:6cqw;height:13cqw;background:#0f1013;color:#efe9d6;border-radius:2cqw 2cqw 1cqw 1cqw;display:flex;align-items:center;justify-content:center;text-align:center;font:700 5.4cqw/1.05 var(--body);letter-spacing:.02em;text-transform:uppercase;padding:0 2cqw}
+.px.eff .pban{left:6cqw}
+.px .pnum{position:absolute;left:3.6cqw;top:3.6cqw;width:21cqw;height:25cqw;background:#e2dfcd;border:.7cqw solid #15161a;border-radius:3cqw;display:flex;align-items:center;justify-content:center;font:800 19cqw/1 var(--disp);color:var(--fr);z-index:2}
+.px .ptx{position:absolute;left:6cqw;right:6cqw;bottom:6cqw;height:30cqw;background:#e2dfcd;border:.6cqw solid #15161a;border-radius:1.5cqw;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.5cqw 3cqw;font:700 6.4cqw/1.12 var(--body);color:#1b2338}
+.px.car .ptx{font-size:8cqw;letter-spacing:.03em;text-transform:uppercase}
+.px .glx{font:800 40px var(--disp);fill:#fff;stroke:none}
+.card.sm .pban,.card.sm .ptx{display:none}
+.card.sm .pil{bottom:6cqw}
+.card .badge{position:absolute;left:50%;top:21cqw;z-index:3;transform:translateX(-50%);display:flex;gap:2cqw;font:800 13cqw/1 var(--disp);color:var(--glow);background:#15181e;border-radius:4cqw;padding:1cqw 3cqw}
 .hand.full{--hw:clamp(100px,30vw,130px)}
-.card.md{--cw:88px}.card.md .cap{font-size:max(6.8cqw,7px)}
-.card.full .cap{font-size:max(7.4cqw,9px)}
-.card.eff.full .cap{top:51%;bottom:auto;left:13cqw;right:13cqw;font-size:max(8.6cqw,10px);line-height:1.1}
-.card.eff.full .etxt{position:absolute;left:13cqw;right:13cqw;top:67.5%;text-align:center;font:500 max(6.6cqw,8.6px)/1.12 var(--body);color:#3a4052}
 .zoom{position:fixed;inset:0;z-index:50;background:rgba(5,7,12,.95);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer}
 .zbox{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:720px}
 .zbox .card{--cw:min(60vw,250px);cursor:default}
@@ -71,19 +74,10 @@ input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid v
 @media(max-width:760px){.handrow>.scoretab{flex:1 1 100%}}
 .scoretab h3{margin:0 0 6px}.scoretab table{font-size:12px}.lockedby{font-size:11px;color:var(--glow)}
 .pl.can{outline:2px solid var(--glow);cursor:pointer}
-.card .mult{position:absolute;right:5cqw;top:5cqw;background:var(--glow);color:#15181e;font:800 18cqw/1 var(--disp);border-radius:4cqw;padding:2cqw 4cqw}
+.card .mult{position:absolute;right:9cqw;top:21cqw;z-index:3;background:var(--glow);color:#15181e;font:800 18cqw/1 var(--disp);border-radius:4cqw;padding:2cqw 4cqw}
 .card.sm{--cw:44px}
-.card.sm .cap{display:none}
 .cut{fill:var(--face)}
-.glyph{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.glx{font:800 40px var(--disp);fill:currentColor;stroke:none}
-.frm{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.85}
-.card.back{background:
-  linear-gradient(135deg,#2a3556 25%,transparent 25%) -7px 0/14px 14px,
-  linear-gradient(225deg,#2a3556 25%,transparent 25%) -7px 0/14px 14px,
-  linear-gradient(315deg,#2a3556 25%,transparent 25%) 0 0/14px 14px,
-  linear-gradient(45deg,#2a3556 25%,transparent 25%) 0 0/14px 14px,#3b4a78;
-  box-shadow:0 0 0 2px var(--face) inset,0 2px 6px rgba(0,0,0,.5)}
+.card.back{background:#ddd9c6 url(img/back.jpg) center/cover no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 button.card{cursor:default}
 .can{box-shadow:0 0 0 3px var(--glow),0 6px 14px rgba(0,0,0,.55);cursor:pointer}
 button.can:hover{transform:translateY(-5px)}
@@ -97,8 +91,10 @@ button.can:hover{transform:translateY(-5px)}
   background-size:36px 36px;background-position:0 0,18px 18px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 14px}
 .fig{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:center}
-.fig .card.fgc{--cw:116px;background:var(--c);--face:var(--c);color:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 6px 14px rgba(0,0,0,.55)}
-.fig .card.fgc.f-n{--c:#101218;--face:#101218;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 6px 14px rgba(0,0,0,.6)}
+.fig .card.fgc{--cw:116px;box-shadow:0 6px 14px rgba(0,0,0,.55)}
+.fig .card.fgc:not(.art){background:var(--fg);color:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 6px 14px rgba(0,0,0,.55)}
+.fig .card.fgc.f-n:not(.art){--fg:#101218}.fig .card.fgc.f-r:not(.art){--fg:var(--c)}.fig .card.fgc.f-g:not(.art){--fg:var(--c)}.fig .card.fgc.f-b:not(.art){--fg:var(--c)}
+.fno{font:700 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .fig.can{cursor:pointer}
 .fig.can .fgc{box-shadow:0 0 0 3px var(--glow),0 8px 18px rgba(0,0,0,.6)}
 .fig.can:hover .fgc{transform:translateY(-4px)}
@@ -167,9 +163,9 @@ const ORDER=['r','g','b','n'];
 const FU={r:{name:'Rosso',sym:'▲'},g:{name:'Verde',sym:'●'},b:{name:'Blu',sym:'■'},n:{name:'Nero',sym:'◆'},x:{name:'Senza fuego',sym:'○'}};
 /* carte: ogni fuego ha 5 carisma (valore 1-5, id r1..r5) e 4 effetti propri (id = fuego + chiave, es. rspinta) */
 const CAR={
-  r:['Sguarda fugace','Occhiolino','Fai un complimento','Offri da bere','Chitarra al falò'],
+  r:['Sguardo fugace','Occhiolino','Fai un complimento','Offri da bere','Chitarra al falò'],
   g:['Accenna un sorriso','Attacca bottone','Offri un caffè','Cantastorie','Organizzatore di feste'],
-  b:['Sigaretta alla finestra','Si toglie la giacca senza fretta','Un libro aperto sulle ginocchia','Tutti vogliono sapere chi è','Il fascino di chi non lo cerca'],
+  b:['Sigaretta alla finestra','Si toglie la giacca senza fretta','Un libro aperto sulle ginocchia','Il fascino di chi non lo cerca','Tutti vogliono sapere chi è'],
   n:['Battuta cattiva','Gossip al bancone','Scherzo di cattivo gusto','Fa il finto tonto','Cat calling']
 };
 const EFFKEYS={r:['spinta','brace','ritorno','brucia'],g:['premuroso','pezza','re','centro'],b:['leggi','rubare','lontano','strada'],n:['sgambetto','prepotente','confondi','imitazione']};
@@ -588,22 +584,27 @@ function setHash(h){try{location.hash=h;}catch(_){}}
 const flame=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fl-${k}"/></svg>`;
 const PIPS={1:[[28,48,44]],2:[[36,28,28],[36,84,28]],3:[[37,26,26],[37,57,26],[37,88,26]],
   4:[[26,36,24],[52,36,24],[26,80,24],[52,80,24]],5:[[26,36,24],[52,36,24],[38,58,24],[26,80,24],[52,80,24]]};
+/* carte con illustrazione (file in img/): la carta e' tutta l'immagine; le altre usano una grafica provvisoria con la stessa impaginazione */
+const ART=new Set(['r1','r2','g1','g2','b1','b5']);
+const FIGART={Fr1:'Molly',Fr2:'Emily',Fr3:'Mike'};
 function cardHTML(c,o={}){
   const k=col(c),car=isCar(c),n=val(c),tag=o.can||o.act?'button':'div';
-  const cls=['card',car?'car':'eff','f-'+k,o.sm?'sm':'',o.md?'md':'',o.full?'full':'',o.can?'can':'',o.sel?'sel':''].join(' ');
+  const cls=['card',ART.has(c)?'art':'px',car?'car':'eff','f-'+k,o.sm?'sm':'',o.md?'md':'',o.full?'full':'',o.can?'can':'',o.sel?'sel':''].join(' ');
   const attrs=` data-card="${c}"`+(o.style?` style="${o.style}"`:'')+(o.act?` data-act="${o.act}" data-c="${c}"`:'');
   const label=`${FU[k].name}: ${cardName(c)}${car?', valore '+n:', '+EFF[eff(c)].t}`;
-  const art=car
-    ?PIPS[n].map(([x,y,s])=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100"><use href="#fl-${k}"/></svg>`).join('')
-    :(o.full
-      ?`<path class="frm" d="M14 22 H86 L92 28 V118 L86 124 H14 L8 118 V28 Z"/><path class="frm" d="M14 27 H86 L87 28 V118 L86 119 H14 L13 118 V28 Z" opacity=".45"/><text class="glx" x="50" y="56" text-anchor="middle" style="font-size:${EFF[eff(c)].g.length>2?22:32}px">${EFF[eff(c)].g}</text>`
-      :`<path class="frm" d="M30 24 H70 L76 30 V110 L70 116 H30 L24 110 V30 Z"/><path class="frm" d="M30 29 H70 L71 30 V110 L70 111 H30 L29 110 V30 Z" opacity=".45"/><text class="glx" x="50" y="78" text-anchor="middle"${EFF[eff(c)].g.length>2?' style="font-size:24px"':''}>${EFF[eff(c)].g}</text>`);
   const badge=(o.prot?'<span title="Protetto">!</span>':'')+(o.bon>0?`<span>+${o.bon}</span>`:'');
+  let face;
+  if(ART.has(c))face=`<img class="ill" src="img/${c}.jpg" alt="" draggable="false" decoding="async">`;
+  else{
+    const art=car
+      ?`<g transform="translate(50 70) scale(1.28) translate(-50 -70)">${PIPS[n].map(([x,y,s])=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100"><use href="#fl-${k}"/></svg>`).join('')}</g>`
+      :`<svg x="8" y="22" width="84" height="84" viewBox="0 0 100 100" opacity=".16"><use href="#fl-${k}"/></svg><text class="glx" x="50" y="${EFF[eff(c)].g.length>2?84:88}" text-anchor="middle" style="font-size:${EFF[eff(c)].g.length>2?26:44}px">${EFF[eff(c)].g}</text>`;
+    face=`<span class="pf"></span><span class="pil"><svg viewBox="0 0 100 140" aria-hidden="true">${art}</svg></span>
+    <span class="pban">${esc(cardName(c))}</span>${car?`<span class="pnum">${n}</span>`:''}
+    <span class="ptx">${car?`Usa ${n} carisma`:esc(EFF[eff(c)].t)}</span>`;
+  }
   return `<${tag} class="${cls}"${attrs} aria-label="${esc(label)}" title="${esc(label)}">
-    <svg class="art" viewBox="0 0 100 140" aria-hidden="true">${art}</svg>
-    <span class="idx tl">${car?n:''}${flame(k)}</span><span class="idx br">${car?n:''}${flame(k)}</span>
-    <span class="cap">${esc(cardName(c))}</span>
-    ${o.full&&!car?`<span class="etxt">${esc(EFF[eff(c)].t)}</span>`:''}
+    ${face}
     ${badge?`<span class="badge">${badge}</span>`:''}
     ${o.mult>1?`<span class="mult">×${o.mult}</span>`:''}
   </${tag}>`;
@@ -634,16 +635,17 @@ function zoomHTML(){
   return `<div class="zoom" data-act="closezoom" role="dialog" aria-label="${esc(cardName(c))}"><div class="zbox">${cardHTML(c,{full:true})}
     <div class="ztxt"><h3>${esc(cardName(c))}</h3><div class="muted">${FU[k].name} · ${isCar(c)?'carisma':'effetto'}</div>${txt}<p class="muted">Tocca per chiudere.</p></div></div></div>`;
 }
-function figCardHTML(k,fi){
+function figCardHTML(f,fi){
+  const k=figCol(f);
+  if(FIGART[f])return `<div class="card fgc art f-${k}" role="img" aria-label="${FIGART[f]}, figura ${FU[k].name}"><img class="ill" src="img/${f}.jpg" alt="" draggable="false" decoding="async"></div>`;
   return `<div class="card fgc f-${k}" role="img" aria-label="Figura ${fi+1}, ${FU[k].name}">
-    <svg class="art" viewBox="0 0 100 140" aria-hidden="true">
-      <polygon points="0,0 100,0 0,76" fill="#fff" opacity=".09"/><polygon points="100,140 100,56 26,140" fill="#000" opacity=".2"/>
-      <polygon points="100,0 100,40 60,0" fill="#fff" opacity=".07"/>
-      <rect x="6" y="6" width="88" height="128" rx="3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>
-      <rect x="11" y="11" width="78" height="118" rx="2" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>
-      <svg x="20" y="34" width="60" height="60" viewBox="0 0 100 100" style="fill:#fff;fill-opacity:.94"><use href="#fl-${k}"/></svg>
-      <text class="ftxt" x="50" y="25" text-anchor="middle">FIGURA ${fi+1}</text>
-      <text class="ftxt big" x="50" y="119" text-anchor="middle">${FU[k].name.toUpperCase()}</text>
+    <svg viewBox="0 0 100 189.3" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
+      <polygon points="0,0 100,0 0,100" fill="#fff" opacity=".09"/><polygon points="100,189 100,80 30,189" fill="#000" opacity=".2"/>
+      <polygon points="100,0 100,50 55,0" fill="#fff" opacity=".07"/>
+      <rect x="6" y="6" width="88" height="177.3" rx="3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>
+      <rect x="11" y="11" width="78" height="167.3" rx="2" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>
+      <svg x="18" y="64" width="64" height="64" viewBox="0 0 100 100" style="fill:#fff;fill-opacity:.94"><use href="#fl-${k}"/></svg>
+      <text class="ftxt big" x="50" y="165" text-anchor="middle">${FU[k].name.toUpperCase()}</text>
     </svg></div>`;
 }
 const backCard=()=>'<span class="card back" aria-hidden="true"></span>';
@@ -1079,7 +1081,7 @@ function figuresHTML(s,me){
     const conf=s.conf[fi]?`<div class="lockedby">Figura di ${esc(nameOf(s,s.conf[fi].by).split(' ')[0])} (Confondi le acque): se la vince, +1 punto</div>`:'';
     const prep=s.prep[fi]?`<div class="lockedby">Prepotente di ${esc(nameOf(s,s.prep[fi].by).split(' ')[0])}: gli altri carisma qui valgono 2</div>`:'';
     const lock=s.lock[fi]?`<div class="lockedby">Bloccata da ${esc(nameOf(s,s.lock[fi].by).split(' ')[0])}: gli altri non possono aggiungere carisma da fuori (gli spostamenti sì)</div>`:'';
-    const inner=`${figCardHTML(k,fi)}
+    const inner=`<span class="fno">Figura ${fi+1}</span>${figCardHTML(f,fi)}
       <div class="bids">${bids}</div>
       <div class="tot">${list.length?list.map(i=>i===top?`<b>${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}</b>`:`${esc(nameOf(s,i).split(' ')[0])} ${tot[i]}`).join(' · '):'nessuna offerta'}</div>${lock}${prep}${conf}`;
     return tgt?`<button class="fig f-${k} can" data-act="fig" data-fi="${fi}" aria-label="Scegli ${figLabel(fi)} ${FU[k].name}">${inner}</button>`
