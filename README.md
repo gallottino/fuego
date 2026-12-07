@@ -65,7 +65,7 @@ npm run build   # crea dist/index.html, la cartella che va su GitHub Pages
   `ENGINE-START` e `ENGINE-END`: è deterministico, e dallo stesso seme e dalle stesse mosse ogni giocatore ottiene lo stesso stato.
 - `server.js`, `lib/wrap.js`: server locale e avvolgimento della pagina in un documento HTML completo.
 - `scripts/build-pages.js`: prepara la cartella da pubblicare.
-- `img/`: illustrazioni delle carte (`r1.jpg`, `Fr1.jpg`, `back.jpg`…), nome del file = id della carta; le carte senza file usano una grafica provvisoria con la stessa impaginazione. `img/hires/` ha le versioni grandi per la stampa. Per aggiungere una carta: metti il file in `img/` (e in `img/hires/`) e aggiungi l'id a `ART` (o a `FIGART` per le figure) in `fuego.html`.
+- `img/`: illustrazioni delle carte (`r1.jpg`, `Fr1.jpg`, `Fb1.jpg`, `back.jpg`…), nome del file = id della carta; le carte senza file usano una grafica provvisoria con la stessa impaginazione. `img/hires/` ha le versioni grandi per la stampa. Per aggiungere una carta: metti il file in `img/` (e in `img/hires/`) e aggiungi l'id a `ART` (o a `FIGART` per le figure) in `fuego.html`.
 - `test/engine.test.js`: test del motore.
 
 ## Limiti del prototipo
