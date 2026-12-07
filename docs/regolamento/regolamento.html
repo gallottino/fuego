@@ -18,7 +18,7 @@
 <!-- 2 · di cosa si tratta -->
 <section class="pg">
   <div class="rib">Benvenuti a Fuego</div>
-  <div style="position:relative;height:80mm">
+  <div style="position:relative;height:75mm">
     <div style="width:104mm">
       <p class="lead">Fuego è un gioco di carte per <b>2–6 giocatori</b>, fatto di draft, aste e identità segrete.</p>
       <p>A ogni round al centro del tavolo ci sono delle <b>figure</b> da conquistare. Per prenderle si fanno offerte di <b>carisma</b>: chi ne mette di più su una figura se la porta a casa.</p>
@@ -282,3 +282,48 @@
   <div class="figrow"><div class="f"><x-fig f="Fn1" w="26"></x-fig>Silas</div><div class="f"><x-fig f="Fn2" w="26"></x-fig>Malvina</div><div class="f"><x-fig f="Fn3" w="26"></x-fig>Cain</div>
     <div style="flex:1;font-size:9pt;align-self:center">Le figure <b>Nere</b> fanno perdere punti: −2 a chi ha identità Rosso, Verde o Blu, −1 a chi è Nero, 0 a chi è senza fuego.</div></div>
 </section>
+
+<!-- 11 · scheda riassuntiva -->
+<section class="pg">
+  <div class="rib">Riepilogo <small>da tenere a portata di mano</small></div>
+
+  <div class="h2">Un round, passo per passo</div>
+  <div class="cols" style="grid-template-columns:repeat(3,1fr);row-gap:5mm">
+    <div style="border-left:0"><span class="num" style="margin:0 0 1.6mm">1</span><br><b>Figure</b><br><span style="font-size:9pt">Scopri tante figure quanti sono i giocatori.</span></div>
+    <div><span class="num" style="margin:0 0 1.6mm">2</span><br><b>Draft</b><br><span style="font-size:9pt">Mazzetti da 6: scegli 1 e passa a sinistra. Alla fine hai 5 carte.</span></div>
+    <div><span class="num" style="margin:0 0 1.6mm">3</span><br><b>Identità</b><br><span style="font-size:9pt">Il fuego con più carte in mano. Pari al primo posto: senza fuego.</span></div>
+    <div style="border-left:0"><span class="num" style="margin:0 0 1.6mm">4</span><br><b>5 turni</b><br><span style="font-size:9pt">Una carta a turno, scoperta: carisma su una figura o effetto subito.</span></div>
+    <div><span class="num" style="margin:0 0 1.6mm">5</span><br><b>Asta</b><br><span style="font-size:9pt">Su ogni figura vince il carisma più alto. Pareggio: nessuno.</span></div>
+    <div><span class="num" style="margin:0 0 1.6mm">6</span><br><b>Punti</b><br><span style="font-size:9pt">Ogni figura vinta vale secondo la tua identità. Si passa al round dopo.</span></div>
+  </div>
+
+  <div class="sec">
+    <div class="h2">Quanto vale una figura</div>
+    <div data-score></div>
+  </div>
+
+  <div class="sec">
+    <div class="h2">A fine partita</div>
+    <div class="cols" style="grid-template-columns:1fr 1fr">
+      <div><b>Bonus colore</b><br><span style="font-size:9.4pt">Per ogni colore: <b>2 figure +1</b>, <b>3 o più +3</b>. Un solo bonus per colore, Nero compreso.</span></div>
+      <div><b>Chi vince</b><br><span style="font-size:9.4pt">Più punti, bonus compreso. A pari punti, chi ha preso più figure.</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="h2">Punti extra a fine round</div>
+    <ul style="font-size:9.4pt;margin:0"><li><b>Strada spianata</b>: +1 se non hai preso figure.</li>
+    <li><b>Al centro dell’attenzione</b>: +1 se hai vinto almeno 2 figure.</li>
+    <li><b>Confondi le acque</b>: +1 se vinci la figura che hai cambiato.</li></ul>
+  </div>
+
+  <div class="say" style="margin-top:7mm">I round sono tanti quanti i giocatori (4 se siete in 2). Ogni giocatore fa sempre 5 turni.</div>
+</section>
+
+<!-- 12 · retro di copertina -->
+<section class="pg cover back" data-nofolio>
+  <img class="logo" src="docs/regolamento/img/logo.png" alt="Fuego">
+  <div class="sub" style="top:150mm">DRAFT · ASTE · IDENTITÀ SEGRETE</div>
+  <div class="sub" style="top:166mm;font-size:10pt;opacity:.8">2–6 GIOCATORI</div>
+</section>
+

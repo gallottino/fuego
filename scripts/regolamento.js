@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Genera il regolamento illustrato (A4) in PDF, nello stile delle carte.
-//   node scripts/regolamento.js   ->  docs/regolamento-fuego-v0.6.pdf
+//   node scripts/regolamento.js            ->  docs/regolamento-fuego-v0.6.pdf            (A4, 12 pagine)
+//   node scripts/regolamento.js --a5        ->  docs/regolamento-fuego-v0.6-a5.pdf         (A5, una pagina per foglio)
+//   node scripts/regolamento.js --libretto  ->  docs/regolamento-fuego-v0.6-libretto-a4.pdf (A4 orizzontale, 2 pagine A5 per facciata:
+//        stampa fronte-retro "capovolgi sul lato corto", poi piega a meta' i fogli e impilali)
 // Il testo sta in docs/regolamento/regolamento.html, lo stile in regolamento.css; i disegni delle carte, i testi degli effetti
 // e la tabella dei punti si prendono da fuego.html, cosi' restano sempre allineati al gioco (img/hires/ per le carte illustrate).
 'use strict';
@@ -10,7 +13,8 @@ const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'docs', 'regolamento');
-const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', 'regolamento-fuego-v0.6.pdf');
+const MODE = process.argv.includes('--libretto') ? 'libretto' : process.argv.includes('--a5') ? 'a5' : 'a4';
+const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', { a4: 'regolamento-fuego-v0.6.pdf', a5: 'regolamento-fuego-v0.6-a5.pdf', libretto: 'regolamento-fuego-v0.6-libretto-a4.pdf' }[MODE]);
 
 (async () => {
   const css = fs.readFileSync(path.join(DIR, 'regolamento.css'), 'utf8');
@@ -22,7 +26,7 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
   await page.goto('file://' + path.join(ROOT, 'fuego.html'));
   await page.waitForFunction(() => typeof cardHTML === 'function' && typeof EFFL === 'object');
 
-  await page.evaluate(({ css, html }) => {
+  const report = await page.evaluate(({ css, html, MODE }) => {
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
     const wrap = document.createElement('div'); wrap.id = 'rb'; wrap.innerHTML = html;
     document.body.append(wrap);
@@ -63,12 +67,51 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
       ['r:tl', 'g:tr', 'b:bl', 'n:br'].forEach(s => { const [k, pos] = s.split(':'); pg.insertAdjacentHTML('beforeend', `<img class="orb ${pos}" src="docs/regolamento/img/orb-${k}.png" alt="">`); });
       pg.insertAdjacentHTML('beforeend', `<div class="folio">FUEGO · ${i + 1}</div>`);
     });
-  }, { css, html });
+
+    // A5 e libretto: la pagina A4 viene rimpicciolita; i testi piu' piccoli si ingrandiscono per restare leggibili
+    const out = [];
+    if (MODE !== 'a4') {
+      const S = 0.665, W = 148, H = 210, MIN = 10.6, BIG = 1.3;
+      const pgs = [...wrap.querySelectorAll('.pg')];
+      pgs.forEach(pg => pg.querySelectorAll('*').forEach(el => {
+        if (el.closest('.card') || el.closest('svg') || el.closest('.cover') || el.closest('.mk')) return;
+        const pt = parseFloat(getComputedStyle(el).fontSize) * 0.75;
+        if (pt < MIN && el.childNodes.length && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) el.style.fontSize = Math.min(MIN, pt * BIG).toFixed(2) + 'pt';
+      }));
+      const mm = 96 / 25.4;
+      pgs.forEach((pg, i) => { if (pg.classList.contains('cover')) return; // controllo che nulla esca in basso
+        const r0 = pg.getBoundingClientRect(), lim = r0.top + (297 - 11) * mm;
+        let worst = 0;
+        pg.querySelectorAll(':scope > *:not(.orb):not(.folio)').forEach(el => { worst = Math.max(worst, el.getBoundingClientRect().bottom - lim); });
+        if (worst > 0) out.push(`pagina ${i + 1}: eccede di ${(worst / mm).toFixed(1)} mm`);
+      });
+      const wrapPg = pg => {
+        const w = document.createElement('div'); w.className = 'a5'; const dark = pg.classList.contains('cover');
+        w.style.cssText = `position:relative;display:flex;align-items:center;justify-content:center;width:${W}mm;height:${H}mm;overflow:hidden;background:${dark ? '#0e0f12' : '#ebe3cc'}`;
+        pg.style.cssText += `;flex:none;zoom:${S};break-after:auto;page-break-after:auto`;
+        w.append(pg); return w;
+      };
+      const wrapped = pgs.map(wrapPg), n = wrapped.length;
+      wrap.innerHTML = '';
+      const st2 = document.createElement('style');
+      if (MODE === 'a5') {
+        st2.textContent = `@page{size:${W}mm ${H}mm;margin:0}#rb .a5{break-after:page;page-break-after:always}#rb .a5:last-child{break-after:auto;page-break-after:auto}`;
+        wrapped.forEach(w => wrap.append(w));
+      } else {
+        st2.textContent = `@page{size:297mm 210mm;margin:0}#rb .sheet{display:flex;width:297mm;height:210mm;overflow:hidden;break-after:page;page-break-after:always;background:#fff}#rb .sheet:last-child{break-after:auto;page-break-after:auto}#rb .sheet .a5{flex:none;width:148.5mm}`;
+        const side = (l, r) => { const d = document.createElement('div'); d.className = 'sheet'; [l, r].forEach(k => { const c = wrapped[k - 1].cloneNode(true); c.style.width = '148.5mm'; d.append(c); }); wrap.append(d); };
+        for (let k = 0; k < n / 4; k++) { side(n - 2 * k, 2 * k + 1); side(2 * k + 2, n - 2 * k - 1); }
+      }
+      document.head.append(st2);
+    }
+    return out;
+  }, { css, html, MODE });
+  if (report.length) console.warn('ATTENZIONE:', report.join('; '));
 
   await page.emulateMedia({ media: 'print' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => [...document.images].every(i => i.complete));
-  await page.pdf({ path: OUT, format: 'A4', printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, preferCSSPageSize: true });
+  await page.pdf({ path: OUT, width: MODE === 'libretto' ? '297mm' : MODE === 'a5' ? '148mm' : '210mm', height: MODE === 'a4' ? '297mm' : '210mm', printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, preferCSSPageSize: true });
   await browser.close();
   console.log('PDF scritto in', OUT);
 })().catch(e => { console.error(e); process.exit(1); });

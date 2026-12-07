@@ -108,7 +108,7 @@ body{padding:0!important}
 #rb .stats span{display:block;font:700 9.4pt var(--hand);text-transform:uppercase;letter-spacing:.08em}
 #rb .stats small{display:block;font-size:8.2pt;line-height:1.3;color:#444;margin-top:1mm}
 #rb .fu{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm}
-#rb .fu .pt{position:relative;height:33mm;overflow:hidden;border:.5mm solid var(--ink);border-radius:2mm;background:#222}
+#rb .fu .pt{position:relative;height:29mm;overflow:hidden;border:.5mm solid var(--ink);border-radius:2mm;background:#222}
 #rb .fu .pt .card{position:absolute;left:50%;top:-8mm;transform:translateX(-50%);box-shadow:none;border:0}
 #rb .fu h4{margin:2mm 0 0;font-size:15pt}
 #rb .fu small{display:block;font-size:8.4pt;color:#444}
@@ -150,3 +150,5 @@ body{padding:0!important}
 #rb .tl .who{display:flex;flex-direction:row;align-items:flex-start;gap:2.6mm;font:700 8.4pt/1.3 var(--hand);flex:1}
 #rb .tl .who b{display:block;font:400 10.5pt var(--disp);letter-spacing:.05em;margin-bottom:.6mm}
 #rb .tl h3{margin:0 0 2.4mm;padding-top:1.4mm}
+
+#rb .cover.back .logo{top:34mm;width:100mm;height:100mm;margin-left:-50mm}
