@@ -4,6 +4,7 @@
 //   node scripts/regolamento.js --a5        ->  docs/regolamento-fuego-v0.6-a5.pdf         (A5, una pagina per foglio)
 //   node scripts/regolamento.js --libretto  ->  docs/regolamento-fuego-v0.6-libretto-a4.pdf (A4 orizzontale, 2 pagine A5 per facciata:
 //        stampa fronte-retro "capovolgi sul lato corto", poi piega a meta' i fogli e impilali)
+//   node scripts/regolamento.js --libretto --lato-lungo  ->  stesso libretto ma per stampanti che capovolgono sul lato lungo
 // Il testo sta in docs/regolamento/regolamento.html, lo stile in regolamento.css; i disegni delle carte, i testi degli effetti
 // e la tabella dei punti si prendono da fuego.html, cosi' restano sempre allineati al gioco (img/hires/ per le carte illustrate).
 'use strict';
@@ -13,8 +14,9 @@ const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'docs', 'regolamento');
+const LUNGO = process.argv.includes('--lato-lungo'); // libretto per stampanti che capovolgono sul lato lungo: le facciate di retro sono ruotate di 180 gradi
 const MODE = process.argv.includes('--libretto') ? 'libretto' : process.argv.includes('--a5') ? 'a5' : 'a4';
-const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', { a4: 'regolamento-fuego-v0.6.pdf', a5: 'regolamento-fuego-v0.6-a5.pdf', libretto: 'regolamento-fuego-v0.6-libretto-a4.pdf' }[MODE]);
+const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', { a4: 'regolamento-fuego-v0.6.pdf', a5: 'regolamento-fuego-v0.6-a5.pdf', libretto: LUNGO ? 'regolamento-fuego-v0.6-libretto-a4-lato-lungo.pdf' : 'regolamento-fuego-v0.6-libretto-a4.pdf' }[MODE]);
 
 (async () => {
   const css = fs.readFileSync(path.join(DIR, 'regolamento.css'), 'utf8');
@@ -26,7 +28,7 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
   await page.goto('file://' + path.join(ROOT, 'fuego.html'));
   await page.waitForFunction(() => typeof cardHTML === 'function' && typeof EFFL === 'object');
 
-  const report = await page.evaluate(({ css, html, MODE }) => {
+  const report = await page.evaluate(({ css, html, MODE, LUNGO }) => {
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
     const wrap = document.createElement('div'); wrap.id = 'rb'; wrap.innerHTML = html;
     document.body.append(wrap);
@@ -99,13 +101,13 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
         wrapped.forEach(w => wrap.append(w));
       } else {
         st2.textContent = `@page{size:297mm 210mm;margin:0}#rb .sheet{display:flex;width:297mm;height:210mm;overflow:hidden;break-after:page;page-break-after:always;background:#fff}#rb .sheet:last-child{break-after:auto;page-break-after:auto}#rb .sheet .a5{flex:none;width:148.5mm}`;
-        const side = (l, r) => { const d = document.createElement('div'); d.className = 'sheet'; [l, r].forEach(k => { const c = wrapped[k - 1].cloneNode(true); c.style.width = '148.5mm'; d.append(c); }); wrap.append(d); };
-        for (let k = 0; k < n / 4; k++) { side(n - 2 * k, 2 * k + 1); side(2 * k + 2, n - 2 * k - 1); }
+        const side = (l, r, retro) => { const d = document.createElement('div'); d.className = 'sheet'; if (LUNGO && retro) d.style.transform = 'rotate(180deg)'; [l, r].forEach(k => { const c = wrapped[k - 1].cloneNode(true); c.style.width = '148.5mm'; d.append(c); }); wrap.append(d); };
+        for (let k = 0; k < n / 4; k++) { side(n - 2 * k, 2 * k + 1, false); side(2 * k + 2, n - 2 * k - 1, true); }
       }
       document.head.append(st2);
     }
     return out;
-  }, { css, html, MODE });
+  }, { css, html, MODE, LUNGO });
   if (report.length) console.warn('ATTENZIONE:', report.join('; '));
 
   await page.emulateMedia({ media: 'print' });
