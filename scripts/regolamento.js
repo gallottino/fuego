@@ -47,7 +47,7 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
       put(el, `<div class="eff" style="--c:${COL[c[0]]}">${cardHTML(c, { full: true })}<div><h4>${esc(cardName(c))}</h4><p>${esc(EFFL[eff(c)] || '')}</p></div></div>`, null);
       // la carta dentro .eff ha la sua larghezza fissa
     });
-    wrap.querySelectorAll('.eff .card').forEach(c => c.style.setProperty('--cw', '22mm'));
+    wrap.querySelectorAll('.effs .eff .card').forEach(c => c.style.setProperty('--cw', c.closest('.effs').classList.contains('big') ? '32mm' : '22mm'));
 
     // tabella dei punti
     const flame = k => `<img src="docs/regolamento/img/orb-${k}.png" alt="">`;
@@ -59,8 +59,9 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
 
     // cornici (le quattro sfere come sul retro delle carte) e numero di pagina
     [...wrap.querySelectorAll('.pg')].forEach((pg, i) => {
+      if (pg.hasAttribute('data-nofolio')) return; // la copertina resta pulita: niente sfere ne' numero
       ['r:tl', 'g:tr', 'b:bl', 'n:br'].forEach(s => { const [k, pos] = s.split(':'); pg.insertAdjacentHTML('beforeend', `<img class="orb ${pos}" src="docs/regolamento/img/orb-${k}.png" alt="">`); });
-      if (!pg.hasAttribute('data-nofolio')) pg.insertAdjacentHTML('beforeend', `<div class="folio">FUEGO · ${i + 1}</div>`);
+      pg.insertAdjacentHTML('beforeend', `<div class="folio">FUEGO · ${i + 1}</div>`);
     });
   }, { css, html });
 

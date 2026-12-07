@@ -1,62 +1,60 @@
-<!-- Pagine del regolamento, a tavole di fumetto. I tag x-card, x-fig, x-eff, x-orb e x-back vengono sostituiti da scripts/regolamento.js
+<!-- Pagine del regolamento. I tag x-card, x-fig, x-eff, x-orb e x-back vengono sostituiti da scripts/regolamento.js
      con il disegno vero delle carte (e con i testi degli effetti presi da fuego.html). -->
 
 <!-- 1 · copertina -->
 <section class="pg cover" data-nofolio>
   <div class="ver">REGOLAMENTO · v0.6</div>
-  <div class="kick"><span class="cp">DRAFT · ASTE · IDENTITÀ SEGRETE</span></div>
   <img class="logo" src="docs/regolamento/img/logo.png" alt="Fuego">
   <h1>REGOLAMENTO</h1>
-  <div class="sub"><span class="cp" style="font-size:11pt;padding:1.6mm 5mm">DA 2 A 6 GIOCATORI</span></div>
+  <div class="sub">2–6 GIOCATORI · DRAFT, ASTE E IDENTITÀ SEGRETE</div>
   <div class="fan">
-    <x-fig f="Fr1" w="56" style="left:-112mm;transform:rotate(-13deg);transform-origin:50% 100%"></x-fig>
-    <x-fig f="Fb1" w="56" style="left:-70mm;transform:rotate(-4deg);transform-origin:50% 100%"></x-fig>
-    <x-fig f="Fg1" w="56" style="left:-14mm;transform:rotate(5deg);transform-origin:50% 100%"></x-fig>
-    <x-fig f="Fn1" w="56" style="left:28mm;transform:rotate(14deg);transform-origin:50% 100%"></x-fig>
+    <x-fig f="Fr1" w="54" style="left:-110mm;transform:rotate(-13deg);transform-origin:50% 100%"></x-fig>
+    <x-fig f="Fb1" w="54" style="left:-68mm;transform:rotate(-4deg);transform-origin:50% 100%"></x-fig>
+    <x-fig f="Fg1" w="54" style="left:-12mm;transform:rotate(5deg);transform-origin:50% 100%"></x-fig>
+    <x-fig f="Fn1" w="54" style="left:30mm;transform:rotate(14deg);transform-origin:50% 100%"></x-fig>
   </div>
 </section>
 
 <!-- 2 · di cosa si tratta -->
 <section class="pg">
-  <div class="tt"><small>TAVOLA 1 · L’IDEA</small>Benvenuti a Fuego</div>
+  <div class="rib">Benvenuti a Fuego</div>
+  <div style="position:relative;height:80mm">
+    <div style="width:104mm">
+      <p class="lead">Fuego è un gioco di carte per <b>2–6 giocatori</b>, fatto di draft, aste e identità segrete.</p>
+      <p>A ogni round al centro del tavolo ci sono delle <b>figure</b> da conquistare. Per prenderle si fanno offerte di <b>carisma</b>: chi ne mette di più su una figura se la porta a casa.</p>
+      <p>Ma quanto vale una figura dipende da una cosa che gli altri non sanno: <b>chi sei tu</b> in quel round. Ogni carta che giochi può tradirti, quindi giocare bene vuol dire anche saper nascondersi.</p>
+      <div class="quote">Vince chi ha più punti<br>dopo tutti i round.</div>
+    </div>
+    <x-fig f="Fb2" w="40" style="position:absolute;right:30mm;top:2mm;transform:rotate(-4deg)"></x-fig>
+    <x-fig f="Fr2" w="40" style="position:absolute;right:-4mm;top:6mm;transform:rotate(6deg)"></x-fig>
+  </div>
 
-  <div class="pn rays sl1 t-r" style="--tint:#a8352a;--tint2:#e8a64a;margin-bottom:6mm">
-    <div class="in" style="height:68mm;padding:0">
-      <div style="position:absolute;left:5mm;top:4mm;width:86mm;display:flex;flex-direction:column;gap:3.4mm">
-        <span class="cp" style="font-size:9.6pt">Fuego è un gioco di carte per <b>2–6 giocatori</b>, fatto di draft, aste e identità segrete.</span>
-        <span class="cp" style="font-size:9pt;background:#fffdf4">A ogni round al centro del tavolo ci sono delle <b>figure</b> da conquistare, con offerte di <b>carisma</b>. Chi ne mette di più se la porta a casa.</span>
-      </div>
-      <div class="say" style="position:absolute;left:6mm;bottom:6mm;width:80mm;font-size:9pt">Ma quanto vale una figura dipende da <u>chi sei tu</u> in quel round… e questo gli altri non lo sanno!</div>
-      <x-fig f="Fr2" w="30" style="position:absolute;left:94mm;top:11mm;transform:rotate(-8deg)"></x-fig>
-      <x-fig f="Fb2" w="30" style="position:absolute;left:112mm;top:7mm;transform:rotate(-1deg)"></x-fig>
-      <x-fig f="Fg2" w="30" style="position:absolute;left:132mm;top:11mm;transform:rotate(6deg)"></x-fig>
-      <x-fig f="Fn3" w="30" style="position:absolute;left:149mm;top:17mm;transform:rotate(12deg)"></x-fig>
-      <span class="sfx" style="right:6mm;bottom:3mm;transform:rotate(-5deg);font-size:19pt">Vince chi ha più punti!</span>
+  <div class="sec" style="margin-top:4mm">
+    <div class="h2">Cosa c’è nella scatola</div>
+    <div class="stats">
+      <div><b>12</b><span>figure</span><small>3 per fuego, da conquistare a ogni round</small></div>
+      <div><b>20</b><span>carisma</span><small>5 per fuego, valore da 1 a 5: sono le offerte</small></div>
+      <div><b>16</b><span>effetti</span><small>4 per fuego, tutti diversi: si applicano subito</small></div>
+      <div><b>×3 +2</b><span>segnalini</span><small>bonus da mettere su carisma e figure</small></div>
     </div>
   </div>
 
-  <h3>Cosa c’è nella scatola</h3>
-  <div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:4.5mm;margin-bottom:6mm">
-    <div class="pn sl1 t-y"><div class="in" style="padding:3mm 3.5mm;text-align:center"><div style="font:400 30pt/1 var(--disp)">12</div><b>figure</b><div style="font-size:8pt;line-height:1.3">3 per fuego: si conquistano a ogni round</div></div></div>
-    <div class="pn sl2 t-y"><div class="in" style="padding:3mm 3.5mm;text-align:center"><div style="font:400 30pt/1 var(--disp)">20</div><b>carisma</b><div style="font-size:8pt;line-height:1.3">5 per fuego, valore da 1 a 5: sono le offerte</div></div></div>
-    <div class="pn sl6 t-y"><div class="in" style="padding:3mm 3.5mm;text-align:center"><div style="font:400 30pt/1 var(--disp)">16</div><b>effetti</b><div style="font-size:8pt;line-height:1.3">4 per fuego, tutti diversi: si applicano subito</div></div></div>
-    <div class="pn sl5 t-y"><div class="in" style="padding:3mm 3.5mm;text-align:center"><div style="font:400 30pt/1 var(--disp)">×3 +2</div><b>segnalini</b><div style="font-size:8pt;line-height:1.3">bonus da mettere sui carisma e sulle figure</div></div></div>
+  <div class="sec">
+    <div class="h2">I quattro fuego</div>
+    <div class="fu">
+      <div><div class="pt"><x-fig f="Fr1" w="38"></x-fig></div><h4 style="color:var(--r)">Rosso</h4><small>sguardi, flirt e occhiolini</small></div>
+      <div><div class="pt"><x-fig f="Fg1" w="38"></x-fig></div><h4 style="color:var(--g)">Verde</h4><small>simpatia e premure</small></div>
+      <div><div class="pt"><x-fig f="Fb1" w="38"></x-fig></div><h4 style="color:var(--b)">Blu</h4><small>fascino misterioso</small></div>
+      <div><div class="pt"><x-fig f="Fn1" w="38"></x-fig></div><h4 style="color:var(--n)">Nero</h4><small>cattiverie e sgambetti</small></div>
+    </div>
   </div>
 
-  <h3>I quattro fuego</h3>
-  <div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:4.5mm;margin-bottom:6mm">
-    <div class="pn sl1 t-r"><div class="in" style="padding:0;height:32mm;overflow:hidden"><x-fig f="Fr1" w="38" style="position:absolute;left:-1mm;top:-13mm"></x-fig><div class="cp" style="position:absolute;left:2mm;right:2mm;bottom:2mm;text-align:center;font-size:8.2pt;padding:.8mm 1mm"><b style="font:400 12pt var(--disp);letter-spacing:.05em;color:var(--r)">ROSSO</b><br>flirt e occhiolini</div></div></div>
-    <div class="pn sl2 t-g"><div class="in" style="padding:0;height:32mm;overflow:hidden"><x-fig f="Fg1" w="38" style="position:absolute;left:-1mm;top:-13mm"></x-fig><div class="cp" style="position:absolute;left:2mm;right:2mm;bottom:2mm;text-align:center;font-size:8.2pt;padding:.8mm 1mm"><b style="font:400 12pt var(--disp);letter-spacing:.05em;color:var(--g)">VERDE</b><br>simpatia e premure</div></div></div>
-    <div class="pn sl6 t-b"><div class="in" style="padding:0;height:32mm;overflow:hidden"><x-fig f="Fb1" w="38" style="position:absolute;left:-1mm;top:-13mm"></x-fig><div class="cp" style="position:absolute;left:2mm;right:2mm;bottom:2mm;text-align:center;font-size:8.2pt;padding:.8mm 1mm"><b style="font:400 12pt var(--disp);letter-spacing:.05em;color:var(--b)">BLU</b><br>fascino misterioso</div></div></div>
-    <div class="pn sl5 t-n"><div class="in" style="padding:0;height:32mm;overflow:hidden"><x-fig f="Fn1" w="38" style="position:absolute;left:-1mm;top:-13mm"></x-fig><div class="cp" style="position:absolute;left:2mm;right:2mm;bottom:2mm;text-align:center;font-size:8.2pt;padding:.8mm 1mm"><b style="font:400 12pt var(--disp);letter-spacing:.05em;color:var(--n)">NERO</b><br>cattiverie e sgambetti</div></div></div>
-  </div>
-
-  <h3>Come si leggono le carte</h3>
-  <div class="pn sl3 t-y"><div class="in" style="padding:4mm 5mm">
+  <div class="sec">
+    <div class="h2">Come si leggono le carte</div>
     <div class="row" style="gap:7mm;align-items:flex-start">
-      <div class="stage"><x-card c="g2" w="30"></x-card><span class="mk" style="left:12%;top:6%">1</span><span class="mk" style="left:78%;top:6%">2</span><span class="mk" style="left:97%;top:91%">3</span></div>
-      <div class="stage"><x-card c="gpremuroso" w="30"></x-card><span class="mk" style="left:90%;top:6%">2</span><span class="mk" style="left:97%;top:91%">4</span></div>
-      <div class="stage"><x-fig f="Fb2" w="30"></x-fig><span class="mk" style="left:90%;top:6%">2</span><span class="mk" style="left:97%;top:50%">5</span></div>
+      <div class="stage"><x-card c="g2" w="24"></x-card><span class="mk" style="left:12%;top:6%">1</span><span class="mk" style="left:78%;top:6%">2</span><span class="mk" style="left:97%;top:91%">3</span></div>
+      <div class="stage"><x-card c="gpremuroso" w="24"></x-card><span class="mk" style="left:90%;top:6%">2</span><span class="mk" style="left:97%;top:91%">4</span></div>
+      <div class="stage"><x-fig f="Fb2" w="24"></x-fig><span class="mk" style="left:90%;top:6%">2</span><span class="mk" style="left:97%;top:50%">5</span></div>
       <div class="legend" style="flex:1"><ul>
         <li><span class="mk">1</span><b>Valore</b>: solo sui carisma. Quanto pesa la tua offerta.</li>
         <li><span class="mk">2</span><b>Nome</b> della carta (o della figura).</li>
@@ -65,182 +63,222 @@
         <li><span class="mk">5</span>Le <b>figure</b> non hanno valore: sono il premio.</li>
       </ul><div style="font-size:8.4pt">Il colore della cornice è sempre il fuego della carta.</div></div>
     </div>
-  </div></div>
+  </div>
 </section>
 
 <!-- 3 · preparazione e draft -->
 <section class="pg">
-  <div class="tt"><small>TAVOLA 2 · PRIMA DI GIOCARE</small>Preparazione del round</div>
+  <div class="rib">Preparazione <small>di ogni round</small></div>
 
-  <div class="grid2" style="gap:6mm;margin-bottom:6mm">
-    <div class="pn sl1 t-y step"><div class="in" style="height:66mm">
-      <h3 style="display:flex;align-items:center"><span class="num">1</span>Scopri le figure</h3>
-      <p style="font-size:9pt">Al centro metti <b>tante figure quanti sono i giocatori</b>, pescate a caso dalle 12.</p>
-      <div class="fan" style="position:absolute;left:50%;margin-left:-23mm;bottom:3mm;width:46mm;height:34mm"><x-fig f="Fr3" w="20" style="left:0;transform:rotate(-10deg)"></x-fig><x-fig f="Fb3" w="20" style="left:13mm"></x-fig><x-fig f="Fn2" w="20" style="left:26mm;transform:rotate(10deg)"></x-fig></div>
-    </div></div>
-    <div class="pn sl2 t-y step"><div class="in" style="height:66mm">
-      <h3 style="display:flex;align-items:center"><span class="num">2</span>Forma i mazzetti</h3>
-      <p style="font-size:9pt">Mescola le 36 carte e dai a ognuno un <b>mazzetto da 6</b>, coperto. Le avanzate non si usano.</p>
-      <div class="fan" style="position:absolute;left:50%;margin-left:-23mm;bottom:3mm;width:46mm;height:34mm"><x-back w="19" style="left:0;transform:rotate(-12deg)"></x-back><x-back w="19" style="left:10mm;transform:rotate(-4deg)"></x-back><x-back w="19" style="left:20mm;transform:rotate(4deg)"></x-back><x-back w="19" style="left:28mm;transform:rotate(12deg)"></x-back></div>
-    </div></div>
+  <div class="stepr">
+    <div><h3 style="display:flex;align-items:center"><span class="num">1</span>Scopri le figure</h3>
+      <p style="margin:0">Al centro del tavolo metti <b>tante figure quanti sono i giocatori</b>, pescate a caso dalle 12. Sono quello che vi contenderete in questo round.</p></div>
+    <div class="art"><div class="fan" style="width:56mm;height:42mm"><x-fig f="Fr3" w="22" style="left:0;transform:rotate(-10deg)"></x-fig><x-fig f="Fb3" w="22" style="left:17mm"></x-fig><x-fig f="Fn2" w="22" style="left:34mm;transform:rotate(10deg)"></x-fig></div></div>
   </div>
-
-  <div class="pn sl3 t-b" style="margin-bottom:6mm"><div class="in" style="padding:4mm 5mm">
-    <div class="row" style="gap:6mm;align-items:center">
-      <div style="flex:1" class="step"><h3 style="display:flex;align-items:center"><span class="num">3</span>Draft</h3>
-        <p>Ognuno guarda il proprio mazzetto, <b>sceglie 1 carta</b> e passa il resto al giocatore successivo, in <b>senso orario</b>. Si ripete con il mazzetto che arriva.</p>
-        <p style="margin:0">Quando restano <b>2 carte</b>, se ne sceglie una e l’altra si scarta. Alla fine ognuno ha <b>5 carte</b> in mano.</p></div>
-      <svg viewBox="0 0 200 200" style="width:46mm;height:46mm;flex:none" aria-hidden="true">
-        <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17181d"/></marker></defs>
-        <g fill="none" stroke="#17181d" stroke-width="3.4" marker-end="url(#ah)"><path d="M120 38 Q165 42 170 80"/><path d="M170 120 Q165 160 128 164"/><path d="M80 164 Q35 160 30 122"/><path d="M30 82 Q35 40 76 36"/></g>
-        <g font-family="Bangers" font-size="22" text-anchor="middle" fill="#17181d">
-          <rect x="80" y="12" width="40" height="52" rx="4" fill="#fffdf4" stroke="#17181d" stroke-width="3.4"/><text x="100" y="45">A</text>
-          <rect x="136" y="74" width="40" height="52" rx="4" fill="#fffdf4" stroke="#17181d" stroke-width="3.4"/><text x="156" y="107">B</text>
-          <rect x="80" y="136" width="40" height="52" rx="4" fill="#fffdf4" stroke="#17181d" stroke-width="3.4"/><text x="100" y="169">C</text>
-          <rect x="24" y="74" width="40" height="52" rx="4" fill="#fffdf4" stroke="#17181d" stroke-width="3.4"/><text x="44" y="107">D</text>
-        </g>
-      </svg>
-    </div>
-  </div></div>
-
-  <div class="pn dark sl4" style="margin-bottom:6mm"><div class="in" style="padding:4.5mm 5mm">
-    <h3 style="display:flex;align-items:center;color:#ffd23d"><span class="num">4</span>La tua identità segreta</h3>
-    <p style="font-size:9.4pt">Guarda le tue 5 carte: <b>il fuego che ne ha di più è la tua identità</b> per questo round. Se due fuego sono pari al primo posto (per esempio 2‑2‑1) sei <b>«senza fuego»</b>. Cambia a ogni round e resta segreta, ma ogni carta che giochi ne rivela un indizio.</p>
-    <div class="row" style="gap:5mm;margin-top:3mm;justify-content:space-between">
-      <div style="text-align:center"><div class="row" style="gap:0;justify-content:center"><x-card c="r1" w="14"></x-card><x-card c="r2" w="14" style="margin-left:-5mm"></x-card><x-card c="rbrace" w="14" style="margin-left:-5mm"></x-card><x-card c="g1" w="14" style="margin-left:-5mm"></x-card><x-card c="b1" w="14" style="margin-left:-5mm"></x-card></div>
-        <div style="margin-top:2.4mm;font-size:8.6pt">3 rosse, 1 verde, 1 blu<br><span class="cp" style="background:#c4493c;color:#fff;margin-top:1mm;font:400 11pt var(--disp);letter-spacing:.05em">SEI ROSSO</span></div></div>
-      <div style="text-align:center"><div class="row" style="gap:0;justify-content:center"><x-card c="g1" w="14"></x-card><x-card c="g2" w="14" style="margin-left:-5mm"></x-card><x-card c="g3" w="14" style="margin-left:-5mm"></x-card><x-card c="b5" w="14" style="margin-left:-5mm"></x-card><x-card c="r1" w="14" style="margin-left:-5mm"></x-card></div>
-        <div style="margin-top:2.4mm;font-size:8.6pt">3 verdi, 1 blu, 1 rossa<br><span class="cp" style="background:#3f9b5f;color:#fff;margin-top:1mm;font:400 11pt var(--disp);letter-spacing:.05em">SEI VERDE</span></div></div>
-      <div style="text-align:center"><div class="row" style="gap:0;justify-content:center"><x-card c="r1" w="14"></x-card><x-card c="r2" w="14" style="margin-left:-5mm"></x-card><x-card c="g1" w="14" style="margin-left:-5mm"></x-card><x-card c="g2" w="14" style="margin-left:-5mm"></x-card><x-card c="b1" w="14" style="margin-left:-5mm"></x-card></div>
-        <div style="margin-top:2.4mm;font-size:8.6pt">2 rosse, 2 verdi, 1 blu<br><span class="cp" style="margin-top:1mm;font:400 11pt var(--disp);letter-spacing:.05em">SENZA FUEGO</span></div></div>
-    </div>
-  </div></div>
-
-  <div class="say r">Si fanno tanti round quanti sono i giocatori (<b>4 round</b> se siete in 2). Il primo a giocare cambia a ogni round, in senso orario.</div>
+  <div class="stepr">
+    <div><h3 style="display:flex;align-items:center"><span class="num">2</span>Forma i mazzetti</h3>
+      <p style="margin:0">Mescola le 36 carte di gioco (carisma ed effetti) e dai a ogni giocatore un <b>mazzetto da 6 carte</b>, coperto. Le carte che avanzano non si usano.</p></div>
+    <div class="art"><div class="fan" style="width:56mm;height:40mm"><x-back w="20" style="left:0;transform:rotate(-12deg)"></x-back><x-back w="20" style="left:12mm;transform:rotate(-4deg)"></x-back><x-back w="20" style="left:24mm;transform:rotate(4deg)"></x-back><x-back w="20" style="left:35mm;transform:rotate(12deg)"></x-back></div></div>
+  </div>
+  <div class="stepr">
+    <div><h3 style="display:flex;align-items:center"><span class="num">3</span>Draft</h3>
+      <p>Ognuno guarda il proprio mazzetto, <b>sceglie 1 carta</b> e passa il resto al giocatore successivo, in <b>senso orario</b>. Si ripete con il mazzetto che arriva.</p>
+      <p style="margin:0">Quando restano <b>2 carte</b>, se ne sceglie una e l’altra viene scartata. Alla fine ogni giocatore ha <b>5 carte</b> in mano.</p></div>
+    <div class="art"><svg viewBox="0 0 200 200" style="width:42mm;height:42mm" aria-hidden="true">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17181d"/></marker></defs>
+      <g fill="none" stroke="#17181d" stroke-width="3" marker-end="url(#ah)"><path d="M120 38 Q165 42 170 80"/><path d="M170 120 Q165 160 128 164"/><path d="M80 164 Q35 160 30 122"/><path d="M30 82 Q35 40 76 36"/></g>
+      <g font-family="Bangers" font-size="22" text-anchor="middle" fill="#17181d">
+        <rect x="80" y="12" width="40" height="52" rx="4" fill="#f5efdc" stroke="#17181d" stroke-width="3"/><text x="100" y="45">A</text>
+        <rect x="136" y="74" width="40" height="52" rx="4" fill="#f5efdc" stroke="#17181d" stroke-width="3"/><text x="156" y="107">B</text>
+        <rect x="80" y="136" width="40" height="52" rx="4" fill="#f5efdc" stroke="#17181d" stroke-width="3"/><text x="100" y="169">C</text>
+        <rect x="24" y="74" width="40" height="52" rx="4" fill="#f5efdc" stroke="#17181d" stroke-width="3"/><text x="44" y="107">D</text>
+      </g></svg></div>
+  </div>
+  <div class="stepr" style="grid-template-columns:1fr">
+    <div><h3 style="display:flex;align-items:center"><span class="num">4</span>La tua identità segreta</h3>
+      <p>Guarda le tue 5 carte: <b>il fuego che ne ha di più è la tua identità</b> per questo round. Se due fuego sono pari al primo posto (per esempio 2‑2‑1) sei <b>«senza fuego»</b>. L’identità cambia a ogni round, secondo il draft, e resta segreta: ma ogni carta che giochi ne rivela un indizio.</p>
+      <div class="row" style="gap:5mm;margin-top:4mm;justify-content:space-between">
+        <div style="text-align:center"><div class="row" style="gap:0;justify-content:center"><x-card c="r1" w="15"></x-card><x-card c="r2" w="15" style="margin-left:-5.2mm"></x-card><x-card c="rbrace" w="15" style="margin-left:-5.2mm"></x-card><x-card c="g1" w="15" style="margin-left:-5.2mm"></x-card><x-card c="b1" w="15" style="margin-left:-5.2mm"></x-card></div>
+          <div style="margin-top:2mm;font-size:8.6pt">3 rosse, 1 verde, 1 blu<br><b style="color:var(--r)">Sei Rosso</b></div></div>
+        <div style="text-align:center"><div class="row" style="gap:0;justify-content:center"><x-card c="g1" w="15"></x-card><x-card c="g2" w="15" style="margin-left:-5.2mm"></x-card><x-card c="g3" w="15" style="margin-left:-5.2mm"></x-card><x-card c="b5" w="15" style="margin-left:-5.2mm"></x-card><x-card c="r1" w="15" style="margin-left:-5.2mm"></x-card></div>
+          <div style="margin-top:2mm;font-size:8.6pt">3 verdi, 1 blu, 1 rossa<br><b style="color:var(--g)">Sei Verde</b></div></div>
+        <div style="text-align:center"><div class="row" style="gap:0;justify-content:center"><x-card c="r1" w="15"></x-card><x-card c="r2" w="15" style="margin-left:-5.2mm"></x-card><x-card c="g1" w="15" style="margin-left:-5.2mm"></x-card><x-card c="g2" w="15" style="margin-left:-5.2mm"></x-card><x-card c="b1" w="15" style="margin-left:-5.2mm"></x-card></div>
+          <div style="margin-top:2mm;font-size:8.6pt">2 rosse, 2 verdi, 1 blu<br><b>Senza fuego</b></div></div>
+      </div></div>
+  </div>
+  <div class="say r" style="margin-top:3mm">Si fanno tanti round quanti sono i giocatori (<b>4 round</b> se siete in 2). Il primo a giocare cambia a ogni round, in senso orario.</div>
 </section>
 
 <!-- 4 · giocare le carte -->
 <section class="pg">
-  <div class="tt"><small>TAVOLA 3 · IL TURNO</small>Giocare le carte</div>
-  <p class="lead" style="max-width:150mm">Si gioca <b>una carta per turno</b>, dal primo giocatore e in senso orario. Non si può passare. Tutte le carte si giocano <b>scoperte</b>.</p>
+  <div class="rib">Giocare le carte</div>
+  <p class="lead" style="max-width:150mm">Si gioca <b>una carta per turno</b>, a partire dal primo giocatore e in senso orario. Non si può passare. Tutte le carte si giocano <b>scoperte</b>.</p>
 
-  <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;gap:5mm;margin-bottom:6mm">
-    <div class="pn sl1 t-y"><div class="in" style="height:50mm"><h3>Carisma</h3><p style="font-size:9.2pt">Mettilo <b>vicino a una figura</b>: è la tua offerta. I carisma sulla stessa figura si sommano e restano lì finché un effetto non li sposta o li scarta.</p></div></div>
-    <div class="pn sl2 t-y"><div class="in" style="height:50mm"><h3>Effetto</h3><p style="font-size:9.2pt">Si <b>applica subito</b>, poi la carta va negli scarti davanti a te. Se non c’è un bersaglio la carta si gioca lo stesso e non fa nulla.</p></div></div>
-    <div class="pn sl6 t-y"><div class="in" style="height:50mm"><h3>5 turni a testa</h3><p style="font-size:9.2pt">Ognuno fa sempre <b>5 turni</b>: a fine round la mano è vuota per tutti. Un effetto che fa giocare un’altra carta fa parte dello stesso turno.</p></div></div>
+  <div class="cols" style="grid-template-columns:1fr 1fr 1fr;margin:5mm 0 0">
+    <div><h3>Carisma</h3><p style="font-size:9.2pt">Mettilo <b>vicino a una figura</b>: è la tua offerta. I carisma sulla stessa figura si sommano. Restano lì finché un effetto non li sposta o li scarta.</p></div>
+    <div><h3>Effetto</h3><p style="font-size:9.2pt">Si <b>applica subito</b>, poi la carta va negli scarti davanti a te. Se non c’è un bersaglio la carta si gioca lo stesso e non fa nulla.</p></div>
+    <div><h3>5 turni a testa</h3><p style="font-size:9.2pt">Ogni giocatore fa sempre <b>5 turni</b> e a fine round la mano è vuota per tutti. Un effetto che fa giocare un’altra carta fa parte dello stesso turno.</p></div>
   </div>
 
-  <div class="grid2" style="grid-template-columns:62mm 1fr;gap:6mm;margin-bottom:6mm;align-items:stretch">
-    <div class="pn sl5 t-g"><div class="in" style="height:100%;padding:4mm 4.5mm"><h3>Dove vanno le carte</h3>
-      <p style="font-size:9pt;margin-bottom:1.6mm"><b>Mano</b>: le carte non ancora giocate. Solo tu le vedi.</p>
-      <p style="font-size:9pt;margin-bottom:1.6mm"><b>Offerte</b>: i carisma giocati accanto a una figura.</p>
-      <p style="font-size:9pt;margin:0"><b>Scarti</b>: davanti a ogni giocatore, con gli effetti già giocati e i carisma scartati. Sempre visibili.</p></div></div>
-    <div class="pn dark sl3"><div class="in" style="height:44mm;padding:0">
-      <x-fig f="Fn1" w="26" style="position:absolute;right:6mm;top:3mm;transform:rotate(5deg)"></x-fig>
-      <span class="cp" style="position:absolute;left:5mm;top:5mm;max-width:84mm">Tieni nascosta la tua identità il più a lungo possibile!</span>
-      <div class="say" style="position:absolute;left:5mm;bottom:6mm;width:82mm;font-size:9pt">Ogni carta che giochi è un indizio: scegli con cura cosa mostrare.</div>
-    </div></div>
-  </div>
-
-  <h3>Chi vince una figura?</h3>
-  <div class="pn rays sl1" style="--tint:#2d5fb8;--tint2:#9db7e6"><div class="in" style="height:74mm;padding:0">
-    <span class="cp" style="position:absolute;left:5mm;top:5mm;width:78mm">Quando tutti hanno giocato, per ogni figura <b>vince chi ha la somma di carisma più alta</b>, bonus compresi (segnalini, +1 di Re della serata).</span>
-    <span class="cp" style="position:absolute;left:5mm;top:34mm;width:78mm;background:#fffdf4">Se c’è un <b>pareggio</b>, o se nessuno ha fatto offerte su quella figura, <b>nessuno la prende</b>.</span>
-    <x-fig f="Fb1" w="32" style="position:absolute;left:96mm;top:7mm;transform:rotate(-3deg)"></x-fig>
-    <div style="position:absolute;left:132mm;top:7mm;width:42mm;font:700 8pt var(--hand)">
-      <div style="position:relative;height:26mm"><x-card c="b5" w="17" style="position:absolute;left:0;top:0"></x-card><div style="position:absolute;left:19mm;top:4mm;color:#fff"><b style="font:400 11pt var(--disp);letter-spacing:.05em">Marta</b><br>5 = <b>5</b></div></div>
-      <div style="position:relative;height:36mm"><x-card c="g3" w="17" style="position:absolute;left:0;top:0"></x-card><x-card c="r1" w="17" style="position:absolute;left:9mm;top:6mm"></x-card><div style="position:absolute;left:28mm;top:4mm;color:#fff"><b style="font:400 11pt var(--disp);letter-spacing:.05em">Gigi</b><br>3 + 1 = <b>4</b></div></div>
+  <div class="sec">
+    <div class="h2">Dove vanno le carte</div>
+    <div class="cols" style="grid-template-columns:1fr 1fr 1fr">
+      <div><b>Mano</b><br><span style="font-size:9pt">Le carte non ancora giocate. Solo tu le vedi.</span></div>
+      <div><b>Offerte</b><br><span style="font-size:9pt">I carisma giocati accanto a una figura.</span></div>
+      <div><b>Scarti</b><br><span style="font-size:9pt">Davanti a ogni giocatore: effetti già giocati e carisma scartati. Sempre visibili.</span></div>
     </div>
-    <span class="sfx" style="left:6mm;bottom:4mm;transform:rotate(-4deg)">Elara è di Marta!</span>
-  </div></div>
+  </div>
+
+  <div class="sec">
+    <div class="h2">Chi vince una figura?</div>
+    <div class="row" style="gap:9mm;align-items:center">
+      <div style="flex:1">
+        <p>Quando tutti hanno giocato la loro mano, per ogni figura <b>vince chi ha la somma di carisma più alta</b>, bonus compresi (segnalini, +1 di Re della serata).</p>
+        <p>Se c’è un <b>pareggio</b>, o se nessuno ha fatto offerte su quella figura, <b>nessuno la prende</b>.</p>
+        <div class="say" style="margin-top:6mm">Tieni nascosta la tua identità il più a lungo possibile!</div>
+      </div>
+      <div class="stage" style="width:90mm;height:82mm">
+        <x-fig f="Fb1" w="38" style="position:absolute;left:0;top:0"></x-fig>
+        <div style="position:absolute;left:44mm;top:3mm;font:700 8.6pt var(--hand);width:46mm">
+          <div style="position:relative;height:30mm"><x-card c="b5" w="20" style="position:absolute;left:0;top:0"></x-card><div style="position:absolute;left:23mm;top:5mm"><b style="font:400 12pt var(--disp);letter-spacing:.05em">Marta</b><br>5 = <b>5</b></div></div>
+          <div style="position:relative;height:40mm"><x-card c="g3" w="20" style="position:absolute;left:0;top:0"></x-card><x-card c="r1" w="20" style="position:absolute;left:11mm;top:7mm"></x-card><div style="position:absolute;left:34mm;top:5mm"><b style="font:400 12pt var(--disp);letter-spacing:.05em">Gigi</b><br>3 + 1 = <b>4</b></div></div>
+        </div>
+      </div>
+    </div>
+    <p style="font:700 10pt var(--hand);margin:2mm 0 0">Marta ha più carisma: Elara è sua.</p>
+  </div>
+
+  <div class="sec" style="margin-top:5mm">
+    <div class="h2">Il round in breve</div>
+    <div class="cols" style="grid-template-columns:repeat(6,1fr)">
+      <div style="text-align:center;padding:0 2mm;font-size:8.4pt;line-height:1.3"><span class="num" style="margin:0 0 1.2mm">1</span><br>Si scoprono le figure</div>
+      <div style="text-align:center;padding:0 2mm;font-size:8.4pt;line-height:1.3"><span class="num" style="margin:0 0 1.2mm">2</span><br>Draft: 5 carte in mano</div>
+      <div style="text-align:center;padding:0 2mm;font-size:8.4pt;line-height:1.3"><span class="num" style="margin:0 0 1.2mm">3</span><br>Guardi la tua identità</div>
+      <div style="text-align:center;padding:0 2mm;font-size:8.4pt;line-height:1.3"><span class="num" style="margin:0 0 1.2mm">4</span><br>5 turni, una carta a testa</div>
+      <div style="text-align:center;padding:0 2mm;font-size:8.4pt;line-height:1.3"><span class="num" style="margin:0 0 1.2mm">5</span><br>Si assegnano le figure</div>
+      <div style="text-align:center;padding:0 2mm;font-size:8.4pt;line-height:1.3"><span class="num" style="margin:0 0 1.2mm">6</span><br>Si segnano i punti</div>
+    </div>
+  </div>
 </section>
 
 <!-- 5 · punteggio -->
 <section class="pg">
-  <div class="tt"><small>TAVOLA 4 · I PUNTI</small>Punti e fine partita</div>
+  <div class="rib">Punti e fine partita</div>
   <p class="lead">A fine round ogni figura che hai vinto vale punti secondo <b>la tua identità</b> e <b>il fuego della figura</b>:</p>
   <div data-score></div>
-  <p style="margin-top:3mm;font-size:9pt">Con identità Rosso, Verde o Blu la figura del tuo fuego vale <b>3</b>, le altre due colorate <b>1</b>, le figure Nere <b>−2</b>. Con identità Nero le colorate valgono <b>2</b> e le nere −1. Senza fuego le colorate valgono 1 e le nere 0.</p>
+  <p style="margin-top:3mm;font-size:9.2pt">Con identità Rosso, Verde o Blu la figura del tuo fuego vale <b>3</b>, le altre due colorate <b>1</b>, le figure Nere <b>−2</b>. Con identità Nero le colorate valgono <b>2</b> e le nere −1. Senza fuego le colorate valgono 1 e le nere 0.</p>
 
-  <div class="pn sl3 t-y" style="margin:5mm 0 6mm"><div class="in" style="padding:3.4mm 5mm"><h3>Punti extra</h3>
-    <p style="margin:0;font-size:9.2pt">Alcuni effetti danno punti a fine round: <b>Strada spianata</b> (se non hai preso figure), <b>Al centro dell’attenzione</b> (se ne hai vinte almeno 2) e <b>Confondi le acque</b> (se vinci la figura che hai cambiato).</p></div></div>
+  <div class="sec" style="margin-top:5mm">
+    <div class="h2">Punti extra</div>
+    <p style="margin:0;font-size:9.4pt">Alcuni effetti danno punti a fine round: <b>Strada spianata</b> (se non hai preso figure), <b>Al centro dell’attenzione</b> (se ne hai vinte almeno 2) e <b>Confondi le acque</b> (se vinci la figura che hai cambiato).</p>
+  </div>
 
-  <div class="pn rays sl1" style="--tint:#2f8a4f;--tint2:#b6e0a0;margin-bottom:6mm"><div class="in" style="height:78mm;padding:0">
-    <span class="sfx" style="left:6mm;top:4mm;font-size:26pt;transform:rotate(-3deg)">Bonus colore!</span>
-    <span class="cp" style="position:absolute;left:5mm;top:17mm;width:78mm">A fine partita conta le figure che hai preso, <b>colore per colore</b> (anche il Nero).</span>
-    <span class="cp" style="position:absolute;left:5mm;top:37mm;width:78mm;background:#fffdf4"><b>2 figure</b> dello stesso colore: <b>+1 punto</b><br><b>3 o più figure</b> dello stesso colore: <b>+3 punti</b></span>
-    <span class="cp" style="position:absolute;left:5mm;top:58mm;width:78mm;background:#fffdf4;font-size:8.6pt">Per ogni colore si prende <b>un solo bonus</b>. I bonus di colori diversi si sommano.</span>
-    <div class="fan" style="position:absolute;left:92mm;top:5mm;width:36mm;height:38mm"><x-fig f="Fr1" w="19" style="left:0;transform:rotate(-6deg)"></x-fig><x-fig f="Fr3" w="19" style="left:12mm;transform:rotate(5deg)"></x-fig></div>
-    <div class="star" style="position:absolute;left:131mm;top:12mm">+1</div>
-    <div class="fan" style="position:absolute;left:92mm;top:40mm;width:48mm;height:36mm"><x-fig f="Fg1" w="17" style="left:0;transform:rotate(-8deg)"></x-fig><x-fig f="Fg2" w="17" style="left:11mm"></x-fig><x-fig f="Fg3" w="17" style="left:22mm;transform:rotate(8deg)"></x-fig></div>
-    <div class="star" style="position:absolute;left:131mm;top:50mm">+3</div>
-  </div></div>
+  <div class="sec">
+    <div class="h2">Bonus colore <small class="muted" style="font:700 9pt var(--hand);letter-spacing:0;text-transform:none">solo a fine partita</small></div>
+    <div class="row" style="gap:8mm;align-items:center">
+      <div style="flex:1">
+        <p>Dopo l’ultimo round conta le figure che hai preso in tutta la partita, <b>colore per colore</b> (anche il Nero):</p>
+        <ul style="margin-bottom:2mm">
+          <li><b>2 figure</b> dello stesso colore: <b>+1 punto</b></li>
+          <li><b>3 o più figure</b> dello stesso colore: <b>+3 punti</b></li>
+        </ul>
+        <p style="margin:0">Per ogni colore si prende <b>un solo bonus</b>. I bonus di colori diversi si sommano.</p>
+      </div>
+      <div style="flex:none;width:84mm">
+        <div class="row" style="gap:4mm;align-items:center;justify-content:flex-end;margin-bottom:2mm">
+          <div class="fan" style="width:38mm;height:42mm"><x-fig f="Fr1" w="21" style="left:0;transform:rotate(-6deg)"></x-fig><x-fig f="Fr3" w="21" style="left:13mm;transform:rotate(5deg)"></x-fig></div>
+          <div class="star">+1</div>
+        </div>
+        <div class="row" style="gap:4mm;align-items:center;justify-content:flex-end">
+          <div class="fan" style="width:50mm;height:42mm"><x-fig f="Fg1" w="21" style="left:0;transform:rotate(-8deg)"></x-fig><x-fig f="Fg2" w="21" style="left:13mm"></x-fig><x-fig f="Fg3" w="21" style="left:26mm;transform:rotate(8deg)"></x-fig></div>
+          <div class="star">+3</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <div class="pn dark sl4"><div class="in" style="padding:4mm 5mm"><h3 style="color:#ffd23d">Chi vince la partita</h3>
-    <ul style="margin:0"><li>Vince chi ha <b>più punti</b> dopo tutti i round, bonus colore compreso.</li>
-    <li>In caso di parità vince chi ha <b>preso più figure</b>.</li>
-    <li>Se la parità resta, la vittoria è condivisa.</li></ul></div></div>
+  <div class="sec">
+    <div class="h2">Chi vince la partita</div>
+    <ul>
+      <li>Vince chi ha <b>più punti</b> dopo tutti i round, bonus colore compreso.</li>
+      <li>In caso di parità vince chi ha <b>preso più figure</b>.</li>
+      <li>Se la parità resta, la vittoria è condivisa.</li>
+    </ul>
+  </div>
 </section>
 
 <!-- 6 · esempio -->
 <section class="pg">
-  <div class="tt"><small>TAVOLA 5 · IN PRATICA</small>Un round di esempio</div>
-  <div class="row" style="gap:5mm;align-items:center;margin-bottom:6mm">
-    <div class="fan" style="width:60mm;height:30mm;flex:none"><x-fig f="Fr1" w="17" style="left:0;transform:rotate(-6deg)"></x-fig><x-fig f="Fb1" w="17" style="left:18mm"></x-fig><x-fig f="Fn1" w="17" style="left:36mm;transform:rotate(6deg)"></x-fig></div>
-    <div class="say" style="flex:1;font-size:9.2pt">Tre giocatori, <b>A</b>, <b>B</b> e <b>C</b>, nell’ordine A → B → C. Le figure al centro sono <b>Rosso</b> (Molly), <b>Blu</b> (Elara) e <b>Nero</b> (Silas).</div>
+  <div class="rib">Un round di esempio</div>
+  <div class="row" style="gap:6mm;align-items:center;margin-bottom:4mm">
+    <div class="fan" style="width:50mm;height:30mm;flex:none"><x-fig f="Fr1" w="16" style="left:0;transform:rotate(-6deg)"></x-fig><x-fig f="Fb1" w="16" style="left:17mm"></x-fig><x-fig f="Fn1" w="16" style="left:34mm;transform:rotate(6deg)"></x-fig></div>
+    <p style="margin:0">Tre giocatori, <b>A</b>, <b>B</b> e <b>C</b>, giocano nell’ordine A → B → C. Le figure al centro sono <b>Rosso</b> (Molly), <b>Blu</b> (Elara) e <b>Nero</b> (Silas).</p>
   </div>
 
-  <div class="pn sl1 t-y" style="margin-bottom:8mm"><div class="in" style="padding:6mm 5mm 3mm"><span class="cp" style="position:absolute;left:3mm;top:-1.6mm;font:400 11pt var(--disp);letter-spacing:.06em">TURNO 1</span>
+  <div class="tl"><span class="num">1</span>
+    <h3>Turno 1</h3>
     <div class="cards">
-      <div class="who"><x-card c="r5" w="17"></x-card><div><b>A</b>carisma 5 su Rosso</div></div>
-      <div class="who"><x-card c="g3" w="17"></x-card><div><b>B</b>carisma 3 su Rosso</div></div>
-      <div class="who"><x-card c="b4" w="17"></x-card><div><b>C</b>carisma 4 su Blu</div></div>
+      <div class="who"><x-card c="r5" w="19"></x-card><div><b>A</b>carisma 5 su Rosso</div></div>
+      <div class="who"><x-card c="g3" w="19"></x-card><div><b>B</b>carisma 3 su Rosso</div></div>
+      <div class="who"><x-card c="b4" w="19"></x-card><div><b>C</b>carisma 4 su Blu</div></div>
     </div>
     <div class="board"><b>Rosso:</b> A 5, B 3 · <b>Blu:</b> C 4 · <b>Nero:</b> —</div>
-  </div></div>
+  </div>
 
-  <div class="pn sl2 t-y" style="margin-bottom:8mm"><div class="in" style="padding:6mm 5mm 3mm"><span class="cp" style="position:absolute;left:3mm;top:-1.6mm;font:400 11pt var(--disp);letter-spacing:.06em">TURNO 2</span>
+  <div class="tl"><span class="num">2</span>
+    <h3>Turno 2</h3>
     <div class="cards">
-      <div class="who"><x-card c="rbrace" w="17"></x-card><div><b>A · Flirt spinto</b>triplica il suo 5: diventa 15</div></div>
-      <div class="who"><x-card c="rspinta" w="17"></x-card><div><b>B · Prendimi due birre</b>sposta il 15 di A da Rosso a Nero</div></div>
-      <div class="who"><x-card c="rbrucia" w="17"></x-card><div><b>C · Sta sera calcetto</b>scarta il proprio 4 e due carisma altrui: il 15 di A e il 3 di B</div></div>
+      <div class="who"><x-card c="rbrace" w="19"></x-card><div><b>A · Flirt spinto</b>triplica il suo 5: diventa 15</div></div>
+      <div class="who"><x-card c="rspinta" w="19"></x-card><div><b>B · Prendimi due birre</b>sposta il 15 di A da Rosso a Nero</div></div>
+      <div class="who"><x-card c="rbrucia" w="19"></x-card><div><b>C · Sta sera calcetto</b>scarta il proprio 4 e due carisma altrui: il 15 di A e il 3 di B</div></div>
     </div>
     <div class="board">Ora non ci sono più carisma sulle figure. Le carte scartate vanno negli scarti dei proprietari e il segnalino ×3 è perso.</div>
-  </div></div>
+  </div>
 
-  <div class="pn sl6 t-y" style="margin-bottom:7mm"><div class="in" style="padding:6mm 5mm 3mm"><span class="cp" style="position:absolute;left:3mm;top:-1.6mm;font:400 11pt var(--disp);letter-spacing:.06em">TURNO 3</span>
+  <div class="tl"><span class="num">3</span>
+    <h3>Turno 3</h3>
     <div class="cards">
-      <div class="who" style="flex:none;width:100mm"><x-card c="rritorno" w="17"></x-card><div><b>A · Ritorno di fiamma</b>al suo posto rigioca dagli scarti il carisma 5, su Rosso</div></div>
+      <div class="who" style="flex:none;width:110mm"><x-card c="rritorno" w="19"></x-card><div><b>A · Ritorno di fiamma</b>al suo posto rigioca dagli scarti il carisma 5, su Rosso</div></div>
     </div>
     <div class="board"><b>Rosso:</b> A 5 · <b>Blu:</b> — · <b>Nero:</b> —</div>
-  </div></div>
+  </div>
 
-  <div class="say">Gli effetti si risolvono uno alla volta, nell’ordine dei turni: <b>l’ordine dei turni decide tutto</b>.</div>
+  <div class="say" style="margin-top:2mm">Gli effetti si risolvono uno alla volta, nell’ordine dei turni: <b>l’ordine dei turni decide tutto</b>.</div>
 </section>
 
-<!-- 7 · effetti (1) -->
+<!-- 7 · effetti rosso -->
 <section class="pg">
-  <div class="tt"><small>TAVOLA 6 · GLI EFFETTI</small>16 effetti, 4 per fuego</div>
-  <p style="font-size:9pt;margin-bottom:4mm">Gli effetti si risolvono uno alla volta, nell’ordine dei turni, e poi la carta va negli scarti. Un segnalino resta sulla carta se questa viene spostata; si perde se la carta torna in mano o viene scartata.</p>
-  <div class="pn sl1 t-r" style="--c:var(--r);margin-bottom:7mm"><div class="in" style="padding:4mm 5mm">
-    <div class="colhead"><x-orb k="r" w="11"></x-orb><h3>Rosso</h3></div>
-    <div class="effs"><x-eff c="rspinta"></x-eff><x-eff c="rbrace"></x-eff><x-eff c="rritorno"></x-eff><x-eff c="rbrucia"></x-eff></div>
-  </div></div>
-  <div class="pn sl2 t-g" style="--c:var(--g)"><div class="in" style="padding:4mm 5mm">
-    <div class="colhead"><x-orb k="g" w="11"></x-orb><h3>Verde</h3></div>
-    <div class="effs"><x-eff c="gpremuroso"></x-eff><x-eff c="gpezza"></x-eff><x-eff c="gre"></x-eff><x-eff c="gcentro"></x-eff></div>
-  </div></div>
+  <div class="efband" style="--c:#a8352a"><h2>Rosso</h2><p>Sguardi, flirt e occhiolini. 5 carisma e 4 effetti.</p>
+    <x-fig f="Fr2" w="30"></x-fig><x-fig f="Fr3" w="30"></x-fig></div>
+  <p style="font-size:9pt;margin-bottom:5mm">Gli effetti si risolvono uno alla volta, nell’ordine dei turni, e poi la carta va negli scarti. Un segnalino resta sulla carta se questa viene spostata; si perde se la carta torna in mano o viene scartata.</p>
+  <div class="effs big" style="--c:var(--r)"><x-eff c="rspinta"></x-eff><x-eff c="rbrace"></x-eff><x-eff c="rritorno"></x-eff><x-eff c="rbrucia"></x-eff></div>
+  <div class="figrow"><div class="f"><x-fig f="Fr1" w="26"></x-fig>Molly</div><div class="f"><x-fig f="Fr2" w="26"></x-fig>Emily</div><div class="f"><x-fig f="Fr3" w="26"></x-fig>Mike</div>
+    <div style="flex:1;font-size:9pt;align-self:center">Le tre figure <b style="color:var(--r)">Rosse</b> valgono 3 punti a chi ha identità Rosso, 2 a chi è Nero e 1 a tutti gli altri.</div></div>
 </section>
 
-<!-- 8 · effetti (2) -->
+<!-- 8 · effetti verde -->
 <section class="pg">
-  <div class="tt"><small>TAVOLA 7 · GLI EFFETTI</small>Seconda parte</div>
-  <div class="pn sl6 t-b" style="--c:var(--b);margin-bottom:7mm"><div class="in" style="padding:4mm 5mm">
-    <div class="colhead"><x-orb k="b" w="11"></x-orb><h3>Blu</h3></div>
-    <div class="effs"><x-eff c="bleggi"></x-eff><x-eff c="brubare"></x-eff><x-eff c="blontano"></x-eff><x-eff c="bstrada"></x-eff></div>
-  </div></div>
-  <div class="pn sl5 t-n" style="--c:var(--n)"><div class="in" style="padding:4mm 5mm">
-    <div class="colhead"><x-orb k="n" w="11"></x-orb><h3>Nero</h3></div>
-    <div class="effs"><x-eff c="nsgambetto"></x-eff><x-eff c="nprepotente"></x-eff><x-eff c="nconfondi"></x-eff><x-eff c="nimitazione"></x-eff></div>
-  </div></div>
+  <div class="efband" style="--c:#2b7a47"><h2>Verde</h2><p>Simpatia e premure. 5 carisma e 4 effetti.</p>
+    <x-fig f="Fg2" w="30"></x-fig><x-fig f="Fg3" w="30"></x-fig></div>
+  <div class="effs big" style="--c:var(--g);margin-top:6mm"><x-eff c="gpremuroso"></x-eff><x-eff c="gpezza"></x-eff><x-eff c="gre"></x-eff><x-eff c="gcentro"></x-eff></div>
+  <div class="figrow"><div class="f"><x-fig f="Fg1" w="26"></x-fig>Leo</div><div class="f"><x-fig f="Fg2" w="26"></x-fig>Sam</div><div class="f"><x-fig f="Fg3" w="26"></x-fig>Amara</div>
+    <div style="flex:1;font-size:9pt;align-self:center">Le tre figure <b style="color:var(--g)">Verdi</b> valgono 3 punti a chi ha identità Verde, 2 a chi è Nero e 1 a tutti gli altri.</div></div>
+</section>
+
+<!-- 9 · effetti blu -->
+<section class="pg">
+  <div class="efband" style="--c:#27519f"><h2>Blu</h2><p>Fascino misterioso. 5 carisma e 4 effetti.</p>
+    <x-fig f="Fb2" w="30"></x-fig><x-fig f="Fb3" w="30"></x-fig></div>
+  <div class="effs big" style="--c:var(--b);margin-top:6mm"><x-eff c="bleggi"></x-eff><x-eff c="brubare"></x-eff><x-eff c="blontano"></x-eff><x-eff c="bstrada"></x-eff></div>
+  <div class="figrow"><div class="f"><x-fig f="Fb1" w="26"></x-fig>Elara</div><div class="f"><x-fig f="Fb2" w="26"></x-fig>Kai</div><div class="f"><x-fig f="Fb3" w="26"></x-fig>Zaya</div>
+    <div style="flex:1;font-size:9pt;align-self:center">Le tre figure <b style="color:var(--b)">Blu</b> valgono 3 punti a chi ha identità Blu, 2 a chi è Nero e 1 a tutti gli altri.</div></div>
+</section>
+
+<!-- 10 · effetti nero -->
+<section class="pg">
+  <div class="efband" style="--c:#2b2c33"><h2>Nero</h2><p>Cattiverie e sgambetti. 5 carisma e 4 effetti.</p>
+    <x-fig f="Fn2" w="30"></x-fig><x-fig f="Fn3" w="30"></x-fig></div>
+  <div class="effs big" style="--c:var(--n);margin-top:6mm"><x-eff c="nsgambetto"></x-eff><x-eff c="nprepotente"></x-eff><x-eff c="nconfondi"></x-eff><x-eff c="nimitazione"></x-eff></div>
+  <div class="figrow"><div class="f"><x-fig f="Fn1" w="26"></x-fig>Silas</div><div class="f"><x-fig f="Fn2" w="26"></x-fig>Malvina</div><div class="f"><x-fig f="Fn3" w="26"></x-fig>Cain</div>
+    <div style="flex:1;font-size:9pt;align-self:center">Le figure <b>Nere</b> fanno perdere punti: −2 a chi ha identità Rosso, Verde o Blu, −1 a chi è Nero, 0 a chi è senza fuego.</div></div>
 </section>
