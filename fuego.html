@@ -640,7 +640,7 @@ const flame=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fl-${k
 const PIPS={1:[[28,48,44]],2:[[36,28,28],[36,84,28]],3:[[37,26,26],[37,57,26],[37,88,26]],
   4:[[26,36,24],[52,36,24],[26,80,24],[52,80,24]],5:[[26,36,24],[52,36,24],[38,58,24],[26,80,24],[52,80,24]]};
 /* carte con illustrazione (file in img/): la carta e' tutta l'immagine; le altre usano una grafica provvisoria con la stessa impaginazione */
-const ART=new Set(['r1','r2','g1','g2','b1','b5']);
+const ART=new Set(['r1','r2','g1','g2','g3','b1','b5','gpremuroso','nsgambetto']);
 const FIGART={Fr1:'Molly',Fr2:'Emily',Fr3:'Mike',Fb1:'Elara',Fb2:'Kai',Fb3:'Zaya',Fg1:'Leo',Fg2:'Sam',Fg3:'Amara',Fn1:'Silas',Fn2:'Malvina',Fn3:'Cain'};
 function cardHTML(c,o={}){
   const k=col(c),car=isCar(c),n=val(c),tag=o.can||o.act?'button':'div';
