@@ -152,3 +152,8 @@ body{padding:0!important}
 #rb .tl h3{margin:0 0 2.4mm;padding-top:1.4mm}
 
 #rb .cover.back .logo{top:34mm;width:100mm;height:100mm;margin-left:-50mm}
+
+/* copertina senza carte: logo e titolo piu' grandi, centrati */
+#rb .cover:not(.back) .logo{top:36mm;width:146mm;height:146mm;margin-left:-73mm}
+#rb .cover:not(.back) h1{top:196mm;font-size:64pt}
+#rb .cover:not(.back) .sub{top:223mm;font-size:15pt}

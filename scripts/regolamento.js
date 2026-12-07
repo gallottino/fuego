@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Genera il regolamento illustrato (A4) in PDF, nello stile delle carte.
-//   node scripts/regolamento.js            ->  docs/regolamento-fuego-v0.6.pdf            (A4, 12 pagine)
+//   node scripts/regolamento.js            ->  docs/regolamento-fuego-v0.6-lettura.pdf            (A4, 12 pagine)
 //   node scripts/regolamento.js --a5        ->  docs/regolamento-fuego-v0.6-a5.pdf         (A5, una pagina per foglio)
-//   node scripts/regolamento.js --libretto  ->  docs/regolamento-fuego-v0.6-libretto-a4.pdf (A4 orizzontale, 2 pagine A5 per facciata:
+//   node scripts/regolamento.js --libretto  ->  docs/regolamento-fuego-v0.6-libretto.pdf (A4 orizzontale, 2 pagine A5 per facciata:
 //        stampa fronte-retro "capovolgi sul lato corto", poi piega a meta' i fogli e impilali)
 //   node scripts/regolamento.js --libretto --lato-lungo  ->  stesso libretto ma per stampanti che capovolgono sul lato lungo
 // Il testo sta in docs/regolamento/regolamento.html, lo stile in regolamento.css; i disegni delle carte, i testi degli effetti
@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'docs', 'regolamento');
 const LUNGO = process.argv.includes('--lato-lungo'); // libretto per stampanti che capovolgono sul lato lungo: le facciate di retro sono ruotate di 180 gradi
 const MODE = process.argv.includes('--libretto') ? 'libretto' : process.argv.includes('--a5') ? 'a5' : 'a4';
-const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', { a4: 'regolamento-fuego-v0.6.pdf', a5: 'regolamento-fuego-v0.6-a5.pdf', libretto: LUNGO ? 'regolamento-fuego-v0.6-libretto-a4-lato-lungo.pdf' : 'regolamento-fuego-v0.6-libretto-a4.pdf' }[MODE]);
+const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', { a4: 'regolamento-fuego-v0.6-lettura.pdf', a5: 'regolamento-fuego-v0.6-a5.pdf', libretto: LUNGO ? 'regolamento-fuego-v0.6-libretto-lato-lungo.pdf' : 'regolamento-fuego-v0.6-libretto.pdf' }[MODE]);
 
 (async () => {
   const css = fs.readFileSync(path.join(DIR, 'regolamento.css'), 'utf8');
@@ -56,17 +56,16 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
     wrap.querySelectorAll('.effs .eff .card').forEach(c => c.style.setProperty('--cw', c.closest('.effs').classList.contains('big') ? '32mm' : '22mm'));
 
     // tabella dei punti
-    const flame = k => `<img src="docs/regolamento/img/orb-${k}.png" alt="">`;
     const names = { r: 'Rosso', b: 'Blu', g: 'Verde', n: 'Nero', x: 'Senza fuego' };
-    const rows = ['r', 'g', 'b', 'n', 'x'].map(i => `<tr><td>${i === 'x' ? '' : `<span class="chip">${flame(i)}</span> `}<b>${names[i]}</b></td>${ORDER.map(f => `<td class="pt${SCORE[i][f] < 0 ? ' neg' : ''}">${SCORE[i][f] > 0 ? '+' : ''}${SCORE[i][f]}</td>`).join('')}</tr>`).join('');
+    const TC = { r: 'var(--r)', g: 'var(--g)', b: 'var(--b)', n: 'var(--n)', x: '#8d8774' };
+    const rows = ['r', 'g', 'b', 'n', 'x'].map(i => `<tr><td style="border-left:1.6mm solid ${TC[i]}"><b>${names[i]}</b></td>${ORDER.map(f => `<td class="pt${SCORE[i][f] < 0 ? ' neg' : ''}">${SCORE[i][f] > 0 ? '+' : ''}${SCORE[i][f]}</td>`).join('')}</tr>`).join('');
     wrap.querySelectorAll('[data-score]').forEach(el => {
-      el.innerHTML = `<table><tr><th>La tua identità ↓ &nbsp;·&nbsp; Figura →</th>${ORDER.map(f => `<th>${flame(f)}</th>`).join('')}</tr>${rows}</table>`;
+      el.innerHTML = `<table><tr><th>La tua identità ↓ &nbsp;·&nbsp; Figura →</th>${ORDER.map(f => `<th style="background:${TC[f]}">${names[f]}</th>`).join('')}</tr>${rows}</table>`;
     });
 
     // cornici (le quattro sfere come sul retro delle carte) e numero di pagina
     [...wrap.querySelectorAll('.pg')].forEach((pg, i) => {
-      if (pg.hasAttribute('data-nofolio')) return; // la copertina resta pulita: niente sfere ne' numero
-      ['r:tl', 'g:tr', 'b:bl', 'n:br'].forEach(s => { const [k, pos] = s.split(':'); pg.insertAdjacentHTML('beforeend', `<img class="orb ${pos}" src="docs/regolamento/img/orb-${k}.png" alt="">`); });
+      if (pg.hasAttribute('data-nofolio')) return; // copertina e retro restano puliti: niente numero
       pg.insertAdjacentHTML('beforeend', `<div class="folio">FUEGO · ${i + 1}</div>`);
     });
 
