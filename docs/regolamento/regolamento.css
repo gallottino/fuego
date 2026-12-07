@@ -37,9 +37,8 @@ body{padding:0!important}
 
 /* ---- riquadri e fumetti ---- */
 #rb .panel{background:var(--paper2);border:.45mm solid var(--ink);border-radius:2mm;padding:4mm 4.5mm;box-shadow:1.1mm 1.1mm 0 var(--ink)}
-#rb .say{position:relative;background:#fffdf4;border:.45mm solid var(--ink);border-radius:5mm;padding:3mm 5mm;font:700 10pt/1.35 var(--hand)}
-#rb .say::after{content:'';position:absolute;left:12mm;bottom:-3.3mm;width:5mm;height:5mm;background:#fffdf4;border-right:.45mm solid var(--ink);border-bottom:.45mm solid var(--ink);transform:rotate(45deg) skew(8deg,8deg)}
-#rb .say.r::after{left:auto;right:12mm}
+#rb .say{position:relative;border-top:.5mm solid var(--ink);border-bottom:.5mm solid var(--ink);padding:2.6mm 0 2.6mm 27mm;font:400 9.8pt/1.45 Inter,system-ui,sans-serif;color:var(--ink)}
+#rb .say::before{content:attr(data-t);position:absolute;left:0;top:2.7mm;font:400 13pt/1 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--r)}
 #rb .row{display:flex;gap:4mm;align-items:flex-start}
 #rb .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
 #rb .num{display:inline-flex;align-items:center;justify-content:center;width:9mm;height:9mm;border-radius:50%;background:var(--ink);color:#f1ead2;font:400 15pt/1 var(--disp);margin-right:2.5mm;flex:none}
@@ -116,8 +115,8 @@ body{padding:0!important}
 #rb .rib+.stepr{border-top:0;padding-top:0}
 #rb .stepr .art{display:flex;justify-content:center;align-items:center}
 #rb .quote{font:400 19pt/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase;margin:5mm 0 0;padding-left:4mm;border-left:1.6mm solid var(--r)}
-#rb .tl{position:relative;padding-left:15mm;margin-bottom:4.6mm}
-#rb .tl::before{content:'';position:absolute;left:4.5mm;top:9mm;bottom:-4.6mm;width:.6mm;background:var(--ink)}
+#rb .tl{position:relative;padding-left:15mm;margin-bottom:3.4mm}
+#rb .tl::before{content:'';position:absolute;left:4.5mm;top:9mm;bottom:-3.4mm;width:.6mm;background:var(--ink)}
 #rb .tl:last-of-type::before{display:none}
 #rb .tl .num{position:absolute;left:0;top:0;margin:0}
 #rb .tl .board{margin-top:2mm;font-size:8.6pt;padding:1.4mm 2.6mm;background:rgba(23,24,29,.08);border-left:1.2mm solid var(--ink)}
