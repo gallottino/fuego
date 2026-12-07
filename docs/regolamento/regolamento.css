@@ -152,9 +152,3 @@ body{padding:0!important}
 #rb .tl h3{margin:0 0 2.4mm;padding-top:1.4mm}
 
 #rb .cover.back .logo{top:34mm;width:100mm;height:100mm;margin-left:-50mm}
-
-/* carte senza illustrazione: toni scuri come le carte illustrate (il rosa del gioco qui stonava) */
-#rb .card.px.f-r .pil{background:linear-gradient(165deg,#7b2a25,#240d0c)}
-#rb .card.px.f-g .pil{background:linear-gradient(165deg,#44604c,#111c15)}
-#rb .card.px.f-b .pil{background:linear-gradient(165deg,#34527f,#0e1727)}
-#rb .card.px.f-n .pil{background:linear-gradient(165deg,#5a5a63,#16161a)}
