@@ -14,7 +14,7 @@ body{padding:0!important}
 
 /* ---- pagina ---- */
 #rb .pg{position:relative;width:210mm;height:297mm;overflow:hidden;page-break-after:always;break-after:page;
-  padding:17mm 17mm 15mm;
+  padding:15mm 16mm 14mm;
   background:radial-gradient(circle at 18% 8%,rgba(255,255,255,.55),transparent 42%),radial-gradient(circle at 85% 92%,rgba(130,105,60,.16),transparent 46%),var(--paper)}
 #rb .pg:last-child{page-break-after:auto;break-after:auto}
 #rb .pg::before{content:'';position:absolute;inset:6mm;border:.45mm solid var(--ink);border-radius:2.5mm;
@@ -24,29 +24,41 @@ body{padding:0!important}
 #rb .folio{position:absolute;left:0;right:0;bottom:7.2mm;text-align:center;font:400 9pt var(--disp);letter-spacing:.16em;color:#555}
 
 /* ---- titoli ---- */
-#rb .rib{display:inline-block;margin:0 0 5mm;padding:1.4mm 10mm 1.2mm 7mm;background:var(--ink);color:#f1ead2;font:400 25pt/1.05 var(--disp);
-  letter-spacing:.05em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);box-shadow:0 0 0 .4mm var(--ink)}
-#rb .rib small{font:400 11pt var(--disp);letter-spacing:.1em;color:#d9cfae;margin-left:3mm}
+#rb .tt{display:inline-block;margin:0 0 4mm;font:400 36pt/1 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:#ffd23d;
+  -webkit-text-stroke:1.5mm var(--ink);paint-order:stroke fill;text-shadow:1.1mm 1.3mm 0 var(--ink);transform:rotate(-1.6deg);transform-origin:0 100%}
+#rb .tt small{display:block;font:700 8.5pt var(--hand);letter-spacing:.14em;color:var(--ink);-webkit-text-stroke:0;text-shadow:none;margin:0 0 1mm 1mm;transform:none}
 #rb h3{margin:0 0 1.6mm;font:400 15pt/1.1 var(--disp);letter-spacing:.05em;text-transform:uppercase}
 #rb h4{margin:0 0 1mm;font:400 12pt/1.1 var(--disp);letter-spacing:.04em;color:var(--c,var(--ink))}
 #rb p{margin:0 0 2.2mm}
 #rb ul{margin:0 0 2.2mm;padding-left:4.6mm}#rb li{margin:0 0 1mm}
 #rb b,#rb strong{font-weight:700}
-#rb .lead{font-size:10.6pt;line-height:1.5}
+#rb .lead{font-size:10.4pt;line-height:1.5}
 #rb .muted{color:#555}
 
-/* ---- riquadri e fumetti ---- */
-#rb .panel{background:var(--paper2);border:.45mm solid var(--ink);border-radius:2mm;padding:4mm 4.5mm;box-shadow:1.1mm 1.1mm 0 var(--ink)}
-#rb .say{position:relative;background:#fffdf4;border:.45mm solid var(--ink);border-radius:5mm;padding:3mm 5mm;font:700 10pt/1.35 var(--hand)}
-#rb .say::after{content:'';position:absolute;left:12mm;bottom:-3.3mm;width:5mm;height:5mm;background:#fffdf4;border-right:.45mm solid var(--ink);border-bottom:.45mm solid var(--ink);transform:rotate(45deg) skew(8deg,8deg)}
+/* ---- tavole: riquadri fumetto con bordo spesso, taglio obliquo, mezzetinte e ombra ---- */
+#rb .pn{--cp:polygon(0 0,100% 0,100% 100%,0 100%);--tint:#f4ecd3;position:relative;filter:drop-shadow(1.3mm 1.3mm 0 rgba(23,24,29,.9))}
+#rb .pn::before{content:'';position:absolute;inset:0;background:var(--ink);clip-path:var(--cp)}
+#rb .pn>.in{position:relative;margin:.95mm;clip-path:var(--cp);padding:4mm 5mm;
+  background:radial-gradient(circle,rgba(23,24,29,.13) .3mm,transparent .36mm) 0 0/1.5mm 1.5mm,var(--tint)}
+#rb .pn.dark>.in{color:#f1ead2;background:radial-gradient(circle,rgba(255,255,255,.07) .3mm,transparent .36mm) 0 0/1.5mm 1.5mm,#1d1b22}
+#rb .pn.rays>.in{background:repeating-conic-gradient(from 8deg at 50% 78%,rgba(255,255,255,.16) 0 5deg,transparent 5deg 10deg),radial-gradient(ellipse at 50% 78%,var(--tint2,#e9b84a),var(--tint,#c8452f))}
+#rb .sl1{--cp:polygon(0 0,100% 0,97% 100%,0 100%)}#rb .sl2{--cp:polygon(3% 0,100% 0,100% 100%,0 100%)}
+#rb .sl3{--cp:polygon(0 0,100% 0,100% 96%,0 100%)}#rb .sl4{--cp:polygon(0 4%,100% 0,100% 100%,0 100%)}
+#rb .sl5{--cp:polygon(0 0,97% 0,100% 100%,0 100%)}#rb .sl6{--cp:polygon(2% 0,100% 0,98% 100%,0 100%)}
+#rb .t-r{--tint:#f0c8bd}#rb .t-g{--tint:#cfe3cb}#rb .t-b{--tint:#c4d2ec}#rb .t-n{--tint:#d4d3d6}#rb .t-y{--tint:#fbe9a6}
+#rb .cp{display:inline-block;background:#ffd23d;border:.5mm solid var(--ink);padding:1.2mm 2.8mm;font:400 9pt/1.3 var(--hand);box-shadow:.7mm .7mm 0 var(--ink);color:var(--ink)}
+#rb .cp b{font-weight:700}
+#rb .say{position:relative;background:#fffdf4;border:.55mm solid var(--ink);border-radius:5mm;padding:3mm 5mm;font:700 10pt/1.35 var(--hand);color:var(--ink)}
+#rb .say::after{content:'';position:absolute;left:12mm;bottom:-3.3mm;width:5mm;height:5mm;background:#fffdf4;border-right:.55mm solid var(--ink);border-bottom:.55mm solid var(--ink);transform:rotate(45deg) skew(8deg,8deg)}
 #rb .say.r::after{left:auto;right:12mm}
 #rb .row{display:flex;gap:4mm;align-items:flex-start}
 #rb .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
-#rb .num{display:inline-flex;align-items:center;justify-content:center;width:9mm;height:9mm;border-radius:50%;background:var(--ink);color:#f1ead2;font:400 15pt/1 var(--disp);margin-right:2.5mm;flex:none}
+#rb .num{position:relative;display:inline-flex;align-items:center;justify-content:center;width:10mm;height:10mm;background:#ffd23d;color:var(--ink);font:400 17pt/1 var(--disp);margin-right:2.6mm;flex:none;
+  clip-path:polygon(50% 0,62% 16%,82% 10%,80% 30%,100% 38%,86% 52%,98% 70%,78% 72%,74% 92%,58% 82%,44% 100%,38% 82%,18% 90%,22% 70%,2% 62%,16% 48%,2% 30%,24% 28%,26% 8%,42% 18%)}
 #rb .step h3{display:flex;align-items:center}
 #rb .chip{display:inline-flex;align-items:center;gap:1mm;vertical-align:middle;font-weight:700}
 #rb .chip img{width:4.6mm;height:4.6mm}
-#rb .ico{display:inline-block;width:4.6mm;height:4.6mm;vertical-align:-1.1mm}
+#rb .sfx{position:absolute;font:400 20pt var(--disp);letter-spacing:.05em;color:#ffd23d;-webkit-text-stroke:.9mm var(--ink);paint-order:stroke fill;text-shadow:.7mm .8mm 0 var(--ink);z-index:5;white-space:nowrap}
 
 /* ---- carte ---- */
 #rb .card{box-shadow:.8mm .8mm 0 rgba(0,0,0,.55);border:.25mm solid #2a2a2a}
@@ -77,12 +89,12 @@ body{padding:0!important}
 
 /* ---- esempio a vignette ---- */
 #rb .vig{background:var(--paper2);border:.5mm solid var(--ink);padding:3.4mm 4mm 3mm;position:relative;box-shadow:1.1mm 1.1mm 0 var(--ink)}
-#rb .vig .cap{position:absolute;left:-1.4mm;top:-3.2mm;background:#ffd23d;border:.45mm solid var(--ink);padding:.3mm 3mm;font:400 11pt var(--disp);letter-spacing:.06em;text-transform:uppercase}
-#rb .vig .cards{display:flex;gap:3mm;margin-bottom:2mm}
-#rb .vig .who{display:flex;flex-direction:row;align-items:flex-start;gap:2.4mm;font:700 8pt/1.25 var(--hand);text-align:left;flex:1}
-#rb .vig .who>div{padding-top:1mm}
-#rb .vig .who b{display:block;font:400 10pt var(--disp);letter-spacing:.05em;margin-bottom:.6mm}
-#rb .vig .board{font-size:8.4pt;background:#e3dbc0;border-radius:1.5mm;padding:1.4mm 2.4mm;margin-top:2mm}
+#rb .pn .cap{position:absolute;left:-1.4mm;top:-3.2mm;background:#ffd23d;border:.45mm solid var(--ink);padding:.3mm 3mm;font:400 11pt var(--disp);letter-spacing:.06em;text-transform:uppercase}
+#rb .pn .cards{display:flex;gap:3mm;margin-bottom:2mm}
+#rb .pn .who{display:flex;flex-direction:row;align-items:flex-start;gap:2.4mm;font:700 8pt/1.25 var(--hand);text-align:left;flex:1}
+#rb .pn .who>div{padding-top:1mm}
+#rb .pn .who b{display:block;font:400 10pt var(--disp);letter-spacing:.05em;margin-bottom:.6mm}
+#rb .pn .board{font-size:8.4pt;background:#e3dbc0;border-radius:1.5mm;padding:1.4mm 2.4mm;margin-top:2mm}
 #rb .vig p{font-size:9pt;margin:0 0 1.2mm}
 
 /* ---- effetti ---- */
@@ -95,12 +107,14 @@ body{padding:0!important}
 #rb .colhead span{font-size:8.6pt;color:#555;margin-left:auto;max-width:78mm;text-align:right}
 
 /* ---- copertina ---- */
-#rb .pg.cover{background:radial-gradient(ellipse at 50% 34%,#4a2f27 0%,#23181a 38%,#0f1013 75%);color:#f1ead2}
-#rb .pg.cover::before{border-color:#d8cba6;box-shadow:inset 0 0 0 1.1mm #0f1013,inset 0 0 0 1.55mm #d8cba6}
-#rb .cover .logo{position:absolute;left:50%;top:24mm;width:120mm;height:120mm;margin-left:-60mm;filter:drop-shadow(0 0 7mm rgba(255,120,60,.45)) drop-shadow(0 1.4mm 1.6mm rgba(0,0,0,.7))}
-#rb .cover h1{position:absolute;left:0;right:0;top:151mm;margin:0;text-align:center;font:400 50pt/1 var(--disp);letter-spacing:.07em;color:#f1ead2;
-  text-shadow:.7mm .7mm 0 #b5322a,1.4mm 1.4mm 0 #0b0b0d}
-#rb .cover .sub{position:absolute;left:0;right:0;top:172mm;text-align:center;font:400 13pt var(--disp);letter-spacing:.16em;color:#d8cba6}
-#rb .cover .fan{position:absolute;left:50%;bottom:-30mm;width:0;height:0}
+#rb .pg.cover{background:radial-gradient(ellipse at 50% 38%,rgba(255,150,70,.35) 0%,transparent 48%),repeating-conic-gradient(from 3deg at 50% 38%,rgba(255,255,255,.07) 0 4deg,transparent 4deg 9deg),radial-gradient(ellipse at 50% 38%,#4b2418 0%,#1d1316 46%,#0b0b0e 85%);color:#f1ead2}
+#rb .pg.cover::before{border-color:#d8cba6;box-shadow:inset 0 0 0 1.1mm #0b0b0e,inset 0 0 0 1.55mm #d8cba6}
+#rb .cover .logo{position:absolute;left:50%;top:26mm;width:132mm;height:132mm;margin-left:-66mm;border-radius:50%;
+  box-shadow:0 0 0 1.3mm #17181d,0 0 0 2.6mm #d8cba6,0 0 0 3.9mm #17181d,0 0 16mm 4mm rgba(255,140,60,.55),0 2mm 5mm 4mm rgba(0,0,0,.55)}
+#rb .cover .kick{position:absolute;left:0;right:0;top:15mm;text-align:center}
+#rb .cover h1{position:absolute;left:0;right:0;top:173mm;margin:0;text-align:center;font:400 62pt/1 var(--disp);letter-spacing:.05em;color:#ffd23d;
+  -webkit-text-stroke:2.2mm #0b0b0e;paint-order:stroke fill;text-shadow:1.8mm 2mm 0 #b5322a,2.4mm 2.8mm 0 #0b0b0e;transform:rotate(-3deg)}
+#rb .cover .sub{position:absolute;left:0;right:0;top:200mm;text-align:center}
+#rb .cover .fan{position:absolute;left:50%;bottom:-28mm;width:0;height:0}
 #rb .cover .fan>*{position:absolute;bottom:0}
-#rb .cover .ver{position:absolute;right:15mm;top:14mm;font:400 11pt var(--disp);letter-spacing:.12em;color:#d8cba6}
+#rb .cover .ver{position:absolute;right:17mm;top:15mm;font:400 11pt var(--disp);letter-spacing:.12em;color:#d8cba6}
