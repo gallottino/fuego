@@ -31,7 +31,7 @@ Ogni fuego ha 5 carisma, con il valore sulla carta. Il nome è solo di colore.
 | 2 | Occhiolino |
 | 3 | Fai un complimento |
 | 4 | Offri da bere |
-| 5 | Chitarra al falò |
+| 5 | Organizzatore di feste |
 
 **<svg class="fl" viewBox="0 0 24 24"><path fill="#2a9d4b" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Verde**
 
@@ -41,7 +41,7 @@ Ogni fuego ha 5 carisma, con il valore sulla carta. Il nome è solo di colore.
 | 2 | Attacca bottone |
 | 3 | Offri un caffè |
 | 4 | Cantastorie |
-| 5 | Organizzatore di feste |
+| 5 | Chitarra al falò |
 
 **<svg class="fl" viewBox="0 0 24 24"><path fill="#1d6fd1" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.8C10.5 8.5 11 5 12 2z"/></svg> Blu**
 

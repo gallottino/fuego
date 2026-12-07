@@ -218,8 +218,8 @@ const ORDER=['r','g','b','n'];
 const FU={r:{name:'Rosso',sym:'▲'},g:{name:'Verde',sym:'●'},b:{name:'Blu',sym:'■'},n:{name:'Nero',sym:'◆'},x:{name:'Senza fuego',sym:'○'}};
 /* carte: ogni fuego ha 5 carisma (valore 1-5, id r1..r5) e 4 effetti propri (id = fuego + chiave, es. rspinta) */
 const CAR={
-  r:['Sguardo fugace','Occhiolino','Fai un complimento','Offri da bere','Chitarra al falò'],
-  g:['Accenna un sorriso','Attacca bottone','Offri un caffè','Cantastorie','Organizzatore di feste'],
+  r:['Sguardo fugace','Occhiolino','Fai un complimento','Offri da bere','Organizzatore di feste'],
+  g:['Accenna un sorriso','Attacca bottone','Offri un caffè','Cantastorie','Chitarra al falò'],
   b:['Sigaretta alla finestra','Si toglie la giacca senza fretta','Un libro aperto sulle ginocchia','Il fascino di chi non lo cerca','Tutti vogliono sapere chi è'],
   n:['Battuta cattiva','Gossip al bancone','Scherzo di cattivo gusto','Fa il finto tonto','Cat calling']
 };
@@ -649,7 +649,7 @@ const flame=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fl-${k
 const PIPS={1:[[28,48,44]],2:[[36,28,28],[36,84,28]],3:[[37,26,26],[37,57,26],[37,88,26]],
   4:[[26,36,24],[52,36,24],[26,80,24],[52,80,24]],5:[[26,36,24],[52,36,24],[38,58,24],[26,80,24],[52,80,24]]};
 /* carte con illustrazione (file in img/): la carta e' tutta l'immagine; le altre usano una grafica provvisoria con la stessa impaginazione */
-const ART=new Set(['r1','r2','g1','g2','g3','b1','b5','gpremuroso','nsgambetto']);
+const ART=new Set(['r1','r2','g1','g2','g3','g5','b1','b5','rbrace','rritorno','gpremuroso','bstrada','nsgambetto','nprepotente','nconfondi']);
 const FIGART={Fr1:'Molly',Fr2:'Emily',Fr3:'Mike',Fb1:'Elara',Fb2:'Kai',Fb3:'Zaya',Fg1:'Leo',Fg2:'Sam',Fg3:'Amara',Fn1:'Silas',Fn2:'Malvina',Fn3:'Cain'};
 function cardHTML(c,o={}){
   const k=col(c),car=isCar(c),n=val(c),tag=o.can||o.act?'button':'div';
