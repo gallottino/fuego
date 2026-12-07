@@ -2,11 +2,16 @@
 // Genera il PDF "guida alle carte" (A4): per ogni carta il disegno e la spiegazione dell'effetto.
 //   node scripts/guida-carte.js   ->  docs/fuego-guida-carte.pdf
 // Riusa il disegno delle carte e i testi di fuego.html (img/hires/ per le carte illustrate).
+// Le immagini in img/proposte/ (id.jpg, 647x1225) hanno la precedenza: servono per provare nuove illustrazioni nella guida
+// senza toccare ancora il gioco.
 'use strict';
+const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
+const PROP = path.join(ROOT, 'img', 'proposte');
+const props = fs.existsSync(PROP) ? fs.readdirSync(PROP).filter(f => /\.jpg$/.test(f)).map(f => f.slice(0, -4)) : [];
 const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', 'fuego-guida-carte.pdf');
 
 (async () => {
@@ -17,7 +22,7 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
   await page.goto('file://' + path.join(ROOT, 'fuego.html'));
   await page.waitForFunction(() => typeof cardHTML === 'function' && typeof EFFL === 'object');
 
-  await page.evaluate(() => {
+  await page.evaluate((props) => {
     const css = `
       @page{size:A4;margin:0}
       html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -53,7 +58,8 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
       .cap{position:absolute;left:0;right:0;bottom:5mm;text-align:center;font:500 8pt system-ui,sans-serif;color:#888}
     `;
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
-    const hires = h => h.replace(/src="img\//g, 'src="img/hires/');
+    props.forEach(id => ART.add(id));
+    const hires = h => h.replace(/src="img\/([^"\/]+)\.jpg"/g, (m, id) => props.includes(id) ? `src="img/proposte/${id}.jpg"` : `src="img/hires/${id}.jpg"`);
     const COL = { r: '#c1301f', g: '#12864a', b: '#2562d4', n: '#1d1f29' };
     const fl = k => `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fl-${k}"/></svg>`;
     const total = ORDER.length + 1; let n = 0;
@@ -75,7 +81,7 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
       <div class="cap">Fuego · guida alle carte ${++n}/${total}</div></section>`);
     const wrap = document.createElement('div'); wrap.id = 'print'; wrap.innerHTML = hires(pages.join(''));
     document.body.append(wrap);
-  });
+  }, props);
 
   await page.emulateMedia({ media: 'print' });
   await page.waitForFunction(() => [...document.images].every(i => i.complete));
