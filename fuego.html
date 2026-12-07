@@ -238,7 +238,7 @@ const EFF={
   lontano:{n:'Lontano da tutti',t:'Gli altri non possono aggiungere carisma a una figura (dal 2° turno)',g:'⊘'},
   strada:{n:'Strada spianata',t:'1 punto se non prendi figure',g:'1pt'},
   sgambetto:{n:'Sgambetto',t:'Scarta un carisma da una figura',g:'↓'},
-  prepotente:{n:'Prepotente',t:'Gli altri carisma su una figura valgono 1',g:'=1'},
+  prepotente:{n:'Prepotente',t:'Fino a fine round, gli altri carisma su una figura valgono 1',g:'=1'},
   confondi:{n:'Confondi le acque',t:'Sostituisci una figura con una non in gioco. Se la vinci, +1 punto',g:'↔'},
   imitazione:{n:'Battuta riciclata',t:'Copia un effetto dagli scarti altrui',g:'⇆'}
 };
@@ -1155,7 +1155,7 @@ function figuresHTML(s,me){
     const owners=[...new Set(s.offers[fi].map(b=>b.o))];
     const bids=owners.map(o=>`<div class="bid"><div class="stk">${s.offers[fi].filter(b=>b.o===o).map(b=>{const ok=bidOk(b,fi);return cardHTML(b.c,{mult:b.m,bon:b.bon,prot:b.prot,can:ok,act:ok?'bid':'',sel:sel&&sel.kind==='bid'&&sel.c===b.c});}).join('')}</div><span>${esc(nameOf(s,o).split(' ')[0])}</span></div>`).join('');
     const conf=s.conf[fi]?`<div class="lockedby">Figura di ${esc(nameOf(s,s.conf[fi].by).split(' ')[0])} (Confondi le acque): se la vince, +1 punto</div>`:'';
-    const prep=s.prep[fi]?`<div class="lockedby">Prepotente di ${esc(nameOf(s,s.prep[fi].by).split(' ')[0])}: gli altri carisma qui valgono 2</div>`:'';
+    const prep=s.prep[fi]?`<div class="lockedby">Prepotente di ${esc(nameOf(s,s.prep[fi].by).split(' ')[0])}: gli altri carisma qui valgono 1</div>`:'';
     const lock=s.lock[fi]?`<div class="lockedby">Bloccata da ${esc(nameOf(s,s.lock[fi].by).split(' ')[0])}: gli altri non possono aggiungere carisma da fuori (gli spostamenti sì)</div>`:'';
     const inner=`<span class="fno">Figura ${fi+1}</span>${figCardHTML(f,fi)}
       <div class="bids">${bids}</div>
@@ -1193,7 +1193,7 @@ function eventText(s,e){
     case 'copia':return `${N(e.pi)} copia ${cname(e.c)} dagli scarti di ${N(e.o)}`;
     case 're':return `${N(e.pi)} dà +1 a tutti i suoi carisma`;
     case 'strada':return `${N(e.pi)} gioca Strada spianata`;
-    case 'prepotente':return `${N(e.pi)} fa il prepotente su ${figLabel(e.fi)}: gli altri carisma valgono 2`;
+    case 'prepotente':return `${N(e.pi)} fa il prepotente su ${figLabel(e.fi)}: gli altri carisma valgono 1`;
   }return '';
 }
 function promptFor(s,me){
@@ -1216,7 +1216,7 @@ function promptFor(s,me){
     case 'pezza2':return sel&&sel.kind==='hand'?{t:'Scegli la figura per il carisma',s:cname(sel.c),mine:true,cancel:true}:{t:'Ora gioca una carta dalla mano',s:'Anche quella appena ripresa.',mine:true};
     case 'centro':return{t:'Scegli il carisma da proteggere',s:'Tocca uno dei tuoi carisma: non potrà essere scartato né spostato fino a fine round.',mine:true};
     case 'leggi':return{t:'Scegli di chi guardare la mano',s:'Tocca un giocatore.',mine:true};
-    case 'prepotente':return{t:'Scegli la figura su cui fare il prepotente',s:'Gli altri carisma su quella figura varranno 2.',mine:true};
+    case 'prepotente':return{t:'Scegli la figura su cui fare il prepotente',s:'Fino a fine round gli altri carisma su quella figura varranno 1.',mine:true};
     case 'lontano':return{t:'Scegli la figura da bloccare',s:'Gli altri non potranno aggiungerci carisma da fuori fino a fine round (gli spostamenti restano possibili).',mine:true};
     case 'leggi2':return !p.pick?{t:'Scegli una tua carta da dare',s:'Hai visto la mano di '+nameOf(s,p.o).replace(' (tu)','')+': ora scambiate una carta.',mine:true}:{t:'Scegli la sua carta da prendere',s:'Tocca una carta della mano di '+nameOf(s,p.o).replace(' (tu)','')+'.',mine:true};
     case 'sgambetto':return{t:'Scegli un carisma da scartare',s:'Tocca un carisma sulle figure (anche tuo).',mine:true};
