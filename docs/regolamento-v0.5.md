@@ -183,7 +183,8 @@ Il punteggio si somma di round in round. Gli effetti che danno punti (Strada spi
 
 ## 11. Fine partita
 
-- Vince chi ha più punti dopo tutti i round.
+- **Bonus colore.** Dopo l'ultimo round, ognuno conta le figure che ha preso in tutta la partita, colore per colore (Nero compreso). Per ogni colore: 2 figure dello stesso colore valgono **+1 punto**, 3 o più valgono **+3 punti**. Per ogni colore si prende un solo bonus (con 4 figure dello stesso colore i punti sono comunque 3). I bonus di colori diversi si sommano.
+- Vince chi ha più punti dopo tutti i round, bonus colore compreso.
 - In caso di parità vince chi ha preso più figure. Se la parità resta, i giocatori condividono la vittoria.
 
 ---

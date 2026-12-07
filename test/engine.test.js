@@ -6,8 +6,8 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'fuego.html'), 'utf8');
 const m = html.match(/\/\*ENGINE-START\*\/([\s\S]*?)\/\*ENGINE-END\*\//);
 if (!m) { console.error('Motore non trovato in fuego.html'); process.exit(1); }
-const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,copiable,earlyTurn,newBid,finalize,SCORE,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
-const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, copiable, earlyTurn, newBid, finalize, SCORE, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
+const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,copiable,earlyTurn,newBid,finalize,SCORE,RULES,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
+const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, copiable, earlyTurn, newBid, finalize, SCORE, RULES, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
 const rnd = n => Math.floor(Math.random() * n);
 
 /* --- il mazzo: 36 carte, 9 per fuego, 5 carisma e 4 effetti diversi per fuego --- */
@@ -152,6 +152,27 @@ function expect(name, cond) { if (!cond) { bad++; console.log('SCENARIO FALLITO:
   g.offers = [[newBid('r4', 0)], [newBid('g3', 1)]];
   finalize(g);
   expect('centro: una sola figura vinta, nessun bonus', g.result.cb[0] === false && g.result.cb[1] === false);
+}
+{ // Bonus colore di fine partita: 2 figure dello stesso colore +1, 3 o piu' +3, un solo bonus per colore
+  const last = (figs, wins, cols) => {
+    const f = mk(3, [[], [], []]); f.figs = figs; f.r = f.R - 1; if (cols) f.cols[0] = { ...f.cols[0], ...cols };
+    f.offers = figs.map((_, fi) => wins[fi] === null ? [] : [newBid('r4', wins[fi])]);
+    finalize(f); return f;
+  };
+  const sx = SCORE.x;
+  const a = last(['Fr1', 'Fr2', 'Fb1'], [0, 0, 0]);
+  expect('set: due dello stesso colore +1', a.result.sb.tot[0] === 1 && a.scores[0] === 2 * sx.r + sx.b + 1);
+  const b = last(['Fr1', 'Fr2', 'Fr3'], [0, 0, 0]);
+  expect('set: tre dello stesso colore +3', b.result.sb.tot[0] === 3 && b.scores[0] === 3 * sx.r + 3);
+  const c = last(['Fr1', 'Fb1', 'Fg1'], [0, 0, 0], { r: 3, n: 0 });
+  expect('set: quattro dello stesso colore = un solo bonus da 3', c.result.sb.pts[0][0] === 3 && c.result.sb.tot[0] === 3);
+  const d = last(['Fr1', 'Fr2', 'Fb1'], [0, 1, null], { b: 1 });
+  expect('set: figure vinte da altri non contano', d.result.sb.tot[0] === 0 && d.result.sb.tot[1] === 0);
+  const e = last(['Fr1', 'Fr2', 'Fb1'], [0, 0, 0], { r: 0, b: 1 });
+  expect('set: due colori diversi sommano i bonus', e.result.sb.tot[0] === 1 + 1 && e.result.sb.pts[0][2] === 1);
+  const g = mk(3, [[], [], []]); g.figs = ['Fr1', 'Fr2', 'Fr3']; g.offers = g.figs.map(() => [newBid('r4', 0)]);
+  finalize(g);
+  expect('set: nessun bonus prima dell\'ultimo round', !g.result.sb && g.scores[0] === 3 * sx.r && g.cols[0].r === 3);
 }
 { // Leggi la stanza: guardi e scambi una carta
   const s = mk(2, [['bleggi', 'r1'], ['g1', 'g2']]);

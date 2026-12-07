@@ -247,8 +247,8 @@ const SCORE={
   n:{r:2,g:2,b:2,n:-1}, x:{r:1,g:1,b:1,n:0}
 };
 /* costanti di regola e stile dei bot: modificabili dalle simulazioni (scripts/montecarlo.js), mai dal gioco */
-const RULES={re:1,strada:1,centro:1,premuroso:2,confondi:1,brace:3};
-const BOT={opp:0.55,T:3.2,Tlock:1.6,reveal:0.12,util:0.05,noise:0.08,swap:1.0};
+const RULES={re:1,strada:1,centro:1,premuroso:2,confondi:1,brace:3,pair:1,trio:3};
+const BOT={opp:0.55,T:3.2,Tlock:1.6,reveal:0.12,util:0.05,noise:0.08,swap:1.0,sets:0.7};
 const col=id=>id[0], isCar=id=>/[1-5]$/.test(id), val=id=>isCar(id)?+id.slice(1):0, eff=id=>isCar(id)?'':id.slice(1), figCol=f=>f[1];
 const cardName=id=>isCar(id)?CAR[col(id)][val(id)-1]:EFF[eff(id)].n;
 const DECK=ORDER.flatMap(c=>[...[1,2,3,4,5].map(n=>c+n),...EFFKEYS[c].map(k=>c+k)]);
@@ -259,7 +259,7 @@ function shuffled(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){con
 
 function newState(meta){
   const N=meta.order.length;
-  const s={order:meta.order,seed:meta.seed,N,R:N===2?4:N,scores:Array(N).fill(0),won:Array(N).fill(0),history:[]};
+  const s={order:meta.order,seed:meta.seed,N,R:N===2?4:N,scores:Array(N).fill(0),won:Array(N).fill(0),history:[],cols:Array.from({length:N},()=>({r:0,g:0,b:0,n:0}))};
   startRound(s,0);return s;
 }
 function startRound(s,r){
@@ -452,6 +452,9 @@ function applyPlay(s,a){
   if(!p||p.type==='pezza2'){if(a.k==='play')doPlay(s,pi,a);return;}
   if(a.k==='t')doTarget(s,pi,p,a);
 }
+/* bonus colore di fine partita: per ogni colore, 2 figure vinte danno RULES.pair punti, 3 o piu' danno RULES.trio (un solo bonus per colore) */
+const setPts=c=>c>=3?RULES.trio:c>=2?RULES.pair:0;
+const setGain=c=>setPts(c+1)-setPts(c);
 function finalize(s){
   const N=s.N,gain=Array(N).fill(0),wonNow=Array(N).fill(0),cf=Array(N).fill(0);
   const res=s.figs.map((f,fi)=>{
@@ -461,7 +464,7 @@ function finalize(s){
     const w=max>0?tot.map((v,i)=>v===max?i:-1).filter(i=>i>=0):[];
     const winner=w.length===1?w[0]:-1;
     let pts=0;
-    if(winner>=0){pts=SCORE[s.ident[winner]][figCol(f)];gain[winner]+=pts;s.won[winner]++;wonNow[winner]++;if(s.conf[fi]&&s.conf[fi].by===winner){cf[winner]++;gain[winner]+=RULES.confondi;}}
+    if(winner>=0){pts=SCORE[s.ident[winner]][figCol(f)];gain[winner]+=pts;s.won[winner]++;wonNow[winner]++;s.cols[winner][figCol(f)]++;if(s.conf[fi]&&s.conf[fi].by===winner){cf[winner]++;gain[winner]+=RULES.confondi;}}
     return{f,tot,winner,pts,prep:s.prep[fi]?s.prep[fi].by:-1,conf:s.conf[fi]?s.conf[fi].by:-1,tie:w.length>1,bids:s.offers[fi].map(b=>({c:b.c,o:b.o,m:b.m,bon:b.bon}))};
   });
   /* Strada spianata: 1 punto a chi l'ha giocata e non ha preso nessuna figura */
@@ -472,6 +475,12 @@ function finalize(s){
   cb.forEach((on,i)=>{if(on)gain[i]+=RULES.centro;});
   gain.forEach((g,i)=>{s.scores[i]+=g;});
   s.result={res,gain,strada,cb,cf,ident:s.ident.slice(),r:s.r};
+  if(s.r===s.R-1){ /* ultimo round: bonus colore */
+    const sb={cnt:s.cols.map(c=>({...c})),pts:s.cols.map(c=>ORDER.map(k=>setPts(c[k])))};
+    sb.tot=sb.pts.map(a=>a.reduce((x,y)=>x+y,0));
+    sb.tot.forEach((g,i)=>{s.scores[i]+=g;});
+    s.result.sb=sb;
+  }
   s.history.push(s.result);
   s.phase=s.r===s.R-1?'end':'summary';
 }
@@ -546,7 +555,7 @@ function evalBoard(s,me,P=BOT){
     const T=s.lock[fi]?P.Tlock:P.T;
     const ex=tot.map(v=>Math.exp(v/T)),Z=1+ex.reduce((a,b)=>a+b,0);
     const pm=ex[me]/Z;
-    eMe+=pm*SCORE[mine][fc];pms.push(pm);if(s.conf[fi]&&s.conf[fi].by===me)eMe+=pm*RULES.confondi;
+    eMe+=pm*(SCORE[mine][fc]+P.sets*setGain(s.cols[me][fc]));pms.push(pm);if(s.conf[fi]&&s.conf[fi].by===me)eMe+=pm*RULES.confondi;
     for(let j=0;j<N;j++)if(j!==me)eOpp+=ex[j]/Z*payGuess(s,j,fc)/(N-1);
     p0*=1-pm;
   });
@@ -1076,7 +1085,8 @@ function rulesHTML(me,noTable){
    <li>Si gioca una carta per turno, scoperta, per 5 turni. Il <b>carisma</b> (valore 1-5) va su una figura e si somma all'asta. Ogni fuego ha 4 <b>effetti</b> propri, che si applicano subito.</li>
    <li>Un effetto che fa giocare un'altra carta fa parte del turno: ogni giocatore fa sempre 5 turni.</li>
    <li>Chi ha più carisma su una figura la prende. Pareggio o nessuna offerta: nessuno la prende.</li>
-   <li>Punti a fine round: solo dalle figure prese, secondo la tua identità. Vince chi ha più punti dopo tutti i round (in 2 giocatori i round sono 4).</li></ul>
+   <li>Punti a fine round: solo dalle figure prese, secondo la tua identità. Vince chi ha più punti dopo tutti i round (in 2 giocatori i round sono 4).</li>
+   <li>Bonus colore a fine partita: 2 figure prese dello stesso colore valgono +1, 3 o più +3. Un solo bonus per colore.</li></ul>
    ${noTable?'':`<div class="tw"><table>${scoreHead()}${scoreRows(me)}</table></div>`}</details>`;
 }
 function homeView(){
@@ -1225,6 +1235,11 @@ function promptFor(s,me){
   }
   return{t:'',s:'',mine:false};
 }
+/* figure vinte per colore (conta per il bonus di fine partita) */
+function setChips(s,pi){
+  const c=s.cols[pi];
+  return ORDER.filter(k=>c[k]>0).map(k=>`<span class="f-${k}" style="color:var(--t);font-weight:600;white-space:nowrap" title="${c[k]} figure ${FU[k].name}${setPts(c[k])?` · bonus +${setPts(c[k])}`:''}"><span class="dot" style="margin:0">${flame(k)}</span>${c[k]}${setPts(c[k])?`<span class="tag" style="margin-left:2px">+${setPts(c[k])}</span>`:''}</span>`).join(' ');
+}
 function playersHTML(s,me){
   const p=s.pending,ac=p?p.pi:actor(s);
   const myPick=!ui.busy&&p&&p.pi===me;
@@ -1237,6 +1252,7 @@ function playersHTML(s,me){
     return `<div class="pl ${pi===ac&&s.phase==='play'?'on':''}${pickPl?' can':''}"${pickPl?` data-act="pl" data-pl="${pi}" role="button" tabindex="0"`:''}>
       <div class="pn"><span>${esc(nameOf(s,pi))}</span><span class="pts">${s.scores[pi]}</span></div>
       <div class="backs" title="${s.hands[pi].length} carte in mano">${s.hands[pi].map(()=>backCard()).join('')}<span class="muted">${s.won[pi]} figure prese${pi===s.first?' · inizia il round':''}</span></div>
+      ${s.won[pi]?`<div class="row" style="gap:8px">${setChips(s,pi)}</div>`:''}
       ${pi===me&&s.ident?`<div>Identità segreta: ${identChip(s.ident[pi])}</div>`:''}
       <div>${hintHTML(s,pi)}</div>
       <div class="area" aria-label="Carte davanti a ${esc(nameOf(s,pi))}">${area}</div></div>`;
@@ -1277,6 +1293,7 @@ function resultHTML(s,me){
   return `<section class="panel"><h2>Risultato del round ${r.r+1}</h2>
    <div class="tw"><table><tr><th>Figura</th><th>Carisma</th><th>Presa da</th></tr>${rows}</table></div>
    <div class="row">${s.order.map((id,pi)=>`<span class="ident">${esc(nameOf(s,pi))}: ${identChip(r.ident[pi])} · <b>${r.gain[pi]>0?'+':''}${r.gain[pi]}</b>${r.strada&&r.strada[pi]?' (di cui 1 da Strada spianata)':''}${r.cb&&r.cb[pi]?' (di cui 1 da Al centro dell\'attenzione)':''}${r.cf&&r.cf[pi]?` (di cui ${r.cf[pi]} da Confondi le acque)`:''}</span>`).join('')}</div>
+   ${last&&r.sb?`<h3>Bonus colore di fine partita</h3><div class="row">${s.order.map((id,pi)=>`<span class="ident">${esc(nameOf(s,pi))}: ${r.sb.tot[pi]?`<b>+${r.sb.tot[pi]}</b> (${ORDER.filter((k,j)=>r.sb.pts[pi][j]).map(k=>`${r.sb.cnt[pi][k]}× ${FU[k].name}`).join(', ')})`:'nessun bonus'}</span>`).join('')}</div>`:''}
    ${last?'':`<div class="row"><button class="btn" data-act="next"${me<0||ui.busy?' disabled':''}>Round successivo</button></div>`}</section>`;
 }
 function endHTML(s){
