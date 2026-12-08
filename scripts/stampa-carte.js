@@ -4,6 +4,8 @@
 //   node scripts/stampa-carte.js            ->  docs/fuego-carte-a4.pdf           (solo fronti)
 //   node scripts/stampa-carte.js --duplex   ->  docs/fuego-carte-fronte-retro-a4.pdf (fronte e retro alternati: stampa fronte-retro sul lato lungo)
 //   node scripts/stampa-carte.js --retro    ->  docs/fuego-carte-retro-a4.pdf     (solo il foglio di retro)
+//   node scripts/stampa-carte.js --6fogli   ->  docs/fuego-carte-6-fogli-fronte-retro.pdf (carte piu' piccole, 3x3 per foglio: un foglio per fuego
+//        e due per le figure = 6 fogli di cartoncino in tutto, fronte-retro sul lato lungo; senza tabella e segnalini)
 // Pagine: 36 carte (4 fuego x 5 carisma + 4 effetti) e 12 figure, 6 per foglio (3x2), poi tabella dei punti e segnalini.
 // Le carte sono 63 mm di larghezza con il rapporto delle illustrazioni (647x1225, circa 63x119 mm), con segni di taglio nei margini.
 'use strict';
@@ -11,8 +13,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
-const MODE = process.argv.includes('--duplex') ? 'duplex' : process.argv.includes('--retro') ? 'retro' : 'fronte';
-const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', { fronte: 'fuego-carte-a4.pdf', duplex: 'fuego-carte-fronte-retro-a4.pdf', retro: 'fuego-carte-retro-a4.pdf' }[MODE]);
+const MODE = process.argv.includes('--6fogli') ? 'sei' : process.argv.includes('--duplex') ? 'duplex' : process.argv.includes('--retro') ? 'retro' : 'fronte';
+const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', { fronte: 'fuego-carte-a4.pdf', duplex: 'fuego-carte-fronte-retro-a4.pdf', retro: 'fuego-carte-retro-a4.pdf', sei: 'fuego-carte-6-fogli-fronte-retro.pdf' }[MODE]);
 
 (async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
@@ -23,8 +25,10 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
   await page.waitForFunction(() => typeof cardHTML === 'function' && typeof SCORE === 'object');
 
   await page.evaluate((MODE) => {
-    const CW = 63, CH = +(63 * 1225 / 647).toFixed(2); // mm
-    const GX = 10.5, GY = +((297 - 2 * CH) / 2).toFixed(2);
+    const SEI = MODE === 'sei'; // 6 fogli: 3 colonne x 3 righe di carte piu' piccole (49 mm di larghezza)
+    const CW = SEI ? 49 : 63, CH = +(CW * 1225 / 647).toFixed(2); // mm
+    const ROWS = SEI ? 3 : 2;
+    const GX = +((210 - 3 * CW) / 2).toFixed(2), GY = +((297 - ROWS * CH) / 2).toFixed(2);
     const css = `
       @page{size:A4;margin:0}
       html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -61,9 +65,9 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
       let h = '';
       for (let i = 0; i <= 3; i++) {
         const x = GX + CW * i;
-        h += `<i class="tk v" style="left:${x - .1}mm;top:${GY - 7}mm"></i><i class="tk v" style="left:${x - .1}mm;top:${GY + 2 * CH + 2}mm"></i>`;
+        h += `<i class="tk v" style="left:${x - .1}mm;top:${GY - 7}mm"></i><i class="tk v" style="left:${x - .1}mm;top:${GY + ROWS * CH + 2}mm"></i>`;
       }
-      for (let j = 0; j <= 2; j++) {
+      for (let j = 0; j <= ROWS; j++) {
         const y = GY + CH * j;
         h += `<i class="tk h" style="top:${y - .1}mm;left:${GX - 6}mm"></i><i class="tk h" style="top:${y - .1}mm;left:${GX + 3 * CW + 1}mm"></i>`;
       }
@@ -77,7 +81,8 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
     for (const k of ORDER) [1, 2, 3, 4, 5].map(v => k + v).concat(EFFKEYS[k].map(e => k + e)).forEach(c => faces.push(cardHTML(c, { full: true })));
     FIGS.forEach(f => faces.push(`<div class="fig f-${figCol(f)}">${figCardHTML(f, 0)}</div>`));
     const chunks = [];
-    for (let i = 0; i < faces.length; i += 6) chunks.push(faces.slice(i, i + 6));
+    if (SEI) { for (let i = 0; i < 36; i += 9) chunks.push(faces.slice(i, i + 9)); chunks.push(faces.slice(36, 42), faces.slice(42, 48)); } // un foglio per fuego, poi 2 di figure
+    else for (let i = 0; i < faces.length; i += 6) chunks.push(faces.slice(i, i + 6));
     const front = chunks.map((ch, i) => `<section class="pg">${ticks()}<div class="grid">${hires(ch.join(''))}</div><div class="cap-pg">Fuego · carte ${i + 1}/${chunks.length}</div></section>`);
 
     const rows = ['r', 'b', 'g', 'n', 'x'].map(i => `<tr><td>${flameSvg(i)}${FU[i].name}</td>${ORDER.map(f => `<td>${SCORE[i][f]}</td>`).join('')}</tr>`).join('');
@@ -107,6 +112,7 @@ const OUT = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.jo
     const blank = '<section class="pg"></section>';
     let out;
     if (MODE === 'retro') out = [backPage(6)];
+    else if (MODE === 'sei') { out = []; chunks.forEach((ch, i) => { out.push(front[i]); out.push(backPage(ch.length)); }); }
     else if (MODE === 'duplex') {
       out = [];
       chunks.forEach((ch, i) => { out.push(front[i]); out.push(backPage(ch.length)); });
