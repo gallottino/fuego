@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// Prototipo stampabile della "plancia classifica del carisma" (solo per provare dal vivo l'idea).
+//   node scripts/prototipo-plancia.js
+//     ->  docs/prototipo-plancia-carisma.pdf   (A3 orizzontale, plancia vuota)
+//     ->  docs/prototipo-segnalini-giocatore.pdf (A4, 36 segnalini da ritagliare)
+//     ->  <scratch>/plancia-esempio.png        (solo anteprima: la plancia con una partita a 6 giocatori in corso; passa un percorso come argomento)
+// Le facce dei segnalini sono ritagli in grigio delle figure NON usate nelle corsie: sono segnaposto, le illustrazioni vere dei giocatori vanno ancora fatte.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.join(__dirname, '..');
+const PREVIEW = process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(ROOT, 'docs', 'prototipo-plancia-esempio.png');
+const U = p => 'file://' + path.join(ROOT, p);
+
+const COL = { r: '#b3312b', g: '#3f8f4f', b: '#2f5fc0', n: '#2a2b30' };
+// corsie (figure in gioco) e giocatori (facce di figure non in gioco); x,y = centro del volto nell'immagine (frazione)
+const LANES = [['Fr1', 'Molly', 'r'], ['Fg1', 'Leo', 'g'], ['Fb1', 'Elara', 'b'], ['Fn1', 'Silas', 'n'], ['Fg3', 'Amara', 'g'], ['Fn3', 'Cain', 'n']];
+const PLAYERS = [['Fr2', 'Emily', .43, .27], ['Fr3', 'Mike', .40, .24], ['Fg2', 'Sam', .50, .27], ['Fb2', 'Kai', .60, .26], ['Fb3', 'Zaya', .40, .29], ['Fn2', 'Malvina', .47, .23]];
+// esempio di partita in corso: [giocatore, corsia, valore]
+const SAMPLE = [[0, 0, 9], [1, 0, 6], [2, 1, 11], [3, 1, 11], [0, 1, 3], [4, 2, 7], [5, 2, 4], [1, 3, 12], [3, 3, 5], [5, 3, 5], [2, 4, 8], [4, 5, 10], [0, 5, 2], [3, 5, 6]];
+
+const MAXV = 22, HEADW = 62, ROWH = 41, CELL = +((392 - HEADW) / (MAXV + 1)).toFixed(2), TOK = 13.4; // mm
+
+const avatar = (pl, size) => {
+  const [f, , x, y] = PLAYERS[pl];
+  // ritaglio quadrato attorno al volto: l'immagine e' alta circa 1.9 volte la larghezza, la scala 2.6 la mostra a "mezzo busto"
+  return `<div class="av" style="width:${size}mm;height:${size}mm;background:#ccc url('${U('img/hires/' + f + '.jpg')}') ${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%/260% auto no-repeat;filter:grayscale(1) brightness(${/^F[bn]/.test(f) ? 2.1 : 1.15}) contrast(1.05)"></div>`;
+};
+
+const board = withSample => {
+  const cells = Array.from({ length: MAXV + 1 }, (_, v) => `<i class="c${v % 5 === 0 ? ' m' : ''}" style="left:${v * CELL}mm;width:${CELL}mm"><b>${v}</b></i>`).join('');
+  const rows = LANES.map(([f, name, c], li) => {
+    const toks = withSample ? SAMPLE.filter(s => s[1] === li) : [];
+    const seen = {};
+    const tk = toks.map(([pl, , v]) => { const k = seen[v] = (seen[v] || 0); seen[v]++; return `<div class="tk" style="left:${v * CELL + (CELL - TOK) / 2}mm;top:${10 + k * 8.5}mm">${avatar(pl, TOK)}</div>`; }).join('');
+    return `<div class="lane" style="--c:${COL[c]};top:${28 + li * ROWH}mm">
+      <div class="head" style="background-image:url('${U('img/hires/' + f + '.jpg')}')"><span>${name}</span></div>
+      <div class="track">${cells}${tk}</div></div>`;
+  }).join('');
+  return `<section class="pg a3"><div class="title">FUEGO · <em>CLASSIFICA DEL CARISMA</em></div>
+    <div class="sub">Quando giochi un carisma su una figura, fai avanzare il tuo segnalino di tanti passi quanto vale. Chi è più avanti nella corsia è in testa su quella figura.</div>
+    ${rows}
+    <div class="foot"><span><b>Pari?</b> chi è arrivato prima sulla casella resta sopra, gli altri si impilano sotto.</span><span><b>×3 · +1 · +2:</b> conta i passi in più e muovi di quelli.</span><span><b>Carisma spostato o scartato:</b> torna indietro (o avanza) del suo valore.</span></div></section>`;
+};
+
+const tokenSheet = () => {
+  const D = 24;
+  const rows = PLAYERS.map((p, pl) => Array.from({ length: 6 }, () => `<div class="td">${avatar(pl, D)}</div>`).join('')).join('');
+  return `<section class="pg a4"><div class="title s">Segnalini giocatore</div>
+    <div class="sub s">6 segnalini per giocatore, uno per ogni figura in gioco (con 4 giocatori ne servono 4 a testa). Ritaglia lungo il cerchio e incolla su cartoncino. Le facce sono provvisorie.</div>
+    <div class="tgrid">${rows}</div>
+    <div class="names">${PLAYERS.map(p => p[1]).join(' · ')}</div></section>`;
+};
+
+const css = `
+@font-face{font-family:'Bangers';src:url('${U('docs/regolamento/fonts/bangers-latin-400-normal.woff2')}') format('woff2')}
+@font-face{font-family:'Comic Neue';src:url('${U('docs/regolamento/fonts/comic-neue-latin-400-normal.woff2')}') format('woff2');font-weight:400}
+@font-face{font-family:'Comic Neue';src:url('${U('docs/regolamento/fonts/comic-neue-latin-700-normal.woff2')}') format('woff2');font-weight:700}
+@page{size:420mm 297mm;margin:0}
+html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+*{box-sizing:border-box}
+.pg{position:relative;overflow:hidden;background:#ebe3cc;break-after:page;page-break-after:always;font-family:'Comic Neue',sans-serif;color:#15161a}
+.pg:last-child{break-after:auto;page-break-after:auto}
+.a3{width:420mm;height:297mm}
+.a4{width:210mm;height:297mm;background:#fff}
+.title{position:absolute;left:14mm;top:7mm;font:400 30pt/1 Bangers;letter-spacing:.04em}
+.title em{font-style:normal;color:#b3312b}
+.title.s{font-size:24pt;top:12mm}
+.sub{position:absolute;left:14mm;right:14mm;top:19mm;font:700 10.5pt/1.2 'Comic Neue';color:#3a3a40}
+.sub.s{top:25mm;font-size:9.5pt}
+.lane{position:absolute;left:14mm;height:${ROWH - 3}mm;width:392mm;display:flex;background:#f7f1de;border:.6mm solid #15161a;border-radius:3mm;overflow:hidden}
+.head{position:relative;width:${HEADW}mm;flex:none;background-size:cover;background-position:50% 30%;border-right:.6mm solid #15161a;box-shadow:inset 2.4mm 0 0 var(--c)}
+.head span{position:absolute;left:5mm;bottom:2mm;font:400 17pt/1 Bangers;letter-spacing:.05em;color:#fff;background:#15161a;padding:.6mm 3mm;border-radius:1.5mm}
+.track{position:relative;flex:1}
+.c{position:absolute;top:0;bottom:0;border-left:.2mm solid #c9bf9f}
+.c:nth-child(odd){background:rgba(0,0,0,.025)}
+.c.m{border-left:.5mm solid #8d8774;background:rgba(0,0,0,.07)}
+.c b{position:absolute;left:1.4mm;top:1mm;font:700 8pt Comic Neue;color:#8d8774}
+.c.m b{font:400 15pt/1 Bangers;color:#15161a;left:1.2mm;top:.6mm}
+.tk{position:absolute;width:${TOK}mm;height:${TOK}mm;border-radius:50%;border:.5mm solid #15161a;box-shadow:0 .3mm .8mm rgba(0,0,0,.5);overflow:hidden;background:#ccc}
+.av{border-radius:50%}
+.tk .av{width:100%!important;height:100%!important}
+.foot{position:absolute;left:14mm;right:14mm;bottom:5mm;display:flex;gap:10mm;font:400 10pt/1.2 'Comic Neue'}
+.foot b{font-weight:700}
+.tgrid{position:absolute;left:15mm;top:50mm;display:grid;grid-template-columns:repeat(6,30mm);grid-auto-rows:30mm;justify-items:center;align-items:center}
+.td{width:26mm;height:26mm;border-radius:50%;border:.25mm dashed #555;display:flex;align-items:center;justify-content:center}
+.td .av{box-shadow:inset 0 0 0 .6mm #15161a}
+.names{position:absolute;left:15mm;top:236mm;font:400 11pt Bangers;letter-spacing:.06em;color:#555}
+`;
+
+(async () => {
+  const html = `<!doctype html><meta charset="utf-8"><style>${css}</style><body>${board(false)}</body>`;
+  const tmp = path.join(ROOT, 'docs', '.proto-plancia.html');
+  fs.writeFileSync(tmp, html);
+  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const page = await browser.newPage({ viewport: { width: 1588, height: 1123 } });
+  await page.goto('file://' + tmp);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.images].every(i => i.complete));
+  await page.emulateMedia({ media: 'print' });
+  // PDF: prima pagina A3, seconda A4
+  await page.addStyleTag({ content: '@page{size:420mm 297mm}' });
+  await page.pdf({ path: path.join(ROOT, 'docs', 'prototipo-plancia-carisma.pdf'), printBackground: true, width: '420mm', height: '297mm', preferCSSPageSize: false, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+  // segnalini: foglio A4 a parte
+  fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><style>${css}</style><body>${tokenSheet()}</body>`);
+  await page.goto('file://' + tmp);
+  await page.addStyleTag({ content: '@page{size:210mm 297mm}' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.images].every(i => i.complete));
+  await page.pdf({ path: path.join(ROOT, 'docs', 'prototipo-segnalini-giocatore.pdf'), printBackground: true, width: '210mm', height: '297mm', margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+  // anteprima con la partita in corso
+  fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><style>${css}</style><body>${board(true)}</body>`);
+  await page.goto('file://' + tmp);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.images].every(i => i.complete));
+  await page.emulateMedia({ media: 'screen' });
+  await page.screenshot({ path: PREVIEW, clip: { x: 0, y: 0, width: 1588, height: 1123 } });
+  await browser.close();
+  fs.unlinkSync(tmp);
+  console.log('scritti: docs/prototipo-plancia-carisma.pdf, docs/prototipo-segnalini-giocatore.pdf e', PREVIEW);
+})().catch(e => { console.error(e); process.exit(1); });
