@@ -21,7 +21,7 @@ const PLAYERS = [['Fr2', 'Emily', .43, .27], ['Fr3', 'Mike', .40, .24], ['Fg2', 
 // esempio di partita in corso: [giocatore, corsia, valore]
 const SAMPLE = [[0, 0, 9], [1, 0, 6], [2, 1, 11], [3, 1, 11], [0, 1, 3], [4, 2, 7], [5, 2, 4], [1, 3, 12], [3, 3, 5], [5, 3, 5], [2, 4, 8], [4, 5, 10], [0, 5, 2], [3, 5, 6]];
 
-const MAXV = 22, HEADW = 62, ROWH = 41, CELL = +((392 - HEADW) / (MAXV + 1)).toFixed(2), TOK = 13.4; // mm
+const MAXV = 15, HEADW = 52, ROWH = 41, CELL = +((392 - HEADW) / (MAXV + 1)).toFixed(2), TOK = 17; // mm
 
 const avatar = (pl, size) => {
   const [f, , x, y] = PLAYERS[pl];
@@ -34,9 +34,9 @@ const board = withSample => {
   const rows = LANES.map(([f, name, c], li) => {
     const toks = withSample ? SAMPLE.filter(s => s[1] === li) : [];
     const seen = {};
-    const tk = toks.map(([pl, , v]) => { const k = seen[v] = (seen[v] || 0); seen[v]++; return `<div class="tk" style="left:${v * CELL + (CELL - TOK) / 2}mm;top:${10 + k * 8.5}mm">${avatar(pl, TOK)}</div>`; }).join('');
+    const tk = toks.map(([pl, , v]) => { const k = seen[v] = (seen[v] || 0); seen[v]++; return `<div class="tk" style="left:${v * CELL + (CELL - TOK) / 2}mm;top:${6 + k * 9}mm">${avatar(pl, TOK)}</div>`; }).join('');
     return `<div class="lane" style="--c:${COL[c]};top:${28 + li * ROWH}mm">
-      <div class="head" style="background-image:url('${U('img/hires/' + f + '.jpg')}')"><span>${name}</span></div>
+      <div class="head"><img src="${U('img/hires/' + f + '.jpg')}" alt=""><span>${name}</span></div>
       <div class="track">${cells}${tk}</div></div>`;
   }).join('');
   return `<section class="pg a3"><div class="title">FUEGO · <em>CLASSIFICA DEL CARISMA</em></div>
@@ -46,7 +46,7 @@ const board = withSample => {
 };
 
 const tokenSheet = () => {
-  const D = 24;
+  const D = TOK;
   const rows = PLAYERS.map((p, pl) => Array.from({ length: 6 }, () => `<div class="td">${avatar(pl, D)}</div>`).join('')).join('');
   return `<section class="pg a4"><div class="title s">Segnalini giocatore</div>
     <div class="sub s">6 segnalini per giocatore, uno per ogni figura in gioco (con 4 giocatori ne servono 4 a testa). Ritaglia lungo il cerchio e incolla su cartoncino. Le facce sono provvisorie.</div>
@@ -71,8 +71,9 @@ html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;pr
 .sub{position:absolute;left:14mm;right:14mm;top:19mm;font:700 10.5pt/1.2 'Comic Neue';color:#3a3a40}
 .sub.s{top:25mm;font-size:9.5pt}
 .lane{position:absolute;left:14mm;height:${ROWH - 3}mm;width:392mm;display:flex;background:#f7f1de;border:.6mm solid #15161a;border-radius:3mm;overflow:hidden}
-.head{position:relative;width:${HEADW}mm;flex:none;background-size:cover;background-position:50% 30%;border-right:.6mm solid #15161a;box-shadow:inset 2.4mm 0 0 var(--c)}
-.head span{position:absolute;left:5mm;bottom:2mm;font:400 17pt/1 Bangers;letter-spacing:.05em;color:#fff;background:#15161a;padding:.6mm 3mm;border-radius:1.5mm}
+.head{position:relative;width:${HEADW}mm;flex:none;border-right:.6mm solid #15161a;box-shadow:inset 2.4mm 0 0 var(--c);background:#e4dcc2;display:flex;align-items:center;padding-left:5mm;gap:3mm}
+.head img{height:${ROWH - 3 - 3}mm;width:auto;display:block;border-radius:1mm;box-shadow:0 .3mm 1mm rgba(0,0,0,.5)}
+.head span{font:400 17pt/1 Bangers;letter-spacing:.05em;color:#15161a;writing-mode:vertical-rl;transform:rotate(180deg)}
 .track{position:relative;flex:1}
 .c{position:absolute;top:0;bottom:0;border-left:.2mm solid #c9bf9f}
 .c:nth-child(odd){background:rgba(0,0,0,.025)}
@@ -84,10 +85,10 @@ html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;pr
 .tk .av{width:100%!important;height:100%!important}
 .foot{position:absolute;left:14mm;right:14mm;bottom:5mm;display:flex;gap:10mm;font:400 10pt/1.2 'Comic Neue'}
 .foot b{font-weight:700}
-.tgrid{position:absolute;left:15mm;top:50mm;display:grid;grid-template-columns:repeat(6,30mm);grid-auto-rows:30mm;justify-items:center;align-items:center}
-.td{width:26mm;height:26mm;border-radius:50%;border:.25mm dashed #555;display:flex;align-items:center;justify-content:center}
+.tgrid{position:absolute;left:15mm;top:50mm;display:grid;grid-template-columns:repeat(6,24mm);grid-auto-rows:24mm;justify-items:center;align-items:center}
+.td{width:${TOK + 1.4}mm;height:${TOK + 1.4}mm;border-radius:50%;border:.25mm dashed #555;display:flex;align-items:center;justify-content:center}
 .td .av{box-shadow:inset 0 0 0 .6mm #15161a}
-.names{position:absolute;left:15mm;top:236mm;font:400 11pt Bangers;letter-spacing:.06em;color:#555}
+.names{position:absolute;left:15mm;top:204mm;font:400 11pt Bangers;letter-spacing:.06em;color:#555}
 `;
 
 (async () => {
