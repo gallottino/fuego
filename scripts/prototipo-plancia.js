@@ -36,15 +36,15 @@ const board = withSample => {
     const toks = withSample ? SAMPLE.filter(s => s[1] === li) : [];
     const seen = {};
     const tk = toks.map(([pl, , v]) => { const k = seen[v] = (seen[v] || 0); seen[v]++; return `<div class="tk" style="left:${v * CELL + (CELL - TOK) / 2}mm;top:${6 + k * 9}mm">${avatar(pl, TOK)}</div>`; }).join('');
-    const art = withSample ? `<div class="sq" style="background-image:url('${U('img/hires/' + f + '.jpg')}')"></div>` : `<div class="sq slot"><span>carta<br>${name}</span></div>`;
-    return `<div class="lane" style="--c:${COL[c]};top:${25 + li * ROWH}mm">
-      <div class="head">${art}<span>${name}</span></div>
+    const art = withSample ? `<div class="sq" style="background-image:url('${U('img/hires/' + f + '.jpg')}')"></div>` : `<div class="sq slot"><span>carta figura</span></div>`;
+    return `<div class="lane" style="--c:#8d8774;top:${25 + li * ROWH}mm">
+      <div class="head"><b class="num">${li + 1}</b>${art}</div>
       <div class="track">${cells}${tk}</div></div>`;
   }).join('');
   return `<section class="pg a3"><div class="title">FUEGO · <em>CLASSIFICA DEL CARISMA</em></div>
-    <div class="sub">Quando giochi un carisma su una figura, fai avanzare il tuo segnalino di tanti passi quanto vale. Chi è più avanti nella corsia è in testa su quella figura.</div>
+    <div class="sub">Gioca i carisma davanti a te e fai avanzare il tuo segnalino, sulla corsia di quella figura, di tanti passi quanto vale. Le carte davanti a te decidono, la plancia serve a vedere chi è in testa.</div>
     ${rows}
-    <div class="foot"><span><b>Pari?</b> chi è arrivato prima sulla casella resta sopra, gli altri si impilano sotto.</span><span><b>×3 · +1 · +2:</b> conta i passi in più e muovi di quelli.</span><span><b>Carisma spostato o scartato:</b> torna indietro (o avanza) del suo valore.</span></div></section>`;
+    <div class="foot"><span><b>Pari?</b> nessuno prende la figura: impila i segnalini sulla stessa casella.</span><span><b>×3 · +1 · +2:</b> conta i passi in più. <b>Oltre 15:</b> resta su 15 e contano le carte.</span><span><b>Carisma spostato o scartato:</b> torna indietro (o avanza) del suo valore.</span></div></section>`;
 };
 
 const figSheet = () => {
@@ -80,10 +80,11 @@ html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;pr
 .sub{position:absolute;left:14mm;right:14mm;top:17.5mm;font:700 10.5pt/1.2 'Comic Neue';color:#3a3a40}
 .sub.s{top:25mm;font-size:9.5pt}
 .lane{position:absolute;left:14mm;height:${ROWH - 3}mm;width:392mm;display:flex;background:#f7f1de;border:.6mm solid #15161a;border-radius:3mm;overflow:hidden}
-.head{position:relative;width:${HEADW}mm;flex:none;border-right:.6mm solid #15161a;box-shadow:inset 2.4mm 0 0 var(--c);background:#e4dcc2;display:flex;align-items:center;padding-left:5.5mm;gap:3mm}
+.head{position:relative;width:${HEADW}mm;flex:none;border-right:.6mm solid #15161a;box-shadow:inset 2.4mm 0 0 var(--c);background:#e4dcc2;display:flex;align-items:center;padding-left:4mm;gap:2mm}
 .sq{width:${SQ}mm;height:${SQ}mm;flex:none;border-radius:1.6mm;border:.6mm solid #15161a;background-size:100% auto;background-position:0 -1.3mm;background-color:#222;box-shadow:0 .3mm 1mm rgba(0,0,0,.5)}
 .sq.slot{background:#efe8d2;border:.5mm dashed #8d8774;box-shadow:none;display:flex;align-items:center;justify-content:center;text-align:center;font:700 9pt/1.2 'Comic Neue';color:#8d8774}
 .sq.slot span{writing-mode:horizontal-tb;transform:none;font:inherit;color:inherit}
+.head .num{font:400 34pt/1 Bangers;color:#15161a;width:11mm;text-align:center;margin-left:-1mm}
 .head span{font:400 17pt/1 Bangers;letter-spacing:.05em;color:#15161a;writing-mode:vertical-rl;transform:rotate(180deg)}
 .track{position:relative;flex:1}
 .c{position:absolute;top:0;bottom:0;border-left:.2mm solid #c9bf9f}
