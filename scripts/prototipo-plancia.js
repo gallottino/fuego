@@ -22,7 +22,8 @@ const PLAYERS = [['Fr2', 'Emily', .43, .27], ['Fr3', 'Mike', .40, .24], ['Fg2', 
 // esempio di partita in corso: [giocatore, corsia, valore]
 const SAMPLE = [[0, 0, 9], [1, 0, 6], [2, 1, 11], [3, 1, 11], [0, 1, 3], [4, 2, 7], [5, 2, 4], [1, 3, 12], [3, 3, 5], [5, 3, 5], [2, 4, 8], [4, 5, 10], [0, 5, 2], [3, 5, 6]];
 
-const MAXV = 15, HEADW = 58, ROWH = 44, CELL = +((392 - HEADW) / (MAXV + 1)).toFixed(2), TOK = 17, SQ = 38; // mm
+const FOOT = 'Pari: nessuno prende la figura, segnalini affiancati sulla stessa riga · oltre 15: resta su 15 e contano le carte · ×3, +1, +2: conta i passi in più';
+const MAXV = 15, HEADW = 58, ROWH = 44, CELL = +((392 - HEADW) / (MAXV + 1)).toFixed(2), TOK = 15, SQ = 38; // mm
 
 const avatar = (pl, size) => {
   const [f, , x, y] = PLAYERS[pl];
@@ -47,6 +48,22 @@ const board = withSample => {
     <div class="foot"><span><b>Pari?</b> nessuno prende la figura: impila i segnalini sulla stessa casella.</span><span><b>×3 · +1 · +2:</b> conta i passi in più. <b>Oltre 15:</b> resta su 15 e contano le carte.</span><span><b>Carisma spostato o scartato:</b> torna indietro (o avanza) del suo valore.</span></div></section>`;
 };
 
+// variante verticale: figure in fila in alto, classifica dal basso verso l'alto (0 in basso, 15 vicino alla figura)
+const VW = 66, VR = 14.4, VTOP = 54; // larghezza colonna, altezza riga, inizio del tracciato (mm)
+const boardV = (lanes, withSample, x0) => {
+  const cols = lanes.map(li => {
+    const [f, name] = LANES[li];
+    const x = x0 + (li - lanes[0]) * VW;
+    const rows = Array.from({ length: MAXV + 1 }, (_, i) => { const v = 15 - i; return `<i class="vr${v % 5 === 0 ? ' m' : ''}" style="top:${VTOP + i * VR}mm;height:${VR}mm"><b>${v}</b></i>`; }).join('');
+    const toks = withSample ? SAMPLE.filter(t => t[1] === li) : [];
+    const seen = {};
+    const tk = toks.map(([pl, , v]) => { const k = seen[v] = (seen[v] || 0); seen[v]++; const dx = k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 9; return `<div class="tk" style="left:${(VW - TOK) / 2 + dx}mm;top:${VTOP + (15 - v) * VR + (VR - TOK) / 2}mm">${avatar(pl, TOK)}</div>`; }).join('');
+    const art = withSample ? `<div class="sq" style="background-image:url('${U('img/hires/' + f + '.jpg')}')"></div>` : `<div class="sq slot"><span>carta figura</span></div>`;
+    return `<div class="vcol" style="left:${x}mm"><b class="num v">${li + 1}</b>${art}${rows}${tk}</div>`;
+  }).join('');
+  return cols;
+};
+
 const figSheet = () => {
   const all = ['Fr1', 'Fr2', 'Fr3', 'Fg1', 'Fg2', 'Fg3', 'Fb1', 'Fb2', 'Fb3', 'Fn1', 'Fn2', 'Fn3'];
   return `<section class="pg a4"><div class="title s">Figure quadrate (prova)</div>
@@ -63,6 +80,18 @@ const tokenSheet = () => {
     <div class="names">${PLAYERS.map(p => p[1]).join(' · ')}</div></section>`;
 };
 
+const cssV = `
+.vcol{position:absolute;top:0;width:${VW}mm;height:297mm}
+.vcol .sq{position:absolute;left:${(VW - SQ) / 2}mm;top:9mm}
+.vcol .num.v{position:absolute;left:2mm;top:7mm;font:400 30pt/1 Bangers;color:#15161a;width:auto}
+.vr{position:absolute;left:1.2mm;right:1.2mm;border-top:.2mm solid #c9bf9f;background:#f7f1de}
+.vr:nth-of-type(odd){background:#f1ead3}
+.vr.m{background:#e4dcc2;border-top:.5mm solid #8d8774}
+.vr b{position:absolute;left:1.2mm;top:.8mm;font:700 7.5pt Comic Neue;color:#8d8774}
+.vr.m b{font:400 13pt/1 Bangers;color:#15161a}
+.vend{position:absolute;left:1.2mm;right:1.2mm;top:${VTOP + (MAXV + 1) * VR}mm;border-top:.5mm solid #8d8774}
+.vfoot{position:absolute;left:6mm;right:6mm;bottom:2.5mm;font:400 7.5pt 'Comic Neue';color:#3a3a40;text-align:center}
+`;
 const css = `
 @font-face{font-family:'Bangers';src:url('${U('docs/regolamento/fonts/bangers-latin-400-normal.woff2')}') format('woff2')}
 @font-face{font-family:'Comic Neue';src:url('${U('docs/regolamento/fonts/comic-neue-latin-400-normal.woff2')}') format('woff2');font-weight:400}
@@ -130,6 +159,20 @@ html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;pr
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => [...document.images].every(i => i.complete));
   await page.pdf({ path: path.join(ROOT, 'docs', 'prototipo-figure-quadrate.pdf'), printBackground: true, width: '210mm', height: '297mm', margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+  // variante verticale: due fogli A4 verticali (3 figure per foglio) da affiancare, e anteprima A3 con la partita in corso
+  const vpage = (lanes, sample, x0, cls) => `<section class="pg ${cls} v">${boardV(lanes, sample, x0)}<div class="vend"></div><div class="vfoot">%FOOT%</div></section>`.replace('%FOOT%', FOOT);
+  fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><style>${css}${cssV}.pg.v{background:#ebe3cc}.vend{display:none}</style><body>${vpage([0, 1, 2], false, 6, 'a4')}${vpage([3, 4, 5], false, 6, 'a4')}</body>`);
+  await page.goto('file://' + tmp);
+  await page.addStyleTag({ content: '@page{size:210mm 297mm}' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.images].every(i => i.complete));
+  await page.pdf({ path: path.join(ROOT, 'docs', 'prototipo-plancia-verticale.pdf'), printBackground: true, width: '210mm', height: '297mm', margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+  fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><style>${css}${cssV}.pg.v{background:#ebe3cc}.vend{display:none}</style><body>${vpage([0, 1, 2, 3, 4, 5], true, 12, 'a3')}</body>`);
+  await page.goto('file://' + tmp);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.images].every(i => i.complete));
+  await page.emulateMedia({ media: 'screen' });
+  await page.screenshot({ path: path.join(ROOT, 'docs', 'prototipo-plancia-verticale-esempio.png'), clip: { x: 0, y: 0, width: 1588, height: 1123 } });
   // anteprima con la partita in corso
   fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><style>${css}</style><body>${board(true)}</body>`);
   await page.goto('file://' + tmp);
