@@ -3,6 +3,7 @@
 //   node scripts/prototipo-plancia.js
 //     ->  docs/prototipo-plancia-carisma.pdf   (A3 orizzontale, plancia vuota)
 //     ->  docs/prototipo-segnalini-giocatore.pdf (A4, 36 segnalini da ritagliare)
+//     ->  docs/prototipo-figure-quadrate.pdf   (A4, 12 figure quadrate 38 mm: prova di formato, nella sede della plancia)
 //     ->  <scratch>/plancia-esempio.png        (solo anteprima: la plancia con una partita a 6 giocatori in corso; passa un percorso come argomento)
 // Le facce dei segnalini sono ritagli in grigio delle figure NON usate nelle corsie: sono segnaposto, le illustrazioni vere dei giocatori vanno ancora fatte.
 'use strict';
@@ -21,7 +22,7 @@ const PLAYERS = [['Fr2', 'Emily', .43, .27], ['Fr3', 'Mike', .40, .24], ['Fg2', 
 // esempio di partita in corso: [giocatore, corsia, valore]
 const SAMPLE = [[0, 0, 9], [1, 0, 6], [2, 1, 11], [3, 1, 11], [0, 1, 3], [4, 2, 7], [5, 2, 4], [1, 3, 12], [3, 3, 5], [5, 3, 5], [2, 4, 8], [4, 5, 10], [0, 5, 2], [3, 5, 6]];
 
-const MAXV = 15, HEADW = 52, ROWH = 41, CELL = +((392 - HEADW) / (MAXV + 1)).toFixed(2), TOK = 17; // mm
+const MAXV = 15, HEADW = 58, ROWH = 44, CELL = +((392 - HEADW) / (MAXV + 1)).toFixed(2), TOK = 17, SQ = 38; // mm
 
 const avatar = (pl, size) => {
   const [f, , x, y] = PLAYERS[pl];
@@ -35,14 +36,22 @@ const board = withSample => {
     const toks = withSample ? SAMPLE.filter(s => s[1] === li) : [];
     const seen = {};
     const tk = toks.map(([pl, , v]) => { const k = seen[v] = (seen[v] || 0); seen[v]++; return `<div class="tk" style="left:${v * CELL + (CELL - TOK) / 2}mm;top:${6 + k * 9}mm">${avatar(pl, TOK)}</div>`; }).join('');
-    return `<div class="lane" style="--c:${COL[c]};top:${28 + li * ROWH}mm">
-      <div class="head"><img src="${U('img/hires/' + f + '.jpg')}" alt=""><span>${name}</span></div>
+    const art = withSample ? `<div class="sq" style="background-image:url('${U('img/hires/' + f + '.jpg')}')"></div>` : `<div class="sq slot"><span>carta<br>${name}</span></div>`;
+    return `<div class="lane" style="--c:${COL[c]};top:${25 + li * ROWH}mm">
+      <div class="head">${art}<span>${name}</span></div>
       <div class="track">${cells}${tk}</div></div>`;
   }).join('');
   return `<section class="pg a3"><div class="title">FUEGO · <em>CLASSIFICA DEL CARISMA</em></div>
     <div class="sub">Quando giochi un carisma su una figura, fai avanzare il tuo segnalino di tanti passi quanto vale. Chi è più avanti nella corsia è in testa su quella figura.</div>
     ${rows}
     <div class="foot"><span><b>Pari?</b> chi è arrivato prima sulla casella resta sopra, gli altri si impilano sotto.</span><span><b>×3 · +1 · +2:</b> conta i passi in più e muovi di quelli.</span><span><b>Carisma spostato o scartato:</b> torna indietro (o avanza) del suo valore.</span></div></section>`;
+};
+
+const figSheet = () => {
+  const all = ['Fr1', 'Fr2', 'Fr3', 'Fg1', 'Fg2', 'Fg3', 'Fb1', 'Fb2', 'Fb3', 'Fn1', 'Fn2', 'Fn3'];
+  return `<section class="pg a4"><div class="title s">Figure quadrate (prova)</div>
+    <div class="sub s">12 figure da ${SQ} × ${SQ} mm: ritaglia lungo il bordo scuro e incolla su cartoncino. Prova di formato: i ritagli sono dalle illustrazioni attuali, in quadrato andrebbero ridisegnate a mezzo busto.</div>
+    <div class="fgrid">${all.map(f => `<div class="sq" style="background-image:url('${U('img/hires/' + f + '.jpg')}')"></div>`).join('')}</div></section>`;
 };
 
 const tokenSheet = () => {
@@ -65,14 +74,16 @@ html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;pr
 .pg:last-child{break-after:auto;page-break-after:auto}
 .a3{width:420mm;height:297mm}
 .a4{width:210mm;height:297mm;background:#fff}
-.title{position:absolute;left:14mm;top:7mm;font:400 30pt/1 Bangers;letter-spacing:.04em}
+.title{position:absolute;left:14mm;top:5mm;font:400 28pt/1 Bangers;letter-spacing:.04em}
 .title em{font-style:normal;color:#b3312b}
 .title.s{font-size:24pt;top:12mm}
-.sub{position:absolute;left:14mm;right:14mm;top:19mm;font:700 10.5pt/1.2 'Comic Neue';color:#3a3a40}
+.sub{position:absolute;left:14mm;right:14mm;top:17.5mm;font:700 10.5pt/1.2 'Comic Neue';color:#3a3a40}
 .sub.s{top:25mm;font-size:9.5pt}
 .lane{position:absolute;left:14mm;height:${ROWH - 3}mm;width:392mm;display:flex;background:#f7f1de;border:.6mm solid #15161a;border-radius:3mm;overflow:hidden}
-.head{position:relative;width:${HEADW}mm;flex:none;border-right:.6mm solid #15161a;box-shadow:inset 2.4mm 0 0 var(--c);background:#e4dcc2;display:flex;align-items:center;padding-left:5mm;gap:3mm}
-.head img{height:${ROWH - 3 - 3}mm;width:auto;display:block;border-radius:1mm;box-shadow:0 .3mm 1mm rgba(0,0,0,.5)}
+.head{position:relative;width:${HEADW}mm;flex:none;border-right:.6mm solid #15161a;box-shadow:inset 2.4mm 0 0 var(--c);background:#e4dcc2;display:flex;align-items:center;padding-left:5.5mm;gap:3mm}
+.sq{width:${SQ}mm;height:${SQ}mm;flex:none;border-radius:1.6mm;border:.6mm solid #15161a;background-size:100% auto;background-position:0 -1.3mm;background-color:#222;box-shadow:0 .3mm 1mm rgba(0,0,0,.5)}
+.sq.slot{background:#efe8d2;border:.5mm dashed #8d8774;box-shadow:none;display:flex;align-items:center;justify-content:center;text-align:center;font:700 9pt/1.2 'Comic Neue';color:#8d8774}
+.sq.slot span{writing-mode:horizontal-tb;transform:none;font:inherit;color:inherit}
 .head span{font:400 17pt/1 Bangers;letter-spacing:.05em;color:#15161a;writing-mode:vertical-rl;transform:rotate(180deg)}
 .track{position:relative;flex:1}
 .c{position:absolute;top:0;bottom:0;border-left:.2mm solid #c9bf9f}
@@ -83,11 +94,12 @@ html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;pr
 .tk{position:absolute;width:${TOK}mm;height:${TOK}mm;border-radius:50%;border:.5mm solid #15161a;box-shadow:0 .3mm .8mm rgba(0,0,0,.5);overflow:hidden;background:#ccc}
 .av{border-radius:50%}
 .tk .av{width:100%!important;height:100%!important}
-.foot{position:absolute;left:14mm;right:14mm;bottom:5mm;display:flex;gap:10mm;font:400 10pt/1.2 'Comic Neue'}
+.foot{position:absolute;left:14mm;right:14mm;bottom:3mm;display:flex;gap:10mm;font:400 10pt/1.2 'Comic Neue'}
 .foot b{font-weight:700}
 .tgrid{position:absolute;left:15mm;top:50mm;display:grid;grid-template-columns:repeat(6,24mm);grid-auto-rows:24mm;justify-items:center;align-items:center}
 .td{width:${TOK + 1.4}mm;height:${TOK + 1.4}mm;border-radius:50%;border:.25mm dashed #555;display:flex;align-items:center;justify-content:center}
 .td .av{box-shadow:inset 0 0 0 .6mm #15161a}
+.fgrid{position:absolute;left:17mm;top:50mm;display:grid;grid-template-columns:repeat(4,${SQ + 6}mm);grid-auto-rows:${SQ + 6}mm;gap:0;justify-items:center;align-items:center}
 .names{position:absolute;left:15mm;top:204mm;font:400 11pt Bangers;letter-spacing:.06em;color:#555}
 `;
 
@@ -111,6 +123,12 @@ html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;pr
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => [...document.images].every(i => i.complete));
   await page.pdf({ path: path.join(ROOT, 'docs', 'prototipo-segnalini-giocatore.pdf'), printBackground: true, width: '210mm', height: '297mm', margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+  fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><style>${css}</style><body>${figSheet()}</body>`);
+  await page.goto('file://' + tmp);
+  await page.addStyleTag({ content: '@page{size:210mm 297mm}' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.images].every(i => i.complete));
+  await page.pdf({ path: path.join(ROOT, 'docs', 'prototipo-figure-quadrate.pdf'), printBackground: true, width: '210mm', height: '297mm', margin: { top: 0, right: 0, bottom: 0, left: 0 } });
   // anteprima con la partita in corso
   fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><style>${css}</style><body>${board(true)}</body>`);
   await page.goto('file://' + tmp);
