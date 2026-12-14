@@ -1,6 +1,6 @@
 <title>Fuego Prototipo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Bangers&family=Comic+Neue:wght@400;700&display=swap">
 <style>
 /* Direzione grafica: tavolo scuro e geometrico, carte vere (5:7, indici agli angoli, figure di fuoco a facce).
    Ogni fuego e' una fiamma astratta con una silhouette propria: tre punte, due rombi, goccia, scheggia. */
@@ -208,6 +208,28 @@ details ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;g
 .handbox{display:flex;flex-direction:column;gap:6px}.handbox>.muted{text-align:center;margin:0!important}
 @media(max-width:600px){.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}.fig .card.fgc{--cw:min(26vw,100px)}.trk{--row:12px;max-width:100%}.felt{padding:12px 6px}.ppill{padding:4px 10px 4px 4px}.ppill .av{width:28px;height:28px;font-size:13px}.ppill .pi{font-size:12px}.tot{font-size:11px}}
 .gside .players{grid-template-columns:minmax(0,1fr)}
+
+/* --- schermate iniziali (home e sala d'attesa): fumetto noir, come il dorso delle carte --- */
+body.hd{--bg:#0d0d10;--surface:#1c1c22;--surface2:#26262d;--ink:#f1ead6;--muted:#a19b8a;--line:#3a3a42;--glow:#f2b134;--pap:#ebe3cc;--pap2:#f7f1de;--disp:'Bangers',Impact,sans-serif;--body:'Comic Neue','Comic Sans MS',system-ui,sans-serif;font-family:var(--body);font-size:16px;font-weight:700;
+  background:#0d0d10 radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.5px) 0 0/7px 7px;background-attachment:fixed}
+body.hd .brand{font:400 38px/1 var(--disp);letter-spacing:.05em;text-transform:none;color:#f1ead6;-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:0 3px 0 #000}
+body.hd .brand small{font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);-webkit-text-stroke:0;text-shadow:none}
+body.hd .mark{filter:drop-shadow(0 2px 0 #000)}
+body.hd .panel{background:var(--surface);border:2px solid #000;border-radius:10px;box-shadow:0 0 0 1px #4a4a53 inset,3px 3px 0 #000}
+body.hd .panel h2,body.hd .panel h3{font:400 22px var(--disp);letter-spacing:.06em}
+body.hd .muted{color:var(--muted)}
+body.hd .btn{background:var(--pap);color:#15161a;border:2.5px solid #000;border-radius:8px;box-shadow:3px 3px 0 #000;font:400 18px var(--disp);letter-spacing:.06em;padding:8px 18px}
+body.hd .btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
+body.hd .btn.ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 1.5px #5a5a63 inset,3px 3px 0 #000}
+body.hd input{font:700 16px var(--body);border:2px solid #000;box-shadow:0 0 0 1px #4a4a53 inset;border-radius:8px;background:var(--surface2)}
+body.hd .code{font:400 56px/1 var(--disp);letter-spacing:.2em;color:var(--glow);text-shadow:3px 3px 0 #000}
+body.hd .plist li{background:var(--surface2);border:2px solid #000;border-radius:8px;font:700 16px var(--body)}
+body.hd .err{color:#ff9a8f}
+body.hd .hero{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:36px;align-items:center;margin-top:10px}
+body.hd .hero .backhero{width:100%;max-width:300px;border-radius:12px;border:3px solid #000;box-shadow:8px 8px 0 #000,0 0 40px rgba(242,177,52,.18);transform:rotate(-4deg);justify-self:center}
+body.hd .hero .side{display:flex;flex-direction:column;gap:16px;min-width:0}
+body.hd .tagline{font:400 32px/1.05 var(--disp);letter-spacing:.05em;color:var(--ink);margin:0}body.hd .tagline span{color:var(--glow)}
+@media(max-width:760px){body.hd .hero{grid-template-columns:1fr;gap:22px}body.hd .hero .backhero{max-width:120px}body.hd .brand{font-size:32px}body.hd .tagline{font-size:26px}}
 </style>
 <svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <g id="fl-r"><polygon points="8,94 20,38 46,94"/><polygon points="28,94 56,4 76,94"/><polygon points="54,94 82,34 94,94"/><polygon class="cut" points="44,94 54,60 62,94"/></g>
@@ -1089,7 +1111,9 @@ function homeView(){
   const hello=G.myName?`Ciao ${esc(G.myName)}.`:'Ciao.';
   let resume=null;try{resume=G.mode==='p2p'?localStorage.getItem('fuego2-last-host'):null;}catch(_){}
   const nameBox=G.local?`<section class="panel"><h2>Il tuo nome</h2><div class="row"><input id="nameIn" value="${esc(G.myName)}" maxlength="24" placeholder="Come ti chiamano gli altri" autocomplete="off" aria-label="Il tuo nome" style="width:260px;max-width:100%"></div></section>`:'';
-  return `<div class="top"><div class="brand"><span class="mark">${['r','g','b','n'].map(k=>`<span class="f-${k}" style="color:var(--t)">${flame(k)}</span>`).join('')}</span>Fuego<small>prototipo v2 · plancia</small></div></div>${nameBox}
+  return `<div class="top"><div class="brand"><span class="mark">${['r','g','b','n'].map(k=>`<span class="f-${k}" style="color:var(--t)">${flame(k)}</span>`).join('')}</span>Fuego<small>prototipo v2 · plancia</small></div></div>
+  <div class="hero"><img class="backhero" src="img/back.jpg" alt="" draggable="false"><div class="side">
+  <h1 class="tagline">Una serata. Quattro fuego. <span>Chi conquista la stanza?</span></h1>${nameBox}
   <section class="panel"><h2>Nuova partita</h2><p class="muted">${G.local?'':hello+' '}Crei una stanza e mandi il codice agli altri (da 2 a 6 giocatori).</p>
    ${G.mode==='p2p'?'<p class="muted">Chi crea la stanza fa da tavolo: deve tenere questa pagina aperta per tutta la partita.</p>':''}
    <div class="row"><button class="btn" data-act="create"${ui.fatal?' disabled':''}>Crea stanza</button>${resume?`<button class="btn ghost" data-act="resume">Riprendi la stanza ${esc(resume)}</button>`:''}</div></section>
@@ -1097,7 +1121,7 @@ function homeView(){
    <div class="row"><input id="codeIn" value="${esc(ui.codeInput)}" maxlength="4" placeholder="CODICE" autocomplete="off" aria-label="Codice stanza" style="width:130px;text-transform:uppercase;letter-spacing:.2em;font-weight:600">
    <button class="btn" data-act="join"${ui.fatal?' disabled':''}>Entra</button></div></section>
   ${ui.fatal?`<p class="err">${esc(ui.fatal)}</p>`:''}${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}
-  ${rulesHTML()}`;
+  ${rulesHTML()}</div></div>`;
 }
 function lobbyView(){
   const m=G.meta;
@@ -1105,6 +1129,7 @@ function lobbyView(){
   if(m===null)return `<div class="top"><div class="brand">Fuego</div><button class="btn ghost" data-act="leave">Esci</button></div><p class="err">La stanza ${esc(ui.code)} non esiste.</p>`;
   const host=m.host===G.uid,nb=m.bots||0,n=G.players.length+nb;
   return `<div class="top"><div class="brand">Fuego</div><button class="btn ghost" data-act="leave">Esci</button></div>
+  <div class="hero"><img class="backhero" src="img/back.jpg" alt="" draggable="false"><div class="side">
   <section class="panel"><span class="tag">Codice stanza</span><div class="code">${esc(ui.code)}</div>
    <p class="muted">Manda il codice agli altri giocatori. Poi: <b>Entra in una stanza</b>.</p>
    <div class="row"><button class="btn ghost" data-act="copy">Copia codice</button></div></section>
@@ -1113,7 +1138,7 @@ function lobbyView(){
    ${host?`<div class="row"><button class="btn ghost" data-act="addbot"${n>=6?' disabled':''}>Aggiungi un bot</button>${nb?'<button class="btn ghost" data-act="rmbot">Togli un bot</button>':''}</div>
      <div class="row"><button class="btn" data-act="start"${n<2?' disabled':''}>Inizia la partita</button>${n<2?'<span class="muted">Servono almeno 2 giocatori: aggiungi un bot per giocare da solo.</span>':''}</div>`
      :'<p class="muted">Aspetta che chi ha creato la stanza inizi la partita.</p>'}
-   ${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}</section>${rulesHTML()}`;
+   ${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}</section>${rulesHTML()}</div></div>`;
 }
 function shownCards(s,pi){return s.area[pi];}
 function hintHTML(s,pi){
@@ -1350,6 +1375,7 @@ function render(){
   const inGame=ui.screen==='room'&&G.meta&&G.meta.status==='playing'&&!!G.state;
   const v=ui.screen==='room'?roomView():homeView();
   $app.className='wrap'+(inGame?' wide':'');
+  document.body.classList.toggle('hd',!inGame);
   $app.innerHTML=v+(ui.toast?`<div class="toast" role="alert">${esc(ui.toast)}</div>`:'')+zoomHTML();
   ui.hov='';pvSet(ui.sel&&ui.sel.c?ui.sel.c:'');
 }
