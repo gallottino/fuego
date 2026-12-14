@@ -3,9 +3,10 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'fuego.html'), 'utf8');
+const FILE = process.env.FUEGO_FILE || 'fuego.html'; // FUEGO_FILE=fuego-v2.html npm test: prova la versione 2
+const html = fs.readFileSync(path.join(__dirname, '..', FILE), 'utf8');
 const m = html.match(/\/\*ENGINE-START\*\/([\s\S]*?)\/\*ENGINE-END\*\//);
-if (!m) { console.error('Motore non trovato in fuego.html'); process.exit(1); }
+if (!m) { console.error('Motore non trovato in ' + FILE); process.exit(1); }
 const E = new Function(m[1] + '; return {newState,apply,actor,packIdx,isCar,eff,DECK,EFFKEYS,EFF,CAR,findBid,canAdd,copiable,earlyTurn,newBid,finalize,SCORE,RULES,legalMoves,botChoose,botPick,mulberry32,hashStr};')();
 const { newState, apply, actor, packIdx, isCar, eff, DECK, EFFKEYS, EFF, CAR, findBid, canAdd, copiable, earlyTurn, newBid, finalize, SCORE, RULES, legalMoves, botChoose, botPick, mulberry32, hashStr } = E;
 const rnd = n => Math.floor(Math.random() * n);

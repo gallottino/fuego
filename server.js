@@ -9,6 +9,7 @@ const wrapPage = require('./lib/wrap');
 
 const PORT = +process.env.PORT || 3000;
 const PAGE = path.join(__dirname, 'fuego.html');
+const PAGE2 = path.join(__dirname, 'fuego-v2.html');
 const DATA = path.join(__dirname, 'data.json');
 
 // Archivio: percorso del documento ("games/ABCD/log/r00-p0001") -> oggetto JSON
@@ -54,6 +55,12 @@ const server = http.createServer(async (req, res) => {
       const page = fs.readFileSync(PAGE, 'utf8');
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       return res.end(wrapPage(page));
+    }
+    if (u.pathname === '/v2' || u.pathname === '/v2/') { // versione 2 (plancia dell'influenza)
+      if (u.pathname === '/v2') { res.writeHead(301, { location: '/v2/' }); return res.end(); }
+      const page = fs.readFileSync(PAGE2, 'utf8');
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(wrapPage(page, { v2: true }));
     }
     const im = u.pathname.match(/^\/img\/([A-Za-z0-9_-]+\.(jpg|png))$/);
     if (im) { // illustrazioni delle carte

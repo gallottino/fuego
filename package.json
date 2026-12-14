@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node test/engine.test.js",
+    "test:v2": "FUEGO_FILE=fuego-v2.html node test/engine.test.js",
     "build": "node scripts/build-pages.js",
     "montecarlo": "node scripts/montecarlo.js"
   },
