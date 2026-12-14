@@ -19,8 +19,7 @@ jobs:
         with:
           node-version: 20
       - run: npm test
-      - run: npm run test:v2 # la v2 e' in sviluppo: un errore qui non blocca la pubblicazione
-        continue-on-error: true
+      - run: npm run test:v2
   build:
     needs: test
     runs-on: ubuntu-latest

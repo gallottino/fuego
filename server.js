@@ -50,6 +50,7 @@ const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'applic
 
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
+  if (u.pathname.startsWith('/v2/api/')) u.pathname = u.pathname.slice(3); // la v2 chiama 'api/...' relativo a /v2/
   try {
     if (u.pathname === '/' || u.pathname === '/index.html') {
       const page = fs.readFileSync(PAGE, 'utf8');
