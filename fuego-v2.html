@@ -182,13 +182,9 @@ body.gm .wrap{max-width:none;padding:0;gap:0;height:100dvh}
 .game .me2 .sp{flex-direction:row;gap:12px;align-items:center;justify-self:start}
 .game .pc.mine .card{--cw:54px;margin-left:-16px}.game .pc.mine .card:first-child{margin-left:0}.game .pc.mine{min-height:96px}
 .game .idc .ident{font:700 12px var(--body)}
-/* plancia: tavola scura con cornice ambra, una classifica per figura */
-.game .mat{grid-area:mat;position:relative;align-self:center;
-  background:radial-gradient(circle at 16px 16px,#d23a32 0 8px,#0000 9px),radial-gradient(circle at calc(100% - 16px) 16px,#3fa34d 0 8px,#0000 9px),radial-gradient(circle at 16px calc(100% - 16px),#2f6ed1 0 8px,#0000 9px),radial-gradient(circle at calc(100% - 16px) calc(100% - 16px),#1b1b1e 0 8px,#0000 9px),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .6  0 0 0 0 .55  0 0 0 0 .45  0 0 0 .13 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),#202128;
-  border:3px solid #000;border-radius:12px;box-shadow:0 0 0 5px #202128 inset,0 0 0 6.5px #7a6128 inset,4px 5px 0 #000,0 10px 30px rgba(0,0,0,.6);padding:16px 24px 12px;color:#f1ead6}
+/* plancia: una carta intera per figura, la classifica sopra la parte bassa */
 .game .figs{display:grid;gap:8px 12px}
 .game .fig{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
-.game .fig.can{cursor:pointer;outline:3px solid var(--glow);outline-offset:3px;border-radius:6px;background:rgba(242,177,52,.14)}
 .game .fsq{position:relative;width:min(100%,80px);align-self:center;aspect-ratio:1/1;border:2.5px solid #000;border-radius:4px;overflow:hidden;box-shadow:2px 2px 0 #000}
 .game .fsq img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
 .game .fsq .fnm{position:absolute;left:0;right:0;bottom:0;background:#0b0b0e;color:#f1ead6;font:400 13px var(--disp);letter-spacing:.1em;text-align:center;padding:1px 0}
@@ -220,6 +216,68 @@ body.gm .wrap{max-width:none;padding:0;gap:0;height:100dvh}
 .game button.rk.can{outline:3px solid var(--glow);outline-offset:1px;cursor:pointer;box-shadow:0 0 0 1px #000}
 .game button.rk.can:hover{filter:brightness(1.15)}
 .game .rk.sel{outline:3px solid #fff}
+/* ---- layout senza sovrapposizioni: ogni zona ha il suo spazio, la plancia riempie quello che resta ---- */
+.game .tbl{border-width:6px;padding:10px 16px 8px;gap:6px 12px}
+.game .tick2{height:46px;overflow:hidden;align-items:center}.game .tick2 .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}.game .tick2 small{display:inline;margin-left:6px}
+.game .tb2{padding-bottom:6px}
+.game .tops>.seat2:first-child:nth-last-child(-n+3),.game .tops>.seat2:first-child:nth-last-child(-n+3)~.seat2{flex-direction:row;justify-content:center;align-items:center;gap:14px;max-width:none}
+.game .mat{grid-area:mat;position:relative;align-self:stretch;min-height:0;container-type:size;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+.game .mat .figs{height:100%;gap:10px;align-items:stretch}.game .mat .figs{margin:0 auto;max-width:calc(var(--n,4)*(100cqh*.56) + (var(--n,4) - 1)*10px)}
+.game .fig{height:100%;min-height:0;text-align:left}
+.game .dock{padding-top:30px}.game .hand.fan{padding-top:16px}
+.game .hand.fan .card:hover,.game .hand.fan .card:focus-visible{transform:translateY(calc(var(--y,0px) - 44px)) rotate(0deg) scale(1.05)}
+.game .hand.fan .card.sel{transform:translateY(-46px) rotate(0deg) scale(1.06)}
+.game .fsq .fnm{display:none}
+.game .fig.f-r{--fc:#d2483d}.game .fig.f-g{--fc:#43a35a}.game .fig.f-b{--fc:#4a79d6}.game .fig.f-n{--fc:#9a9ca8}
+.game .fsq .fno2{left:8px;top:8px;font-size:18px;padding:1px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.game .fsq .fl{top:8px;right:8px;border-radius:6px}
+.game .rks{gap:3px}
+.game .rk.zero:not(.me){display:none}
+.game .rk{border-radius:10px;padding:2px 8px 2px 5px;grid-template-columns:14px 22px minmax(0,1fr) 26px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#f1ead6}
+.game .rk .mi{width:22px;height:22px;box-shadow:none;border:1.5px solid rgba(255,255,255,.4)}
+.game .rk .v{font-size:20px}
+.game .rk .bw{background:rgba(255,255,255,.1);height:5px}.game .rk .bf{background:#cfc7b0}
+.game .rk.win{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}.game .rk.win .pos{color:#fff}.game .rk.win .bw{background:rgba(255,255,255,.14)}.game .rk.win .bf{background:var(--glow)}.game .rk.win .mi{box-shadow:none}
+.game .rk.tie{border-style:dashed;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.06)}.game .rk.tie .bf{background:#fff}
+.game .rk.zero{opacity:.55}
+.game .rk.recent{box-shadow:0 0 0 2px #e0463a}
+.game button.rk.can{outline:2px solid #fff;outline-offset:1px;box-shadow:0 0 14px rgba(255,255,255,.35)}
+.game .vd{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:16px;letter-spacing:.06em}
+.game .vd.win{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}.game .vd.win i{background:var(--glow);color:#15161a;border-radius:999px;padding:0 7px}.game .vd .cr{background:var(--glow)}
+.game .vd.tie{background:rgba(255,255,255,.05);color:#fff;border-style:dashed;border-color:rgba(255,255,255,.4)}
+.game .vd.none{background:transparent;border-color:rgba(255,255,255,.1);color:#8d8777}
+.game .fnote{font-size:10.5px;color:#d8cfb6}
+.game .fig.can{background-color:transparent;outline:none;cursor:pointer;border-color:#fff!important;box-shadow:0 0 0 2px #fff,0 14px 30px rgba(0,0,0,.55)}
+.game .fig.can:hover{transform:translateY(-4px)}
+.game .fig{transition:transform .15s,box-shadow .15s}
+/* draft */
+.game .ctrp>.panel{background:none;border:0;box-shadow:none;padding:0;gap:8px}
+.game .ctrp .hand.full{--hw:clamp(60px,min(11vw,11.5vh),96px)}
+.game .dlab{text-align:center;font:400 17px var(--disp);letter-spacing:.08em;color:var(--glow);margin:0}
+.game .dfigs{display:grid;gap:12px}
+.game .dfig{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.game .dfig .fsq{position:relative;width:100%;height:var(--dh);border-radius:14px;border:1px solid rgba(255,255,255,.18);overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.5);aspect-ratio:auto}
+.game .dfig .fsq img{object-position:50% 12%}
+.game .dfig.f-r .fsq{box-shadow:0 0 0 2px #d2483d,0 8px 18px rgba(0,0,0,.5)}.game .dfig.f-g .fsq{box-shadow:0 0 0 2px #43a35a,0 8px 18px rgba(0,0,0,.5)}.game .dfig.f-b .fsq{box-shadow:0 0 0 2px #4a79d6,0 8px 18px rgba(0,0,0,.5)}.game .dfig.f-n .fsq{box-shadow:0 0 0 2px #9a9ca8,0 8px 18px rgba(0,0,0,.5)}
+.game .dfig .cl{font:700 13px var(--body);color:var(--ink)}
+.game .dfig{--dh:150px}
+.game .mat.cmp{padding:0}.game .mat.cmp .figs{gap:8px}
+.game .mat.cmp .rk{grid-template-columns:14px 22px minmax(0,1fr) 26px;padding:2px 8px 2px 5px}
+.game .mat.cmp .vd{padding:3px 10px}
+.game .dfigs{justify-items:center}
+.game .dfig .fsq{width:auto;height:var(--dh);aspect-ratio:3/4}
+.game .dfig{--dh:clamp(80px,14.5vh,150px)}
+/* M2: la carta intera con la classifica sopra la parte bassa */
+.game .fig{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:0 8px 8px;overflow:hidden;border-radius:18px;border:2px solid var(--fc);background:#0b0b0e;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.game .fig>.fsq{position:absolute;inset:0;margin:0;width:100%;height:100%;align-self:stretch;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none!important;z-index:0}
+.game .fsq::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 34%,rgba(10,9,8,.55) 58%,rgba(10,9,8,.94) 82%)}
+.game .fsq img{object-position:50% 0}
+.game .vd,.game .rks,.game .fnote{position:relative;z-index:1}
+.game .rk{background:rgba(10,9,8,.6);backdrop-filter:blur(4px)}
+.game .rk.win{background:rgba(255,255,255,.2)}
+.game .vd{background:rgba(10,9,8,.55);backdrop-filter:blur(4px)}
+.game .dfig .fsq{position:relative;inset:auto;flex:none;margin:0;min-height:0;width:auto;height:var(--dh);aspect-ratio:3/4;border-radius:14px}
+.game .dfig .fsq::after{height:30%;top:auto;inset:auto 0 0 0;background:linear-gradient(180deg,transparent,rgba(10,9,8,.55))}
 /* centro al posto della plancia: draft e risultati */
 .game .ctrp{grid-area:mat;align-self:stretch;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:2px 4px;scrollbar-width:thin;position:relative}
 .game .ctrp>.panel{margin:auto 0}
@@ -265,11 +323,11 @@ body.gm .wrap{max-width:none;padding:0;gap:0;height:100dvh}
   .game{padding:6px 6px 0;min-height:0;height:auto;display:block}
   .game .tb2{grid-template-columns:auto 1fr;gap:6px 8px;padding-bottom:6px}.game .tb-c{justify-self:end}.game .tb-c .rdl{display:none}.game .tick2{grid-column:1/-1;order:3;font-size:13px}.game .tb-r{grid-column:1/-1;order:4;justify-content:stretch}.game .tb-r .btn{flex:1}
   .game .tbl{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"l top r" "mat mat mat" "me me me";gap:8px 6px;padding:10px 6px;border-width:6px;border-radius:22px}
-  .game .tops{flex-wrap:wrap;gap:6px}.game .tops .seat2{flex:1 1 0;min-width:0}.game .tops.many{grid-column:1/-1}.game .tops.many .seat2{flex:1 1 30%}
+  .game .tops{flex-wrap:wrap;gap:6px}.game .tops .seat2{flex:1 1 0;min-width:0}.game .tops.many{grid-column:1/-1}.game .tops:has(.seat2:nth-child(4)){display:grid;grid-area:1/1/2/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px}.game .tops:has(.seat2:nth-child(4)) .seat2{flex:none;max-width:none}.game .tops:has(.seat2:nth-child(4)) .plate{width:100%;justify-content:center}.game .tops:has(.seat2:nth-child(4)) .plate .pn{align-items:center;max-width:100%}
   .game .seat2.l,.game .seat2.r{align-self:start}
   .game .plate{flex-direction:column;border-radius:12px;padding:4px 6px;gap:2px;text-align:center}.game .plate .pn i{display:none}.game .plate .chip{font-size:11px;padding:0 5px}.game .plate .av{width:34px;height:34px}.game .plate .pn b{font-size:13px}
   .game .cards,.game .seat2.l .cards,.game .seat2.r .cards{flex-direction:column;align-items:center;gap:4px}.game .hnd{min-height:46px}.game .hnd .card{--cw:26px;margin-right:-16px}.game .pc .card{--cw:34px}.game .pc{min-height:60px;padding-left:10px}
-  .game .mat{padding:14px 8px 10px}.game .fsq{width:100%}.game .fsq .fnm{font-size:10px}.game .fsq .fno2{font-size:12px}
+  .game .mat{container-type:normal;height:auto}.game .mat .figs{height:auto;gap:6px;max-width:none}.game .mat.cmp{overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}.game .mat.cmp .figs{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:96px;width:max-content}.game .mat.cmp .fig{scroll-snap-align:start}.game .fig{height:auto;min-height:300px;border-radius:12px;padding:0 4px 4px}.game .fsq .fno2{font-size:12px;left:4px;top:4px;padding:0 5px}.game .fsq .fl{top:4px;right:4px}.game .dfig{--dh:120px}.game .dock{padding-top:6px}
   .game .pc.mine .card{--cw:46px}.game .pc.mine{min-height:80px}.game .me2{grid-template-columns:1fr;justify-items:center;gap:6px}.game .me2 .sp{justify-self:center}
   .game .pvf{display:none}.game .dock{position:sticky;bottom:0;z-index:40;background:linear-gradient(180deg,transparent,#080706 28%);padding-top:6px}
   .game .prompt2{align-items:center;justify-self:center;max-width:none;text-align:center}.game .prompt2 b{font-size:18px;padding:3px 10px}.game .prompt2 span{display:none}
@@ -279,7 +337,6 @@ body.gm .wrap{max-width:none;padding:0;gap:0;height:100dvh}
 }
 
 
-@media(min-width:900px){.game .mat.cmp{padding:12px 20px 10px}.game .mat.cmp .figs{gap:6px 10px}.game .mat.cmp .fsq{width:60px}.game .mat.cmp .fsq .fnm{font-size:11px}.game .mat.cmp .rks{gap:2px}.game .mat.cmp .rk{padding:2px 6px 2px 4px;grid-template-columns:14px 22px minmax(0,1fr) 24px}.game .mat.cmp .rk .mi{width:22px;height:22px}.game .mat.cmp .rk .v{font-size:19px}.game .mat.cmp .vd{padding:2px 4px}}
 /* --- schermate iniziali (home e sala d'attesa): fumetto noir, come il dorso delle carte --- */
 body:is(.hd,.gm){--bg:#0d0d10;--surface:#1c1c22;--surface2:#26262d;--ink:#f1ead6;--muted:#a19b8a;--line:#3a3a42;--glow:#f2b134;--pap:#ebe3cc;--pap2:#f7f1de;--disp:'Bangers',Impact,sans-serif;--body:'Comic Neue','Comic Sans MS',system-ui,sans-serif;font-family:var(--body);font-size:16px;font-weight:700;
   font-synthesis:none}
@@ -1274,15 +1331,15 @@ function handHTML(s,me){
 }
 function draftHTML(s,me){
   const N=s.N;
-  if(me<0)return `<section class="panel"><h2>Draft in corso</h2><p class="muted">Stai guardando la partita.</p></section>`;
+  const strip=`<div class="dlab">Draft · scelta ${s.step+1} di 5 — le figure di questo round</div><div class="dfigs" style="grid-template-columns:repeat(${N},minmax(0,1fr))">${s.figs.map((f,fi)=>{const k=figCol(f);return `<div class="dfig f-${k}"><div class="fsq f-${k}"><img src="img/${f}.jpg" alt="" draggable="false"><span class="fno2">${fi+1}</span></div><span class="cl">${FU[k].name}</span></div>`;}).join('')}</div>`;
+  if(me<0)return `<section class="panel">${strip}<p class="muted">Stai guardando la partita.</p></section>`;
   const picked=s.picks[me]!==undefined,next=(me+1)%N;
   const pack=s.packs[packIdx(s,me)];
   const done=Object.keys(s.picks).length;
-  return `<section class="panel"><h2>Draft · scelta ${s.step+1} di 5</h2>
+  return `<section class="panel">${strip}
    ${picked?`<p>Hai scelto <b>${cname(s.picks[me])}</b>. Aspetto gli altri (${done} su ${N}).</p>`
-     :`<p>Scegli una carta. Le altre vanno a <b>${esc(nameOf(s,next))}</b>.${pack.length===2?' Ne resta una, che verrà scartata.':''}</p>
-       <div class="hand full">${pack.map(c=>cardHTML(c,{full:true,can:!ui.busy,act:'pick'})).join('')}</div>`}
-   <h3>Le tue carte finora</h3><div class="hand">${s.hands[me].length?s.hands[me].map(c=>cardHTML(c,{sm:true})).join(''):'<span class="muted">Ancora nessuna.</span>'}</div></section>`;
+     :`${pack.length===2?'<p class="muted">Ne resta una, che verrà scartata.</p>':''}
+       <div class="hand full">${pack.map(c=>cardHTML(c,{full:true,can:!ui.busy,act:'pick'})).join('')}</div>`}</section>`;
 }
 function resultHTML(s,me){
   const r=s.result;if(!r)return '';
@@ -1383,7 +1440,7 @@ function matHTML(s,me){
     if(mine&&p.type==='confondi')return true;return false;};
   const ghostV=sel&&sel.c&&isCar(sel.c)&&sel.kind!=='tok'&&me>=0?val(sel.c):0;
   const cap=RULES.cap,by=pl=>esc(shortN(s,pl));
-  return `<div class="mat${N>=5?' cmp':''}" aria-label="Figure al centro"><div class="figs" style="grid-template-columns:repeat(${N},minmax(0,1fr))">${s.figs.map((f,fi)=>{
+  return `<div class="mat${N>=5?' cmp':''}" aria-label="Figure al centro"><div class="figs" style="--n:${N};grid-template-columns:repeat(${N},minmax(0,1fr))">${s.figs.map((f,fi)=>{
     const {tot,max,tops,lead}=figStats(s,fi),k=figCol(f),tgt=figTarget(fi);
     const order=tot.map((v,i)=>i).sort((a,b)=>tot[b]-tot[a]||a-b);
     let rk=0,prev=null;
@@ -1464,7 +1521,7 @@ function gameView(){
   const meRow=`<div class="me2${on?' on':''}"><div class="sp">${spec?'<span class="muted">Stai guardando la partita senza giocare.</span>':plateHTML(s,me,me,seatState(s,me,me))+(s.ident?`<span class="idc">${identChip(s.ident[me])}</span>`:'')}</div>${play&&!spec?`<div class="pc mine">${pcards(s,me,act,me)}</div>`:'<div></div>'}<div class="prompt2" role="status">${promptInner}</div></div>`;
   return `<div class="game">${topbar2(s,act)}<div class="tbl" style="${style}"><div class="lamp"></div>
     ${topSeats.length?`<div class="tops">${topSeats.join('')}</div>`:''}${L}${centre}${R}${meRow}${sheet}</div>
-    <div class="dock">${play&&pr.t?`<div class="prompt2" aria-hidden="true">${promptInner}</div>`:''}${play?handHTML(s,me):''}</div><div class="pvf"><div id="pv" class="pvin"></div></div>${drawerHTML(s,me)}</div>`;
+    <div class="dock">${(play||s.phase==='draft')&&pr.t?`<div class="prompt2" aria-hidden="true">${promptInner}</div>`:''}${(play||s.phase==='draft')&&me>=0?handHTML(s,me):''}</div><div class="pvf"><div id="pv" class="pvin"></div></div>${drawerHTML(s,me)}</div>`;
 }
 function roomView(){
   const v=(G.meta&&G.meta.status==='playing'&&G.state)?gameView():lobbyView();
